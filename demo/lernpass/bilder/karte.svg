@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <!-- Kartenbild Lernpass: Himmel, Lerninsel, App-Symbol und angedeutetes Handy -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB2F0"/><stop offset=".6" stop-color="#BFE5FB"/><stop offset="1" stop-color="#E4F5E8"/></linearGradient>
+    <linearGradient id="erde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C97A3D"/><stop offset="1" stop-color="#8E4F22"/></linearGradient>
+    <linearGradient id="icon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CC46F"/><stop offset="1" stop-color="#167A3E"/></linearGradient>
+    <linearGradient id="schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB2F0"/><stop offset=".45" stop-color="#CDEBFB"/><stop offset="1" stop-color="#F3F8F2"/></linearGradient>
+    <linearGradient id="rahmen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5b61"/><stop offset=".5" stop-color="#1b1a1e"/><stop offset="1" stop-color="#6b6a70"/></linearGradient>
+    <clipPath id="sc"><rect x="1018" y="128" width="364" height="784" rx="50"/></clipPath>
+    <g id="insel">
+      <path d="M48 268 Q196 304 345 268 L226 368 Q196 386 166 368Z" fill="url(#erde)"/>
+      <ellipse cx="196" cy="274" rx="150" ry="36" fill="#1F8A49"/><ellipse cx="196" cy="262" rx="150" ry="36" fill="#2BA55B"/><ellipse cx="190" cy="258" rx="118" ry="24" fill="#33B163"/>
+      <path d="M144 254 L196 266 L248 254 L248 260 L196 272 L144 260Z" fill="#1E7FC4"/><path d="M148 252 L196 262 L196 234 L148 224Z" fill="#FFFDF4"/><path d="M196 262 L244 252 L244 224 L196 234Z" fill="#F1EEDF"/>
+      <path d="M156 236l30 6M156 243l30 6M206 242l30-6M206 249l30-6" stroke="#9fd0f5" stroke-width="2" stroke-linecap="round"/>
+      <rect x="88" y="236" width="9" height="22" rx="2" fill="#8E4F22"/><path d="M92 168 L62 242 L122 242Z" fill="#5CCB7E"/><path d="M92 168 L92 242 L122 242Z" fill="#2BA55B"/>
+      <rect x="117" y="256" width="7" height="16" rx="2" fill="#8E4F22"/><path d="M120 210 L100 260 L140 260Z" fill="#5CCB7E"/><path d="M120 210 L120 260 L140 260Z" fill="#2BA55B"/>
+      <rect x="296" y="232" width="9" height="24" rx="2" fill="#8E4F22"/><path d="M300 172 L272 238 L328 238Z" fill="#5CCB7E"/><path d="M300 172 L300 238 L328 238Z" fill="#2BA55B"/>
+      <rect x="262" y="214" width="4" height="40" fill="#9AA8C0"/><circle cx="264" cy="208" r="20" fill="#E5484D"/><circle cx="264" cy="208" r="13" fill="#fff"/><circle cx="264" cy="208" r="6" fill="#E5484D"/>
+    </g>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="830" cy="250" rx="90" ry="38"/><ellipse cx="890" cy="226" rx="60" ry="42"/><ellipse cx="170" cy="840" rx="120" ry="44"/><ellipse cx="250" cy="812" rx="70" ry="46"/><ellipse cx="1500" cy="160" rx="80" ry="32"/></g>
+  <!-- große Lerninsel -->
+  <use href="#insel" transform="translate(60 40) scale(2.25)"/>
+  <!-- App-Symbol -->
+  <g transform="translate(110 110)"><rect width="170" height="170" rx="40" fill="url(#icon)"/><path d="M64 48V118H117" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/><circle cx="115" cy="57" r="16" fill="#FF8A2A"/></g>
+  <!-- Handy -->
+  <rect x="1000" y="110" width="400" height="820" rx="66" fill="url(#rahmen)"/>
+  <rect x="1012" y="122" width="376" height="796" rx="56" fill="#000"/>
+  <g clip-path="url(#sc)">
+    <rect x="1018" y="128" width="364" height="784" fill="url(#schirm)"/>
+    <use href="#insel" transform="translate(1026 120) scale(.9)"/>
+    <rect x="1040" y="200" width="120" height="16" rx="8" fill="#fff" opacity=".85"/><rect x="1040" y="226" width="96" height="34" rx="10" fill="#fff"/>
+    <rect x="1248" y="196" width="66" height="34" rx="17" fill="#fff" opacity=".7"/><circle cx="1342" cy="213" r="20" fill="#FFD23F"/>
+    <rect x="1036" y="560" width="328" height="196" rx="28" fill="#fff" opacity=".78"/>
+    <rect x="1058" y="584" width="78" height="28" rx="14" fill="#FFE6D1"/>
+    <rect x="1058" y="628" width="190" height="20" rx="10" fill="#17243F"/><rect x="1058" y="656" width="140" height="20" rx="10" fill="#17243F"/>
+    <circle cx="1314" cy="640" r="32" fill="none" stroke="rgba(23,36,63,.1)" stroke-width="10"/><path d="M1314 608 a32 32 0 1 1 -30 42" fill="none" stroke="#FF8A2A" stroke-width="10" stroke-linecap="round"/>
+    <rect x="1058" y="700" width="286" height="44" rx="18" fill="#D9650C"/><rect x="1058" y="695" width="286" height="44" rx="18" fill="#FF8A2A"/>
+    <rect x="1036" y="772" width="328" height="100" rx="28" fill="#fff" opacity=".7"/>
+    <rect x="1030" y="828" width="340" height="66" rx="32" fill="#F0F9FD" opacity=".95"/>
+    <rect x="1042" y="836" width="56" height="50" rx="22" fill="#DDF3E3"/>
+    <g fill="none" stroke="#55627A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1059 862l11-9 11 9v11h-22z" stroke="#18753F"/><rect x="1124" y="852" width="20" height="20" rx="5"/><rect x="1192" y="850" width="16" height="22" rx="3"/><circle cx="1266" cy="861" r="10"/><circle cx="1332" cy="856" r="6"/><path d="M1320 872c2-6 6-8 12-8s10 2 12 8"/></g>
+    <rect x="1132" y="898" width="136" height="6" rx="3" fill="#17243F" opacity=".8"/>
+  </g>
+  <rect x="1142" y="138" width="116" height="32" rx="16" fill="#000"/>
+</svg>

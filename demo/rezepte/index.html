@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Plattform (fiktive Rezept-Community) – nicht indexieren. Zeigt eine Inhaltsplattform, die Mitglieder selbst füllen. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbf8f3">
+<title>Muster-Küche – Rezepte aus der Community | Beispiel-Plattform von Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kueche.css?v=10">
+</head>
+<body>
+
+<div class="demo-hinweis">
+  <span><b>Beispiel-Plattform</b> von Reeder · fiktive Rezept-Community, alle Namen erfunden</span>
+  <span class="demo-hinweis__rechts">
+    <button type="button" class="vf-knopf" data-vorfuehrung><i aria-hidden="true">▶</i><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+    <a href="/beispiele.html#plattformen">← Zurück zu den Beispielen</a>
+  </span>
+</div>
+
+<header class="kopf" id="kopf">
+  <div class="kopf__innen">
+    <a class="marke" href="#/" aria-label="Muster-Küche – Startseite"><span class="marke__zeichen" aria-hidden="true">M</span><span class="marke__name">Muster-Küche</span></a>
+    <nav class="kopf__nav" aria-label="Hauptnavigation">
+      <a href="#/suche" data-nav="suche">Rezepte</a>
+      <a href="#/suche?kat=saisonal" data-nav="saisonal">Saisonal</a>
+      <a href="#/suche?kat=schnell" data-nav="schnell">Schnell</a>
+      <a href="#/community" data-nav="community">Community</a>
+    </nav>
+    <div class="kopf__suche" data-kopfsuche>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Rezept oder Zutat …" aria-label="Rezepte durchsuchen" data-suchfeld="kopf" autocomplete="off">
+      <div class="vorschlaege" data-vorschlaege="kopf" hidden></div>
+    </div>
+    <div class="kopf__rechts">
+      <a class="kopf__merk" href="#/merkliste" aria-label="Merkliste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b data-merkzahl>0</b></a>
+      <a class="knopf knopf--teilen" href="#/teilen" data-teilen-knopf><span aria-hidden="true">＋</span><span class="nur-breit">Rezept teilen</span></a>
+      <a class="avatar" href="#/profil" aria-label="Mein Profil">AM</a>
+    </div>
+  </div>
+</header>
+
+<main id="seite" tabindex="-1"></main>
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <div><span class="marke"><span class="marke__zeichen" aria-hidden="true">M</span><span class="marke__name">Muster-Küche</span></span><p>Rezepte von Menschen, die gern kochen – geprüft von unserer Redaktion.</p></div>
+    <div><b>Entdecken</b><a href="#/suche">Alle Rezepte</a><a href="#/suche?kat=vegetarisch">Vegetarisch</a><a href="#/suche?kat=backen">Backen</a></div>
+    <div><b>Mitmachen</b><a href="#/teilen">Rezept teilen</a><a href="#/profil">Mein Profil</a><a href="#/merkliste">Merkliste</a></div>
+  </div>
+  <p class="fuss__klein">Fiktive Beispiel-Plattform von Reeder Software · Fotos: Pexels (freie Lizenz) · Alles bleibt in Ihrem Browser.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="kueche.js?v=8"></script>
+</body>
+</html>

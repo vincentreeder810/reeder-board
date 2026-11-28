@@ -240,6 +240,7 @@
     if (vorfuehrung.stopp) throw 0;
     const el = typeof sel === "string" ? $(sel) : sel; if (!el) throw 0;
     el.scrollIntoView({ block: "nearest", behavior: ruhig ? "auto" : "smooth" }); await warte(300);
+    for (const x of document.querySelectorAll("*")) { const s = getComputedStyle(x); if (s.overflowX === "hidden" && x.scrollLeft) x.scrollLeft = 0; if (s.overflowY === "hidden" && x.scrollTop) x.scrollTop = 0; } // versteckte Container nicht verschieben
     const r = el.getBoundingClientRect(); cursor.style.transform = `translate(${r.left + r.width / 2 - 4}px, ${r.top + r.height / 2 - 2}px)`; await warte(ruhig ? 50 : 800);
     if (vorfuehrung.stopp) throw 0; return el;
   };

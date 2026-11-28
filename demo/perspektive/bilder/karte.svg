@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <!-- Kartenbild Perspektive: Elfenbein, großes Zeichen (zwei Sichtweisen), angedeutetes Handy -->
+  <defs>
+    <radialGradient id="warm" cx=".2" cy=".15" r=".7"><stop offset="0" stop-color="#EFE3CC"/><stop offset="1" stop-color="#F6F4EF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kuehl" cx=".9" cy="1" r=".6"><stop offset="0" stop-color="#D8E8E8"/><stop offset="1" stop-color="#F6F4EF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rahmen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2ddd3"/><stop offset=".5" stop-color="#8a8478"/><stop offset="1" stop-color="#d9d4ca"/></linearGradient>
+    <clipPath id="sc"><rect x="1018" y="128" width="364" height="784" rx="50"/></clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="#F6F4EF"/>
+  <rect width="1600" height="1000" fill="url(#warm)"/>
+  <rect width="1600" height="1000" fill="url(#kuehl)"/>
+  <!-- großes Zeichen: zwei Kreise, zwei Sichtweisen -->
+  <circle cx="380" cy="500" r="168" fill="none" stroke="#B4573E" stroke-width="30" opacity=".9"/>
+  <circle cx="600" cy="500" r="190" fill="#191C26"/>
+  <circle cx="600" cy="500" r="190" fill="none" stroke="#2D6B70" stroke-width="2" opacity=".5"/>
+  <path d="M220 760h480" stroke="#A88A55" stroke-width="4" stroke-linecap="round"/>
+  <!-- Handy -->
+  <rect x="1000" y="110" width="400" height="820" rx="66" fill="url(#rahmen)"/>
+  <rect x="1012" y="122" width="376" height="796" rx="56" fill="#000"/>
+  <g clip-path="url(#sc)">
+    <rect x="1018" y="128" width="364" height="784" fill="#F6F4EF"/>
+    <circle cx="1052" cy="200" r="9" fill="none" stroke="#191C26" stroke-width="3.5"/><circle cx="1066" cy="200" r="10" fill="#191C26"/><rect x="1084" y="192" width="110" height="16" rx="8" fill="#191C26"/>
+    <rect x="1042" y="244" width="130" height="18" rx="9" fill="#6B6F7B" opacity=".55"/>
+    <rect x="1042" y="274" width="200" height="40" rx="12" fill="#191C26"/>
+    <rect x="1040" y="340" width="320" height="104" rx="24" fill="#2F7457"/>
+    <circle cx="1094" cy="392" r="32" fill="#fff"/><g fill="none" stroke="#2F7457" stroke-width="3"><rect x="1080" y="394" width="12" height="8" rx="1"/><rect x="1096" y="394" width="12" height="8" rx="1"/><rect x="1088" y="384" width="12" height="8" rx="1"/></g>
+    <rect x="1142" y="370" width="90" height="10" rx="5" fill="#fff" opacity=".7"/><rect x="1142" y="388" width="170" height="20" rx="10" fill="#fff"/><rect x="1142" y="416" width="110" height="10" rx="5" fill="#fff" opacity=".8"/>
+    <rect x="1042" y="476" width="130" height="24" rx="12" fill="#191C26"/>
+    <rect x="1040" y="524" width="320" height="270" rx="24" fill="#1B1E29"/>
+    <rect x="1062" y="548" width="64" height="4" rx="2" fill="#fff"/><rect x="1134" y="548" width="64" height="4" rx="2" fill="#fff" opacity=".2"/><rect x="1206" y="548" width="64" height="4" rx="2" fill="#fff" opacity=".2"/><rect x="1278" y="548" width="64" height="4" rx="2" fill="#fff" opacity=".2"/>
+    <rect x="1062" y="582" width="150" height="10" rx="5" fill="#A88A55"/>
+    <rect x="1062" y="606" width="220" height="22" rx="11" fill="#fff"/>
+    <rect x="1062" y="644" width="270" height="10" rx="5" fill="#fff" opacity=".55"/><rect x="1062" y="662" width="250" height="10" rx="5" fill="#fff" opacity=".55"/><rect x="1062" y="680" width="200" height="10" rx="5" fill="#fff" opacity=".55"/>
+    <rect x="1062" y="716" width="276" height="50" rx="14" fill="#fff"/><rect x="1150" y="736" width="100" height="10" rx="5" fill="#191C26"/>
+    <rect x="1018" y="842" width="364" height="70" fill="#fff"/><rect x="1018" y="842" width="364" height="1" fill="#E7E3DA"/>
+    <g fill="none" stroke="#A9ACB6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1052 868l12-10 12 10v12h-24z" stroke="#191C26"/><path d="M1122 860h24v16h-14l-6 5v-5h-4z"/><path d="M1188 868h28M1192 862v12M1212 862v12"/><rect x="1256" y="858" width="9" height="9" rx="2"/><rect x="1269" y="858" width="9" height="9" rx="2"/><rect x="1256" y="871" width="9" height="9" rx="2"/><rect x="1269" y="871" width="9" height="9" rx="2"/><circle cx="1336" cy="864" r="6"/><path d="M1324 882c2-6 6-8 12-8s10 2 12 8"/></g>
+    <rect x="1132" y="898" width="136" height="6" rx="3" fill="#191C26" opacity=".8"/>
+  </g>
+  <rect x="1142" y="138" width="116" height="32" rx="16" fill="#000"/>
+</svg>

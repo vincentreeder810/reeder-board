@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Produkt-Demo „Lernpass“ von Reeder – Beispielinhalte erfunden, KI-Antworten vorbereitet. Nicht indexieren. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17243F">
+<title>Lernpass – Beispiel-Software | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lernpass.css?v=3">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Software</b> von Reeder · fiktiv, alle Namen erfunden</span><a href="/beispiele.html#apps">← Zurück zu den Beispielen</a></div>
+
+<header class="leiste">
+  <div class="leiste__titel"><span class="leiste__marke">R</span><div><b>Lernpass · Produkt-Demo</b><small>Eine App von Reeder – hier direkt im Browser ausprobieren</small></div></div>
+  <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+</header>
+
+<main class="buehne">
+  <!-- Das iPhone mit der App -->
+  <section class="handy" aria-label="Lernpass auf dem iPhone">
+    <div class="iphone"><i class="iphone__taste iphone__taste--aktion" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut1" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut2" aria-hidden="true"></i><i class="iphone__taste iphone__taste--seite" aria-hidden="true"></i>
+      <div class="iphone__glas"><div class="schirm" id="schirm"></div></div>
+    </div>
+  </section>
+
+  <!-- Kurze Produkt-Erklärung -->
+  <section class="info" aria-label="Über Lernpass">
+    <p class="info__tag">Bildung · iPhone, iPad, Android &amp; Web</p>
+    <h1 class="info__name"><img src="favicon.svg" alt="" width="52" height="52">Lernpass</h1>
+    <p class="info__claim">Die KI hilft beim Lernen – sie nimmt es einem nicht ab.</p>
+    <ul class="nutzen">
+      <li><i aria-hidden="true">✎</i><span><b>Eigener Stoff rein, fertig</b>Getippt, diktiert oder eingefügt – Lernpass ordnet in Kern, Wichtiges und Kontext.</span></li>
+      <li><i aria-hidden="true">?</i><span><b>Fragen statt Vorsagen</b>Rechercheaufträge und gezielte Hinweise – die Antwort erarbeitet man selbst.</span></li>
+      <li><i aria-hidden="true">▣</i><span><b>Karteikarten automatisch</b>Aus dem eigenen Stoff, mit Wiederholung genau dann, wenn sie fällig ist.</span></li>
+      <li><i aria-hidden="true">★</i><span><b>Dranbleiben macht Spaß</b>Tagesziel, Serie, Coins, Level und Lernspiele halten die Motivation hoch.</span></li>
+    </ul>
+    <div class="info__aktionen">
+      <button type="button" class="info__start" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+      <a class="info__mehr" href="/produkte.html#lernpass" target="_top">Mehr zum Produkt <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="info__fuss">Inhalte und Personen im Beispiel sind erfunden; die KI-Antworten sind vorbereitet. Alles bleibt in Ihrem Browser.</p>
+    <aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+  </section>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<script src="lernpass.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Kundenportal (fiktiver Ausbaubetrieb) – nicht indexieren. Zeigt, was der Bauherr in seinem Portal sieht. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f2a33">
+<title>Mein Bauvorhaben – Bauherren-Portal | Beispiel von Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="portal.css?v=8">
+</head>
+<body>
+
+<div class="demo-hinweis">
+  <span><b>Beispiel-Kundenportal</b> von Reeder · fiktiver Ausbaubetrieb, alle Namen erfunden</span>
+  <span class="demo-hinweis__rechts">
+    <button type="button" class="vf-knopf" data-vorfuehrung><i aria-hidden="true">▶</i><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+    <a href="/beispiele.html#plattformen">← Zurück zu den Beispielen</a>
+  </span>
+</div>
+
+<header class="kopf">
+  <div class="kopf__innen">
+    <a class="marke" href="#/" aria-label="Muster-Ausbau – Übersicht"><span class="marke__zeichen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><span class="marke__name">Muster-Ausbau<small>Bauherren-Portal</small></span></a>
+    <span class="projekt" title="Ihr Bauvorhaben"><i aria-hidden="true"></i><span><b>Musterweg 12</b><small>Bad &amp; Dachgeschoss</small></span></span>
+    <div class="kopf__rechts">
+      <a class="kopf__knopf" href="#/nachrichten" aria-label="Nachrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><b data-zahl-nachrichten></b></a>
+      <span class="avatar" title="Familie Muster">FM</span>
+    </div>
+  </div>
+  <nav class="reiter" aria-label="Bereiche"><div class="reiter__innen">
+    <a href="#/" data-reiter="uebersicht">Übersicht</a>
+    <a href="#/bautagebuch" data-reiter="bautagebuch">Bautagebuch</a>
+    <a href="#/freigaben" data-reiter="freigaben">Freigaben <b data-zahl-freigaben></b></a>
+    <a href="#/dokumente" data-reiter="dokumente">Dokumente</a>
+    <a href="#/nachrichten" data-reiter="nachrichten">Nachrichten <b data-zahl-nachrichten2></b></a>
+    <a href="#/termine" data-reiter="termine">Termine <b data-zahl-termine></b></a>
+    <a href="#/zahlungen" data-reiter="zahlungen">Zahlungen</a>
+  </div></nav>
+</header>
+
+<main id="seite" tabindex="-1"></main>
+
+<footer class="fuss"><div class="fuss__innen">
+  <span><b>Muster-Ausbau Reeder</b> · Bauleitung Tobias Wendt · 0123 456 789</span>
+  <span>Fiktives Beispiel von Reeder Software · Fotos: Pexels (freie Lizenz) · Alles bleibt in Ihrem Browser.</span>
+</div></footer>
+
+<div class="leuchte" id="leuchte" role="dialog" aria-modal="true" aria-label="Foto" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="portal.js?v=4"></script>
+</body>
+</html>

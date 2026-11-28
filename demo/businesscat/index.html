@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Produkt-Demo „BusinessCat“ von Reeder – Gründerin und Idee erfunden, KI-Antworten vorbereitet. Nicht indexieren. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#041010">
+<title>BusinessCat – Beispiel-Software | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="businesscat.css?v=3">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Software</b> von Reeder · fiktiv, alle Namen erfunden</span><a href="/beispiele.html#apps">← Zurück zu den Beispielen</a></div>
+
+<header class="leiste">
+  <div class="leiste__titel"><span class="leiste__marke">R</span><div><b>BusinessCat · Produkt-Demo</b><small>Eine Web-App von Reeder – hier auf dem Handy ausprobieren</small></div></div>
+  <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+</header>
+
+<main class="buehne">
+  <!-- Das iPhone mit der Web-App -->
+  <section class="handy" aria-label="BusinessCat auf dem iPhone">
+    <div class="iphone"><i class="iphone__taste iphone__taste--aktion" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut1" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut2" aria-hidden="true"></i><i class="iphone__taste iphone__taste--seite" aria-hidden="true"></i>
+      <div class="iphone__glas"><div class="schirm" id="schirm"></div></div>
+    </div>
+  </section>
+
+  <!-- Kurze Produkt-Erklärung -->
+  <section class="info" aria-label="Über BusinessCat">
+    <p class="info__tag">Gründung · Web-App</p>
+    <h1 class="info__name"><svg class="panther" viewBox="0 0 145 56" aria-hidden="true"><use href="#panther"/></svg><span>Business<em>Cat</em></span></h1>
+    <p class="info__claim">Aus guten Ideen werden Unternehmen.</p>
+    <ul class="nutzen">
+      <li><i aria-hidden="true">01</i><span><b>Ideen-Check mit KI</b>Ein paar Sätze zur Idee, drei Rückfragen – und eine ehrliche Einschätzung. Phase 0 ist kostenlos.</span></li>
+      <li><i aria-hidden="true">02</i><span><b>Businessplan in Bausteinen</b>Markt, Zielgruppe, Geschäftsmodell und Wettbewerb – strukturiert erarbeitet statt leeres Blatt.</span></li>
+      <li><i aria-hidden="true">03</i><span><b>Gründungsschritte als Checkliste</b>Von der Rechtsform bis zum Geschäftskonto – mit Tipps zu jedem Schritt.</span></li>
+      <li><i aria-hidden="true">04</i><span><b>Finanzen auf einen Blick</b>Umsatz, Kosten, Gewinnschwelle und Kapitalbedarf – live durchgerechnet.</span></li>
+    </ul>
+    <div class="info__aktionen">
+      <button type="button" class="info__start" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+      <a class="info__mehr" href="/produkte.html#businesscat" target="_top">Mehr zum Produkt <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="info__fuss">Gründerin, Idee und Zahlen im Beispiel sind erfunden; die KI-Antworten sind vorbereitet. Keine Steuer- oder Rechtsberatung. Alles bleibt in Ihrem Browser.</p>
+    <aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+  </section>
+</main>
+
+<!-- Panther-Zeichen, einmal definiert -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c47c"/><stop offset=".55" stop-color="#c5a059"/><stop offset="1" stop-color="#9a7a3f"/></linearGradient>
+  <path id="panther" fill="url(#gold)" d="M52 16C68 11 88 9 104 10C110 7 116 6 121 7L123 5.5L125 7C129 7.5 133 10 136 13C137 14.5 136 16 133 16.2C131 18 128 19 125 19C121 20 118 22 116 25C121 33 127 42 133 50C135 52.5 134 54 131 54L127 54C123 46 117 39 112 33C110 37 108 44 107 54L102 54C102 45 101 38 99 31C90 31 80 31 72 30C76 37 81 45 86 52C87 54 85 54 83 54L80 54C76 47 71 42 66 37C63 43 60 48 59 54L54 54C53 46 53 38 53 32C51 28 49 25 48 22C40 26 28 33 17 40C10 44 4 42 3.5 36C3 32 4.5 29 6.5 27.5C7 30.5 7 34 9 36.5C12 39 19 36 27 31C36 25 44 19 52 16Z"/></defs></svg>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<script src="businesscat.js?v=2"></script>
+</body>
+</html>

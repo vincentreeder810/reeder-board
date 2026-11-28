@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Software (fiktiver Handwerksbetrieb) – nicht indexieren. Zeigt eine Auftragsverwaltung am Desktop. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#15191e">
+<title>Übersicht – Muster-Haustechnik Auftragsverwaltung | Beispiel von Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="buero.css?v=10">
+</head>
+<body>
+
+<div class="demo-hinweis">
+  <span><b>Beispiel-Software</b> von Reeder · fiktiver Handwerksbetrieb, alle Namen erfunden</span>
+  <span class="demo-hinweis__rechts">
+    <button type="button" class="vf-knopf" data-vorfuehrung><i aria-hidden="true">▶</i><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+    <a href="/beispiele.html#software">← Zurück zu den Beispielen</a>
+  </span>
+</div>
+
+<header class="kopf">
+  <div class="kopf__innen">
+    <a class="marke" href="#/" aria-label="Übersicht"><span class="marke__zeichen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16v4h4l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span><b>Muster-Haustechnik</b><small>Auftragsverwaltung</small></span></a>
+    <nav class="nav" aria-label="Bereiche" data-nav></nav>
+    <div class="kopf__rechts">
+      <span class="live" data-live-status><i></i>4 Monteure verbunden</span>
+      <span class="avatar" title="Büro · Frau Reeder">FR</span>
+    </div>
+  </div>
+</header>
+
+<main id="seite" tabindex="-1"></main>
+
+<div class="toasts" data-toasts aria-live="polite"></div>
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="buero.js?v=7"></script>
+</body>
+</html>

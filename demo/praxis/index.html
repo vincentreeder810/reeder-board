@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Software (fiktive Physiotherapie-Praxis) – nicht indexieren. Zeigt eine Praxissoftware am Desktop. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10302e">
+<title>Heute – Muster-Physio Praxissoftware | Beispiel von Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="software.css?v=3">
+</head>
+<body>
+
+
+<div class="app">
+  <aside class="leiste" aria-label="Navigation">
+    <div class="leiste__marke"><span class="leiste__zeichen" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M15 44c6-14 18-22 34-24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="40" r="6" fill="currentColor"/></svg></span><span><b>Muster-Physio</b><small>Praxis Reeder</small></span></div>
+    <nav class="leiste__nav" data-nav-liste></nav>
+    <div class="leiste__fuss"><span class="leiste__ich">ML</span><span><b>Mara Lindner</b><small>Physiotherapeutin</small></span></div>
+  </aside>
+  <div class="haupt">
+<div class="demo-hinweis">
+  <span><b>Beispiel-Software</b> von Reeder · fiktive Praxis, alle Namen und Befunde erfunden</span>
+  <span class="demo-hinweis__rechts">
+    <button type="button" class="vf-knopf" data-vorfuehrung><i aria-hidden="true">▶</i><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+    <a href="/beispiele.html#software">← Zurück zu den Beispielen</a>
+  </span>
+</div>
+    <header class="oben">
+      <label class="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Patient, Termin, Verordnung …" aria-label="Suchen" data-suche autocomplete="off"><kbd>Strg K</kbd></label>
+      <div class="oben__rechts">
+        <span class="oben__schutz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg>Daten in der Praxis</span>
+        <button type="button" class="glocke" data-glocke aria-label="Online-Buchungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg><b data-glocke-zahl></b></button>
+        <button type="button" class="knopf knopf--klein" data-neuer-termin><span aria-hidden="true">＋</span> Termin</button>
+      </div>
+    </header>
+    <main id="seite" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="schublade" data-schublade hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="software.js?v=4"></script>
+</body>
+</html>

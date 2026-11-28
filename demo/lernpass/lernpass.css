@@ -1,0 +1,283 @@
+/* Lernpass – Produkt-Demo: großes iPhone mit der App, daneben die Produkt-Erklärung. Farben aus der echten App (Rasen, Ball, Himmel). */
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_400Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_600SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_700Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("/assets/fonts/vorab/nunito-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url("/assets/fonts/vorab/nunito-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
+
+:root{--rasen:#2BA55B;--rasen-tief:#18753F;--rasen-hell:#DDF3E3;--ball:#FF8A2A;--ball-tief:#D9650C;--ball-hell:#FFE6D1;--sonne:#FFD23F;--sonne-hell:#FFF3C4;--sonne-text:#8A6400;
+  --himmel:#3FA9F5;--himmel-tief:#1E7FC4;--himmel-hell:#DCEFFD;--himmel-text:#11609A;--tinte:#17243F;--weich:#55627A;--grund:#F3F8F2;--linie:#DCE6DB;--rot:#E5484D;
+  --ease:cubic-bezier(.22,1,.36,1);--min:600px}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Nunito",system-ui,sans-serif;color:var(--tinte);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100svh;display:flex;flex-direction:column;
+  background:radial-gradient(900px 520px at 80% 0%,#bfe6ff 0%,transparent 65%),radial-gradient(800px 500px at 0% 100%,#d6f2de 0%,transparent 60%),linear-gradient(180deg,#e9f5fd,#f3f8f2)}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+.demo-hinweis{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 20px;background:#000;color:#ddd;font:13px/1.4 "Inter",sans-serif}
+.demo-hinweis b{color:#fff}.demo-hinweis a{color:#9ee6b4;font-weight:600;text-decoration:none}
+.in-blase .demo-hinweis{padding:6px 60px 6px 16px}.in-blase .demo-hinweis a{display:none}
+
+/* Kopfleiste */
+.leiste{display:flex;align-items:center;gap:18px;padding:12px clamp(16px,2.5vw,32px);background:rgba(23,36,63,.94);backdrop-filter:blur(12px);color:#fff;font-family:"Inter",sans-serif}
+.leiste__titel{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.leiste__marke{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(120deg,#4f7cff,#8b5cf6 55%,#ec4899);font-weight:700}
+.leiste b{display:block;font-size:15.5px}
+.leiste small{display:block;color:#aab4c8;font-size:12.5px}
+.vorfuehrung,.info__start{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px 0 7px;border:0;border-radius:999px;background:#fff;color:var(--tinte);font:600 14px "Inter",sans-serif;cursor:pointer;white-space:nowrap;animation:locken 2.6s infinite;transition:transform .2s var(--ease)}
+.vorfuehrung:hover,.info__start:hover{transform:translateY(-1px)}
+@keyframes locken{0%{box-shadow:0 0 0 0 rgba(255,138,42,.55)}70%{box-shadow:0 0 0 12px rgba(255,138,42,0)}100%{box-shadow:0 0 0 0 rgba(255,138,42,0)}}
+.vorfuehrung__icon{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ball),var(--ball-tief));color:#fff;font-size:11px}
+.laeuft{animation:none}.laeuft .vorfuehrung__icon{background:var(--rot)}
+
+/* Bühne: iPhone links, Erklärung rechts */
+.buehne{flex:1;display:grid;grid-template-columns:auto minmax(0,500px);justify-content:center;align-items:center;gap:clamp(32px,6vw,96px);padding:clamp(18px,3vw,36px) clamp(16px,3vw,40px) 32px}
+.handy{display:grid;justify-items:center;min-width:0}
+
+/* ---------- iPhone im echten Format (393 : 852) ---------- */
+.iphone{--h:min(840px,calc(100svh - 150px));position:relative;height:max(var(--h),var(--min));width:calc(max(var(--h),var(--min)) * 393 / 852);min-width:0;padding:calc(var(--h) * .0135);border-radius:calc(var(--h) * .07);
+  background:linear-gradient(145deg,#5c5b61,#2b2a2f 18%,#1b1a1e 50%,#3d3c42 82%,#6b6a70);box-shadow:0 0 0 1.5px #0c0c0e inset,0 50px 90px -40px rgba(23,36,63,.6),0 18px 40px -20px rgba(23,36,63,.4)}
+.iphone__glas{position:relative;height:100%;border-radius:calc(var(--h) * .058);overflow:hidden;background:#000;box-shadow:0 0 0 calc(var(--h) * .006) #000;isolation:isolate}
+.iphone__taste{position:absolute;width:3px;border-radius:2px;background:linear-gradient(90deg,#26252a,#56555b)}
+.iphone__taste--aktion{left:-3px;top:15%;height:3.5%}.iphone__taste--laut1{left:-3px;top:22%;height:7%}.iphone__taste--laut2{left:-3px;top:30.5%;height:7%}.iphone__taste--seite{right:-3px;top:25%;height:11%;background:linear-gradient(270deg,#26252a,#56555b)}
+/* Bildschirm in echten Punkten (393 breit), per JS auf die Glasgröße skaliert */
+.schirm{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;overflow:hidden;background:var(--grund)}
+.status{position:absolute;left:0;right:0;top:0;z-index:40;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 40px;color:var(--tinte);pointer-events:none;font-family:"Inter",sans-serif}
+.status b{font-size:16px;font-weight:600}
+.status__insel{position:absolute;left:50%;top:11px;width:124px;height:36px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.status__icons{display:flex;align-items:center;gap:5px}
+.status__icons svg{height:12px;width:auto;fill:currentColor}
+.status__icons svg:last-child{height:13px}
+.schirm.dunkel .status{color:#fff}
+.schirm:not(.dunkel) .status,.schirm.gescrollt .status{color:var(--tinte);background:rgba(226,242,252,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.home{position:absolute;left:50%;bottom:8px;z-index:40;width:136px;height:5px;border-radius:3px;background:rgba(23,36,63,.85);transform:translateX(-50%);pointer-events:none}
+
+/* ---------- Erklärung neben dem Handy ---------- */
+.info{display:grid;gap:18px;align-content:center;min-width:0}
+.info__tag{font:600 12px "Inter",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rasen-tief)}
+.info__name{display:flex;align-items:center;gap:14px;font-size:clamp(40px,4.6vw,58px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.info__name img{width:clamp(44px,4vw,56px);height:auto;border-radius:14px;box-shadow:0 10px 24px -10px rgba(24,117,63,.6)}
+.info__claim{font-size:clamp(18px,1.7vw,22px);line-height:1.35;color:var(--tinte);max-width:30ch}
+.nutzen{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nutzen li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;color:var(--weich);font-size:15px}
+.nutzen i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;color:var(--rasen-tief);font-style:normal;font-weight:800;box-shadow:0 4px 0 var(--linie)}
+.nutzen li:nth-child(2) i{color:var(--himmel-tief)}.nutzen li:nth-child(3) i{color:var(--ball-tief)}.nutzen li:nth-child(4) i{color:var(--sonne-text)}
+.nutzen b{display:block;color:var(--tinte);font-size:16px}
+.info__aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.info__start{height:50px;font-size:15px;padding:0 22px 0 9px;background:var(--tinte);color:#fff}
+.info__start .vorfuehrung__icon{width:32px;height:32px}
+.info__mehr{font:600 14.5px "Inter",sans-serif;color:var(--rasen-tief);text-decoration:none}
+.info__mehr:hover{text-decoration:underline}
+.info__fuss{font-size:12.5px;color:var(--weich)}
+
+/* ---------- „Reeder erklärt“ ---------- */
+.erklaert{padding:14px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),rgba(23,36,63,.92);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 60px -24px rgba(0,0,0,.5);animation:erklRein .45s var(--ease);font-family:"Inter",sans-serif}
+@keyframes erklRein{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.erklaert[hidden]{display:none}
+.erklaert__kopf{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.erklaert__kopf i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(120deg,#4f7cff,#8b5cf6 55%,#ec4899);font-style:normal;color:#fff;letter-spacing:0}
+.erklaert__kopf span{margin-left:auto;font-variant-numeric:tabular-nums}
+.erklaert h4{font-size:16px;margin-bottom:2px}
+.erklaert p{font-size:13.5px;color:rgba(255,255,255,.88)}
+.erklaert__balken{height:3px;margin-top:10px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.erklaert__balken i{display:block;height:100%;background:linear-gradient(90deg,var(--rasen),var(--himmel),var(--ball));transition:width .5s var(--ease)}
+@keyframes rein{from{opacity:0;transform:translateY(10px) scale(.97)}}
+
+/* Mauszeiger der Vorführung */
+.cursor{position:fixed;left:0;top:0;z-index:100;width:26px;height:26px;pointer-events:none;transition:transform .75s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.cursor[hidden]{display:none}
+.cursor svg{width:100%;height:100%;fill:#fff;stroke:#17243F;stroke-width:1.5}
+.cursor.klick::after{content:"";position:absolute;left:-10px;top:-10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ball);animation:klick .45s ease-out}
+@keyframes klick{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* =================== Lernpass-App =================== */
+.lp-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:60px 18px 130px;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#a5d8f8 0%,#d9effc 30%,#eef7f1 62%,var(--grund) 100%)}
+.lp-scroll::-webkit-scrollbar{display:none}
+.lp-scroll--start{padding-top:0;background:linear-gradient(180deg,#4FB2F0 0%,#8fd0f7 34%,#dbf0fc 60%,var(--grund) 100%)}
+.lp-h1{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.lp-h2{font-size:24px;font-weight:800;line-height:1.15}
+.lp-klein{font-size:13.5px;color:var(--weich)}
+.lp-glas{position:relative;padding:20px;margin-bottom:14px;border-radius:28px;background:rgba(255,255,255,.62);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 12px 40px rgba(23,36,63,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.lp-pille{display:inline-block;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:800;background:var(--ball-hell);color:var(--ball-tief)}
+.lp-pille--himmel{background:var(--himmel-hell);color:var(--himmel-text)}.lp-pille--rasen{background:var(--rasen-hell);color:var(--rasen-tief)}.lp-pille--sonne{background:var(--sonne-hell);color:var(--sonne-text)}
+/* Knöpfe mit Kante wie in der App */
+.lp-knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 18px;border:0;border-radius:20px;background:var(--ball);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--ball-tief);transition:transform .1s,box-shadow .1s}
+.lp-knopf:active,.lp-knopf.drueckt{transform:translateY(4px);box-shadow:0 1px 0 var(--ball-tief)}
+.lp-knopf--rasen{background:var(--rasen);box-shadow:0 5px 0 var(--rasen-tief)}.lp-knopf--rasen:active,.lp-knopf--rasen.drueckt{box-shadow:0 1px 0 var(--rasen-tief)}
+.lp-knopf--himmel{background:var(--himmel);box-shadow:0 5px 0 var(--himmel-tief)}.lp-knopf--himmel:active,.lp-knopf--himmel.drueckt{box-shadow:0 1px 0 var(--himmel-tief)}
+.lp-knopf--hell{background:#fff;color:var(--tinte);font-size:15px;box-shadow:0 5px 0 var(--linie)}.lp-knopf--hell:active,.lp-knopf--hell.drueckt{box-shadow:0 1px 0 var(--linie)}
+.lp-knopf--breit{width:100%}
+.lp-link{display:block;width:100%;margin-top:14px;padding:6px;border:0;background:none;color:var(--rasen-tief);font-size:16px;font-weight:800;cursor:pointer}
+
+/* Start mit Lerninsel */
+.lp-himmel{position:relative;height:388px;margin:0 -18px 2px}
+.lp-himmel svg.insel{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}
+.insel__schweben{animation:schweben 6s ease-in-out infinite}
+@keyframes schweben{50%{transform:translateY(-6px)}}
+.lp-kopf{position:absolute;left:20px;right:16px;top:58px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lp-kopf small{display:block;color:#fff;font-size:15px;font-weight:800;text-shadow:0 2px 0 rgba(23,36,63,.25)}
+.lp-kopf h1{color:#fff;font-size:40px;font-weight:800;line-height:1.02;text-shadow:0 3px 0 rgba(23,36,63,.22)}
+.lp-chips{display:flex;align-items:center;gap:6px}
+.lp-chip{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px 0 8px;border-radius:20px;background:rgba(255,255,255,.55);border:1.5px solid rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-weight:800;font-size:17px;transition:transform .3s var(--ease)}
+.lp-chip svg{width:22px;height:22px}
+.lp-chip.hupf{animation:hupf .6s var(--ease)}
+@keyframes hupf{40%{transform:scale(1.18)}}
+.lp-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sonne);box-shadow:0 4px 0 #d9ab12;font-weight:800;font-size:19px}
+.lp-heute{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px 14px;align-items:center}
+.lp-heute .lp-pille{justify-self:start}
+.lp-heute h2{grid-column:1;font-size:22px;font-weight:800;line-height:1.15}
+.lp-heute p{grid-column:1;font-size:14px;color:var(--weich)}
+.lp-heute .lp-ring{grid-column:2;grid-row:1/4}
+.lp-heute .lp-knopf{grid-column:1/-1;margin-top:10px}
+.lp-ring{position:relative;width:84px;height:84px}
+.lp-ring svg{width:100%;height:100%}
+.lp-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:21px;line-height:1}
+.lp-ring span small{display:block;margin-top:2px;font-size:11px;color:var(--weich);font-weight:400}
+.lp-module h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.lp-modul{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 4px;border:0;border-top:1.5px solid rgba(220,230,219,.8);background:none;text-align:left;cursor:pointer}
+.lp-modul:first-of-type{border-top:0}
+.lp-modul i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-style:normal;font-size:20px;font-weight:800;color:#fff}
+.lp-modul b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.lp-modul small{display:block;font-size:13px;color:var(--weich)}
+.lp-modul em{font-style:normal;font-weight:800;font-size:14px;color:var(--rasen-tief)}
+.lp-modul.neu{animation:neu 1.6s var(--ease)}
+@keyframes neu{0%{background:var(--sonne-hell);transform:translateX(-6px)}}
+.lp-balken{height:8px;margin-top:6px;border-radius:8px;background:rgba(23,36,63,.08);overflow:hidden}
+.lp-balken i{display:block;height:100%;border-radius:8px;background:var(--rasen);transition:width .6s var(--ease)}
+
+/* Neues Modul */
+.lp-oben{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.lp-zurueck{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--linie);font-size:30px;line-height:1;cursor:pointer;padding-bottom:4px}
+.lp-oben small{display:block;font-size:15px;font-weight:800;color:var(--weich)}
+.lp-oben h1{font-size:28px;font-weight:800;line-height:1.1}
+.lp-phasen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.lp-phasen i{height:8px;border-radius:8px;background:var(--linie)}
+.lp-phasen i.fertig{background:var(--ball)}.lp-phasen i.jetzt{background:var(--himmel)}
+.lp-phasen-text{margin-bottom:16px;font-size:14.5px;color:var(--weich);font-weight:800}
+.lp-phasen-text b{color:var(--tinte)}
+.lp-feld{display:grid;gap:6px;margin-bottom:12px;font-size:14px;font-weight:800;color:var(--weich)}
+.lp-feld input,.lp-feld textarea{width:100%;padding:13px 15px;border:2px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.85);font-size:16px;font-weight:400;color:var(--tinte);outline:0;resize:none;line-height:1.45;transition:border-color .2s}
+.lp-feld input:focus,.lp-feld textarea:focus{border-color:var(--himmel)}
+.lp-zeile{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.lp-zeile .lp-knopf{min-height:46px;padding:8px 10px;font-size:14.5px}
+.lp-mikro.hoert{background:var(--rot);color:#fff;box-shadow:0 5px 0 #a32a2e}
+/* Bot-Nachrichten */
+.lp-bot{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start}
+.lp-bot__icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--himmel);box-shadow:0 4px 0 var(--himmel-tief)}
+.lp-bot__icon svg{width:26px;height:26px}
+.lp-bot b{display:block;font-size:17px;font-weight:800;line-height:1.25}
+.lp-bot p{font-size:15.5px;line-height:1.5}
+.lp-info{padding:16px;margin-bottom:14px;border-radius:24px;background:rgba(220,239,253,.92)}
+.tippt{display:inline-flex;gap:5px;padding:8px 0}
+.tippt i{width:8px;height:8px;border-radius:50%;background:var(--himmel-tief);opacity:.35;animation:punkt 1.1s infinite}
+.tippt i:nth-child(2){animation-delay:.15s}.tippt i:nth-child(3){animation-delay:.3s}
+@keyframes punkt{30%{opacity:1;transform:translateY(-4px)}}
+.lp-schritte{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.lp-schritte li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--weich)}
+.lp-schritte li i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--linie);font-style:normal;font-size:13px;color:#fff;font-weight:800}
+.lp-schritte li.ok{color:var(--tinte)}.lp-schritte li.ok i{background:var(--rasen)}
+.lp-schritte li.laeuft i{background:var(--himmel);animation:punkt 1.1s infinite}
+.lp-stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.lp-stufen div{padding:12px 4px;border-radius:18px;text-align:center;font-weight:800}
+.lp-stufen b{display:block;font-size:28px;line-height:1.1}
+.lp-stufen div:nth-child(1){background:var(--ball-hell);color:var(--ball-tief)}.lp-stufen div:nth-child(2){background:var(--himmel-hell);color:var(--himmel-text)}.lp-stufen div:nth-child(3){background:#E9EDF2;color:var(--weich)}
+.lp-kartenliste{display:grid;gap:8px;margin-top:4px}
+.lp-kartenliste div{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.75);font-size:14.5px}
+.lp-kartenliste i{width:10px;height:10px;border-radius:50%;background:var(--ball)}
+.lp-kartenliste .wichtig i{background:var(--himmel)}.lp-kartenliste .kontext i{background:#9AA8C0}
+.lp-hinweis{margin-top:10px;font-size:13px;color:var(--weich)}
+/* Rechercheauftrag */
+.lp-auftrag h2{font-size:21px;font-weight:800;line-height:1.25;margin:10px 0 8px}
+.lp-tipp{display:flex;gap:8px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--sonne-hell);color:var(--sonne-text);font-size:14px;font-weight:800}
+.lp-chat{display:grid;gap:12px;margin-bottom:14px}
+.lp-ich{justify-self:end;max-width:86%;padding:12px 15px;border-radius:20px 20px 6px 20px;background:var(--rasen);color:#fff;font-size:15.5px;box-shadow:0 4px 0 var(--rasen-tief)}
+.lp-antwort{padding:14px 16px;border-radius:22px;background:#fff;box-shadow:0 10px 30px -14px rgba(23,36,63,.3)}
+.lp-antwort .nach{display:none}
+.lp-antwort.fertig .nach{display:block;animation:rein .4s var(--ease)}
+.lp-bewertung{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.lp-bewertung b{font-size:14px}
+.lp-antwort .lp-knopf{margin-top:12px}
+
+/* Karteikarten */
+.lp-deckkopf{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:4px 0 12px}
+.lp-deckkopf small{display:block;font-size:15px;color:var(--weich);font-weight:800}
+.lp-ziel{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 0 var(--linie);white-space:nowrap}
+.lp-ziel svg{width:18px;height:18px}
+.lp-fortschritt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-bottom:16px}
+.lp-fortschritt i{height:7px;border-radius:7px;background:rgba(23,36,63,.1)}
+.lp-fortschritt i.ok{background:var(--rasen)}.lp-fortschritt i.jetzt{background:var(--himmel)}
+.lp-karte{display:block;width:100%;height:330px;padding:0;border:0;background:none;perspective:1200px;cursor:pointer;text-align:left}
+.lp-karte__innen{position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s var(--ease)}
+.lp-karte.offen .lp-karte__innen{transform:rotateY(180deg)}
+.lp-karte__seite{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px;border-radius:30px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;box-shadow:0 7px 0 var(--linie),0 20px 40px -20px rgba(23,36,63,.35)}
+.lp-karte__seite p{margin:auto 0;font-size:24px;font-weight:800;line-height:1.25}
+.lp-karte__seite small{color:var(--weich);font-size:14px;text-align:center}
+.lp-karte__seite--hinten{transform:rotateY(180deg);background:linear-gradient(160deg,#fff,var(--rasen-hell));box-shadow:0 7px 0 #b9dcc4,0 20px 40px -20px rgba(23,36,63,.35)}
+.lp-karte__seite--hinten p{font-size:21px;font-weight:400}
+.lp-bewerten{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.lp-bewerten .lp-knopf--hell{color:#B3262B}
+.lp-leise{margin-top:22px;text-align:center;font-size:14.5px;color:var(--weich)}
+.lp-fertig{text-align:center}
+.lp-fertig .gross{font-size:56px;line-height:1}
+/* Spiele & Profil */
+.lp-spiele{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lp-spiel{display:grid;align-content:space-between;gap:16px;min-height:150px;padding:16px;border:0;border-radius:26px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(23,36,63,.18)}
+.lp-spiel span{font-size:34px;line-height:1}
+.lp-spiel b{display:block;font-size:18px;font-weight:800;line-height:1.15}
+.lp-spiel small{display:block;font-size:13px;opacity:.9}
+.lp-profilkopf{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.lp-profilkopf .lp-av{width:64px;height:64px;font-size:28px}
+.lp-werte{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.lp-werte div{padding:14px;border-radius:22px;background:rgba(255,255,255,.75);box-shadow:0 5px 0 rgba(220,230,219,.9)}
+.lp-werte b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.lp-werte small{color:var(--weich);font-size:13.5px}
+.lp-weg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center;font-size:11.5px;color:var(--weich)}
+.lp-weg i{display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:var(--linie)}
+.lp-weg .ok i{background:var(--rasen)}.lp-weg .jetzt i{background:var(--ball);box-shadow:0 0 0 4px var(--ball-hell)}
+
+/* Tab-Leiste (schwebendes Glas) */
+.lp-tabs{position:absolute;left:12px;right:12px;bottom:24px;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px;border-radius:32px;background:rgba(240,249,253,.8);border:1.5px solid rgba(255,255,255,.95);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 40px rgba(23,36,63,.16)}
+.lp-tabs button{display:grid;justify-items:center;gap:2px;padding:8px 2px 6px;border:0;border-radius:22px;background:none;color:var(--weich);font-size:13px;cursor:pointer;transition:background .2s}
+.lp-tabs svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lp-tabs button.ist-an{background:var(--rasen-hell);color:var(--rasen-tief);font-weight:800}
+/* Meldung im Handy und Feier */
+.lp-toast{position:absolute;left:50%;top:62px;z-index:45;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--tinte);color:#fff;font-weight:800;font-size:15px;white-space:nowrap;transform:translateX(-50%);box-shadow:0 14px 30px -12px rgba(23,36,63,.6);animation:toast 2.4s var(--ease) forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+.lp-feier{position:absolute;inset:0;z-index:35;display:grid;place-items:center;padding:24px;background:rgba(23,36,63,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:einblenden .3s}
+@keyframes einblenden{from{opacity:0}}
+.lp-feier__karte{position:relative;width:100%;padding:28px 22px 22px;border-radius:32px;background:#fff;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:plopp .55s var(--ease)}
+@keyframes plopp{from{transform:scale(.6);opacity:0}}
+.lp-feier__flamme{width:96px;height:96px;margin:-70px auto 8px;display:grid;place-items:center;border-radius:50%;background:var(--ball-hell);box-shadow:0 0 0 8px #fff}
+.lp-feier__flamme svg{width:56px;height:56px}
+.lp-feier h2{font-size:28px;font-weight:800;line-height:1.1}
+.lp-feier p{margin:8px 0 18px;color:var(--weich)}
+.lp-konfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:32px}
+.lp-konfetti i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fallen 1.8s ease-in forwards}
+@keyframes fallen{to{transform:translateY(420px) rotate(320deg);opacity:0}}
+
+/* „Reeder erklärt“ auf breiten Bildschirmen: Platz reservieren, damit nichts springt; bei wenig Höhe unten rechts schweben */
+@media (min-width:901px) and (min-height:900px){.erklaert{min-height:116px}.erklaert[hidden]{display:block;visibility:hidden}}
+@media (min-width:901px) and (max-height:899px){.erklaert{position:fixed;right:24px;bottom:20px;z-index:90;width:min(440px,calc(100% - 48px))}.info{gap:14px}.nutzen{gap:9px}.nutzen li{font-size:14px}}
+.handy{align-self:start}
+
+/* ---------- Responsiv ---------- */
+@media (max-width:1100px){.buehne{gap:40px}.nutzen li{font-size:14px}}
+@media (max-width:900px){
+  .buehne{grid-template-columns:minmax(0,1fr);justify-items:center;gap:28px;padding-top:20px}
+  .info{max-width:560px;width:100%}
+  .iphone{--h:min(780px,calc(100svh - 130px))}
+  body.vf{--min:470px}
+  body.vf .iphone{--h:min(700px,calc(100svh - 230px))}
+  .erklaert{position:fixed;left:50%;bottom:12px;z-index:90;width:min(560px,calc(100% - 24px));transform:translateX(-50%);padding:12px 16px}
+  .erklaert p{font-size:13px}
+  @keyframes erklRein{from{opacity:0;transform:translate(-50%,10px)}}
+}
+@media (max-width:560px){.leiste small{display:none}.leiste b{font-size:14px}.vorfuehrung{padding:0 12px 0 6px;font-size:13px}.vorfuehrung [data-vorfuehrung-text]{display:none}.vorfuehrung{padding:0 7px}.demo-hinweis{font-size:12px}.info__name{font-size:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Bildschirm sicher mit runden Ecken zuschneiden (auch bei Unschärfe-Effekten und Animationen) */
+.iphone__glas{clip-path:inset(0 round calc(var(--h) * .058));-webkit-mask-image:-webkit-radial-gradient(white,black)}
+/* Schwarzer Rand ums Display als eigene Fläche, weil der Zuschnitt einen Schatten mit abschneiden würde */
+.iphone::before{content:"";position:absolute;inset:calc(var(--h) * .0075);border-radius:calc(var(--h) * .064);background:#000;pointer-events:none}
+.iphone__glas{box-shadow:none}

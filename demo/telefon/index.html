@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Software (fiktiver Fertigungsbetrieb) – nicht indexieren. Links ruft ein Kunde an, rechts sieht der Betrieb live, was der KI-Telefonassistent im System erledigt. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f14">
+<title>KI-Telefonassistent – Beispiel-Software | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="telefon.css?v=5">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Software</b> von Reeder · fiktiv, alle Namen erfunden</span><a href="/beispiele.html#ki">← Zurück zu den Beispielen</a></div>
+
+<header class="leiste">
+  <div class="leiste__titel"><span class="leiste__marke">R</span><div><b>KI-Telefonassistent</b><small>Links ruft Ihr Kunde an – rechts erledigt der Assistent alles in Ihrem System.</small></div></div>
+  <div class="umschalter" role="tablist" aria-label="Ansicht wählen"><button type="button" role="tab" aria-selected="true" data-seite="kunde">So ruft Ihr Kunde an</button><button type="button" role="tab" aria-selected="false" data-seite="betreiber">So sehen Sie es</button></div>
+  <button type="button" class="ton" data-ton aria-pressed="false" aria-label="Sprachausgabe – Ton ein- oder ausschalten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path data-ton-wellen d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path data-ton-aus d="m16 9 6 6M22 9l-6 6"/></svg><span data-ton-text>Ton aus</span></button>
+  <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Anruf abspielen</span></button>
+</header>
+
+<main class="buehne">
+  <!-- Links: das Handy des Anrufers -->
+  <section class="handy" aria-label="Ansicht Ihres Kunden" data-panel="kunde">
+    <p class="buehne__etikett">Ihr Kunde · ruft an</p>
+    <div class="iphone"><i class="iphone__taste iphone__taste--aktion" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut1" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut2" aria-hidden="true"></i><i class="iphone__taste iphone__taste--seite" aria-hidden="true"></i>
+      <div class="iphone__glas">
+        <div class="iphone__status" aria-hidden="true"><b>14:32</b><span class="iphone__insel"><i data-insel></i></span><span class="iphone__icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 1 4.6a10 10 0 0 1 14 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="9" rx="2"/><rect x="24.6" y="4.5" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div>
+        <div class="anruf" id="anruf"></div>
+        <i class="iphone__home" aria-hidden="true"></i>
+      </div>
+    </div>
+  </section>
+  <!-- Rechts: das System des Betriebs -->
+  <section class="system" aria-label="Ihr System" data-panel="betreiber">
+    <p class="buehne__etikett">Sie · Ihr System im Browser</p>
+    <div class="fenster">
+      <div class="fenster__leiste" aria-hidden="true"><i></i><i></i><i></i><span>system.muster-fertigung.de/telefon</span></div>
+      <div class="app" id="app"></div>
+    </div>
+  </section>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="telefon.js?v=3"></script>
+</body>
+</html>

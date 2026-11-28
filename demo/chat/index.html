@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Software (fiktiver Fertigungsbetrieb) – nicht indexieren. Links die Website mit Chat-Assistent, rechts sieht der Betrieb jede Anfrage live. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a1c20">
+<title>Chat-Assistent für Ihre Website – Beispiel-Software | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="chat.css?v=3">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Software</b> von Reeder · fiktiv, alle Namen erfunden</span><a href="/beispiele.html#ki">← Zurück zu den Beispielen</a></div>
+
+<header class="leiste">
+  <div class="leiste__titel"><span class="leiste__marke">R</span><div><b>Chat-Assistent für Ihre Website</b><small>Links fragt Ihr Kunde – rechts landet die Anfrage fertig bei Ihnen.</small></div></div>
+  <div class="umschalter" role="tablist" aria-label="Ansicht wählen"><button type="button" role="tab" aria-selected="true" data-seite="kunde">So chattet Ihr Kunde</button><button type="button" role="tab" aria-selected="false" data-seite="betreiber">So sehen Sie es</button></div>
+  <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Chat abspielen</span></button>
+</header>
+
+<main class="buehne">
+  <!-- Links: die Website des Betriebs mit Chat-Assistent -->
+  <section class="kundenseite" aria-label="Ihre Website aus Sicht des Kunden" data-panel="kunde">
+    <p class="buehne__etikett">Ihr Kunde · auf Ihrer Website</p>
+    <div class="fenster fenster--web">
+      <div class="fenster__leiste" aria-hidden="true"><i></i><i></i><i></i><span>www.muster-fertigung.de</span></div>
+      <div class="web">
+        <div class="site" id="site">
+          <header class="s-kopf">
+            <a class="s-marke" href="#start" aria-label="Muster-Fertigung Reeder – nach oben"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 28 9.5v13L16 29.5 4 22.5v-13z"/><circle cx="16" cy="16" r="5"/></svg><span><b>Muster-Fertigung</b><small>Reeder · seit 1987</small></span></a>
+            <nav class="s-nav" aria-label="Website-Navigation"><a href="#leistungen">Leistungen</a><a href="#teile">Teile ab Lager</a><a href="#kontakt">Kontakt</a></nav>
+            <button type="button" class="s-knopf s-knopf--klein" data-site-chat>Anfrage stellen</button>
+          </header>
+          <section class="s-hero" id="start">
+            <img src="bilder/funken.webp" alt="Fräser bearbeitet ein Metallteil unter Kühlmittel">
+            <div class="s-hero__text">
+              <p class="s-zeile">Zahnräder · Normteile · CNC · 3D-Druck</p>
+              <h1>Präzisionsteile,<br>die pünktlich kommen.</h1>
+              <p>Über 12.000 Antriebs- und Normteile ab Lager. Sonderteile nach Zeichnung ab Stückzahl 1 – gefertigt in Musterstadt.</p>
+              <div class="s-hero__knoepfe"><a class="s-knopf" href="#teile">Teile ansehen</a><button type="button" class="s-knopf s-knopf--glas" data-site-cad>Zeichnung senden</button></div>
+            </div>
+            <dl class="s-fakten"><div><dt>12.000+</dt><dd>Teile ab Lager</dd></div><div><dt>14 Uhr</dt><dd>bestellt = heute versendet</dd></div><div><dt>98,7 %</dt><dd>Liefertreue</dd></div></dl>
+          </section>
+          <section class="s-abschnitt" id="leistungen">
+            <p class="s-zeile s-zeile--dunkel">Leistungen</p>
+            <h2>Vom Normteil bis zur Kleinserie.</h2>
+            <div class="s-leistungen">
+              <article><span class="s-icon"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></span><h3>Antriebsteile ab Lager</h3><p>Stirnräder, Lager, Spindeln, Riemenscheiben – mit Staffelpreisen und Versand am selben Tag.</p></article>
+              <article class="s-leistungen__bild"><img src="bilder/fraeser.webp" alt="Planfräser mit Wendeschneidplatten" loading="lazy"><div><h3>CNC-Fräsen &amp; Drehen</h3><p>3- und 5-Achs, Stahl, Edelstahl, Aluminium. Toleranzen bis ± 0,01 mm.</p></div></article>
+              <article><span class="s-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16M9.5 4 12 20M14.5 4 12 20"/></svg></span><h3>3D-Druck</h3><p>Prototypen und Vorrichtungen in PA12, PETG und Aluminium – meist in 3 bis 5 Werktagen.</p></article>
+            </div>
+          </section>
+          <section class="s-abschnitt s-abschnitt--grau" id="teile">
+            <p class="s-zeile s-zeile--dunkel">Teile ab Lager</p>
+            <h2>Häufig bestellt.</h2>
+            <div class="s-teile" data-site-teile></div>
+          </section>
+          <section class="s-band">
+            <div><h2>Lieber kurz fragen?</h2><p>Unser Assistent kennt Lager, Preise und Lieferzeiten – und antwortet sofort, auch am Wochenende.</p></div>
+            <button type="button" class="s-knopf" data-site-chat>Jetzt fragen</button>
+          </section>
+          <footer class="s-fuss" id="kontakt">
+            <div><b>Muster-Fertigung Reeder</b><p>Industriestraße 12 · 12345 Musterstadt<br>Mo–Fr 7–18 Uhr · 0123 456789-0<br>vertrieb@beispiel.de</p></div>
+            <div><b>Zahlung &amp; Versand</b><p>Kauf auf Rechnung, 30 Tage netto<br>Versandkostenfrei ab 250 € netto</p></div>
+            <p class="s-fuss__klein">Fiktiver Betrieb – Beispiel-Website von Reeder Software. Alle Preise und Angaben sind erfunden. Bilder: Pexels (freie Lizenz).</p>
+          </footer>
+        </div>
+
+        <!-- Chat-Assistent -->
+        <div class="widget" id="widget">
+          <div class="gruss" data-gruss><span>Fragen? Ich helfe sofort.</span><button type="button" data-gruss-zu aria-label="Begrüßung ausblenden">×</button></div>
+          <button type="button" class="blase" data-chat-auf aria-label="Chat öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><circle cx="8.5" cy="9.5" r="1.2"/><circle cx="12" cy="9.5" r="1.2"/><circle cx="15.5" cy="9.5" r="1.2"/></svg><i class="blase__punkt" data-punkt>1</i></button>
+          <section class="chat" data-chat role="dialog" aria-label="Chat mit dem Assistenten der Muster-Fertigung Reeder" aria-hidden="true">
+            <header class="chat__kopf"><span class="chat__av"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 28 9.5v13L16 29.5 4 22.5v-13z"/><circle cx="16" cy="16" r="5"/></svg></span><div><b>Ihr Fertigungs-Assistent</b><small><i></i>antwortet sofort · rund um die Uhr</small></div><button type="button" class="chat__zu" data-chat-zu aria-label="Chat schließen">×</button></header>
+            <div class="chat__verlauf" data-verlauf aria-live="polite"></div>
+            <div class="chat__chips" data-chips></div>
+            <div class="chat__eingabe"><input data-text autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht an den Assistenten"><button type="button" data-senden aria-label="Nachricht senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5z"/></svg></button></div>
+            <p class="chat__fuss">KI-Assistent · Beispiel von Reeder · nichts wird gespeichert</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rechts: der Posteingang des Betriebs -->
+  <section class="betreiberseite" aria-label="Ihre Anfragen-Übersicht" data-panel="betreiber">
+    <p class="buehne__etikett">Sie · Anfragen im Posteingang</p>
+    <div class="fenster">
+      <div class="fenster__leiste" aria-hidden="true"><i></i><i></i><i></i><span>anfragen.muster-fertigung.de</span></div>
+      <div class="admin" id="admin"></div>
+    </div>
+  </section>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="chat.js?v=2"></script>
+</body>
+</html>

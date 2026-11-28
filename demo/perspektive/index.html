@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Produkt-Demo „Perspektive“ von Reeder – Figuren und Gespräche erfunden, KI-Antworten vorbereitet. Nicht indexieren. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#191C26">
+<title>Perspektive – Beispiel-Software | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="perspektive.css?v=3">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Software</b> von Reeder · fiktiv, alle Namen erfunden</span><a href="/beispiele.html#apps">← Zurück zu den Beispielen</a></div>
+
+<header class="leiste">
+  <div class="leiste__titel"><span class="leiste__marke">R</span><div><b>Perspektive · Produkt-Demo</b><small>Eine App von Reeder – hier direkt im Browser ausprobieren</small></div></div>
+  <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+</header>
+
+<main class="buehne">
+  <!-- Das iPhone mit der App -->
+  <section class="handy" aria-label="Perspektive auf dem iPhone">
+    <div class="iphone"><i class="iphone__taste iphone__taste--aktion" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut1" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut2" aria-hidden="true"></i><i class="iphone__taste iphone__taste--seite" aria-hidden="true"></i>
+      <div class="iphone__glas"><div class="schirm" id="schirm"></div></div>
+    </div>
+  </section>
+
+  <!-- Kurze Produkt-Erklärung -->
+  <section class="info" aria-label="Über Perspektive">
+    <p class="info__tag">Persönlichkeit · Kommunikation · iOS &amp; Android</p>
+    <h1 class="info__name"><svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="19.5" cy="10" r="8" fill="currentColor"/></svg>Perspektive</h1>
+    <p class="info__claim">Verstehen, was andere Menschen denken – und warum.</p>
+    <ul class="nutzen">
+      <li><i aria-hidden="true">◐</i><span><b>Die Gegenposition als Mensch</b>Eine erfundene Figur erzählt, wie sie zu ihrer Meinung kommt – mit Gefühl und Fakten.</span></li>
+      <li><i aria-hidden="true">↔</i><span><b>Echtes Gespräch mit KI</b>Antworten, nachfragen, Gemeinsamkeiten finden – niemand wird belehrt.</span></li>
+      <li><i aria-hidden="true">✦</i><span><b>Rückmeldung zur eigenen Rhetorik</b>Sechs Fähigkeiten von Einfühlung bis Gelassenheit, dazu bessere Formulierungen.</span></li>
+      <li><i aria-hidden="true">↗</i><span><b>Gezielt üben</b>Kurze Runden für genau eine Fähigkeit – persönliche Inhalte bleiben auf dem Gerät.</span></li>
+    </ul>
+    <div class="info__aktionen">
+      <button type="button" class="info__start" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+      <a class="info__mehr" href="/produkte.html#perspektive" target="_top">Mehr zum Produkt <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="info__fuss">Figuren, Gespräche und Personen im Beispiel sind erfunden; die KI-Antworten sind vorbereitet. Alles bleibt in Ihrem Browser.</p>
+    <aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+  </section>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<script src="perspektive.js?v=2"></script>
+</body>
+</html>
