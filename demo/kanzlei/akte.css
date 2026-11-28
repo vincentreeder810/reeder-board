@@ -1,0 +1,113 @@
+/* ================= Kanzlei, Fassung 3: Geschichte in drei Akten – Angst, Wendepunkt, die starke Hand ================= */
+em{font-style:normal}
+
+/* Akt I – der Moment: Blaulicht im Vollbild */
+.held{min-height:calc(100svh - 76px);justify-content:flex-end;padding-bottom:clamp(90px,14vh,150px)}
+.held__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;filter:saturate(1.25) brightness(.8)}
+.held::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(9,9,10,.92) 0%,rgba(9,9,10,.55) 45%,rgba(9,9,10,.15) 100%),linear-gradient(0deg,#09090a 0%,rgba(9,9,10,0) 35%)}
+.held__inhalt{max-width:1100px}
+.held__uhr{display:flex;align-items:center;gap:14px;margin-bottom:30px;font:600 14px/1 "Inter",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff6b5e;opacity:0;animation:auf 1s var(--ease) .2s forwards}
+.held__uhr::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b2f;box-shadow:0 0 14px #ff3b2f;animation:blink 1.2s steps(2) infinite}
+.held__uhr span{font-variant-numeric:tabular-nums}
+@keyframes blink{50%{opacity:.15}}
+.held .titel{font-size:clamp(60px,10.5vw,176px);line-height:.92;letter-spacing:-.045em}
+.held .titel .z{display:block}
+.held .titel .z:nth-child(1){animation:wort 1.2s var(--ease) .55s forwards,klingeln .5s linear 1.6s 2}
+.held .titel .z.z--2{margin-top:.25em;font-size:.4em;line-height:1.08;letter-spacing:-.025em;color:#d8d2c7;animation:wort 1.6s var(--ease) 2.1s forwards}
+@keyframes klingeln{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-.4deg)}40%{transform:translateX(4px) rotate(.4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.held__knoepfe{animation-delay:3s}
+
+/* Akt I – die Angst: Vollbilder wechseln beim Scrollen */
+.akt{position:relative;height:calc(var(--bilder) * 100svh + 40svh);background:#000}
+.akt__buehne{position:sticky;top:0;height:100svh;overflow:hidden}
+.akt__bild{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.2s var(--ease)}
+.akt__bild.ist-an{opacity:1}
+.akt__bild img,.akt__bild video{width:100%;height:100%;object-fit:cover;filter:grayscale(.6) contrast(1.2) brightness(.5);transform:scale(calc(1.02 + var(--zoom,0) * .14));will-change:transform}
+.akt__bild::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(0,0,0,.85) 100%),linear-gradient(0deg,rgba(0,0,0,.8),transparent 50%)}
+.akt__texte{position:absolute;left:var(--rand);right:calc(var(--rand) + 40px);bottom:15svh;z-index:2;height:0}
+.akt__text{position:absolute;left:0;bottom:0;max-width:1100px;font:500 clamp(46px,8vw,132px)/.98 "Fraunces",serif;letter-spacing:-.04em;opacity:0;transform:translateY(50px);filter:blur(14px);transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
+.akt__text.ist-an{opacity:1;transform:none;filter:none}
+.akt__text small{display:block;margin-bottom:26px;font:600 13px/1 "Inter",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--messing)}
+.akt__punkte{position:absolute;right:var(--rand);top:50%;z-index:2;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.akt__punkte li{width:2px;height:38px;background:rgba(255,255,255,.2);transition:background .6s}
+.akt__punkte li.ist-an{background:var(--messing)}
+
+/* Akt II – der Wendepunkt */
+.wende{position:relative;min-height:100svh;display:grid;place-items:center;padding:120px 22px;text-align:center;overflow:hidden;isolation:isolate;background:var(--nacht)}
+.licht{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ueber--mitte{justify-content:center;margin-bottom:44px}
+.ueber--mitte::after{content:"";width:36px;height:1px;background:var(--messing)}
+.wende__satz{font:500 clamp(58px,10.5vw,180px)/.95 "Fraunces",serif;letter-spacing:-.045em}
+.wende__satz .w{color:rgba(239,233,223,.1);transition:color .7s var(--ease)}
+.wende__satz .w.an{color:var(--elfenbein)}
+.wende__satz .w.an:last-child{color:var(--messing)}
+.wende__unter{margin-top:40px;font-size:clamp(18px,1.8vw,24px);color:var(--grau);letter-spacing:.02em}
+
+/* Akt III – die starke Hand */
+.stark{display:grid;grid-template-columns:1fr 1fr;min-height:100svh;border-top:1px solid var(--linie)}
+.stark__bild{position:relative;overflow:hidden;min-height:60svh}
+.stark__bild img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;filter:grayscale(1) contrast(1.25) brightness(.85);transform:translateY(var(--par,0px))}
+.stark__bild::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--nacht))}
+.stark__text{align-self:center;padding:clamp(60px,8vw,120px) var(--rand) clamp(60px,8vw,120px) clamp(30px,5vw,90px)}
+.stark h2{margin-top:22px;font-size:clamp(44px,5.4vw,86px)}
+.stark h2 em,.tuer h2 em,.saal em{color:var(--messing)}
+.stark__text>p{max-width:480px;margin:30px 0 48px;color:#cfc9bf;font-size:18px}
+.stark__fakten{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linie)}
+.stark__fakten li{padding:26px 18px 0 0}
+.stark__fakten b{display:block;font:500 clamp(42px,4.4vw,64px)/1 "Fraunces",serif;color:var(--messing);letter-spacing:-.03em;margin-bottom:10px}
+.stark__fakten span{font-size:13.5px;color:var(--grau)}
+
+/* Präsenz: die Silhouette in der Tür */
+.tuer{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.tuer img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;object-position:50% 35%;z-index:-2;filter:grayscale(1) contrast(1.3) brightness(.85);transform:translateY(var(--par,0px))}
+.tuer::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(9,9,10,.95) 0%,rgba(9,9,10,.2) 55%,rgba(9,9,10,.6) 100%)}
+.tuer__inhalt{padding:0 var(--rand) 13svh}
+.tuer h2{font-size:clamp(54px,8.5vw,140px);line-height:.95;letter-spacing:-.045em}
+.tuer h2 em{display:block;margin-top:.15em;font-size:.45em;letter-spacing:-.025em}
+.tuer__tel{display:inline-flex;align-items:center;gap:16px;margin-top:40px;font:500 clamp(28px,3vw,42px)/1 "Fraunces",serif;color:var(--elfenbein);text-decoration:none;border-bottom:1px solid var(--messing);padding-bottom:10px}
+
+/* Verteidiger mit echten Porträts */
+.person__bild::before,.person__bild::after{display:none}
+.person__bild{background:#000}
+.person__bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;filter:grayscale(1) contrast(1.18) brightness(.88);transition:transform 1.4s var(--ease),filter .9s var(--ease)}
+.person:hover .person__bild img{transform:scale(1.05);filter:grayscale(1) contrast(1.25) brightness(1)}
+
+/* Bühne Gerichtssaal */
+.saal{position:relative;min-height:92svh;display:grid;place-items:center;padding:110px 22px;text-align:center;overflow:hidden;isolation:isolate}
+.saal img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;z-index:-2;filter:grayscale(.85) contrast(1.2) brightness(.32);transform:translateY(var(--par,0px))}
+.saal blockquote{margin:0;max-width:1150px;font:500 clamp(34px,4.8vw,74px)/1.1 "Fraunces",serif;letter-spacing:-.03em}
+
+/* Kontakt vor den Säulen */
+.kontakt{position:relative;overflow:hidden;isolation:isolate}
+.kontakt__grund{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.14;filter:grayscale(1) contrast(1.2)}
+
+@media (max-width:1060px){
+  .stark{grid-template-columns:1fr}
+  .stark__bild{min-height:72svh}
+  .stark__bild::after{background:linear-gradient(0deg,var(--nacht),transparent 40%)}
+  .stark__text{padding:10px 22px 90px}
+}
+@media (max-width:700px){
+  .held{padding-bottom:110px}
+  .held::before{background:linear-gradient(0deg,#09090a 0%,rgba(9,9,10,.7) 45%,rgba(9,9,10,.35) 100%)}
+  .held .titel{font-size:clamp(54px,16vw,80px)}
+  .held .titel .z.z--2{font-size:.46em}
+  .akt__texte{right:44px;bottom:22svh}
+  .akt__text{font-size:clamp(40px,11.5vw,60px)}
+  .akt__punkte{right:16px}
+  .stark__fakten{grid-template-columns:1fr}
+  .stark__fakten li{display:flex;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid var(--linie)}
+  .stark__fakten b{margin:0;min-width:84px;font-size:40px}
+  .tuer__inhalt{padding-bottom:20svh}
+  .tuer h2{font-size:clamp(50px,15vw,72px)}
+}
+@media (prefers-reduced-motion:reduce){.akt__text,.akt__bild{transition:none}.held .titel .z.z--2{opacity:1;transform:none;filter:none}}
+
+/* Platz für die Erklär-Karte unten rechts: Sätze im Akt etwas höher */
+@media (min-width:701px){.akt__texte{bottom:max(15svh,250px)}}
+.saal blockquote p,.akt__text,.stark h2,.wende__unter{text-wrap:balance}
+@media (max-width:1060px){.stark{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.stark h2{font-size:clamp(36px,10.5vw,52px)}}
+.stark h2{overflow-wrap:break-word;hyphens:manual}
+body{overflow-x:clip}
+@media (max-width:700px){.akt__texte{top:15svh;bottom:auto}.akt__text{top:0;bottom:auto}.akt__bild::after{background:radial-gradient(120% 90% at 50% 60%,transparent 30%,rgba(0,0,0,.85) 100%),linear-gradient(180deg,rgba(0,0,0,.85),transparent 55%)}}

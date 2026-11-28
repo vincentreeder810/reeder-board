@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Website (fiktive Kanzlei) – nicht indexieren. Zeigt maximale Repräsentation: eine Geschichte in drei Akten. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090a">
+<title>Muster-Kanzlei Reeder – Strafverteidigung. Wenn alles auf dem Spiel steht.</title>
+<meta name="description" content="Strafverteidigung auf höchstem Niveau. Bei Festnahme, Durchsuchung oder Vorladung Tag und Nacht erreichbar.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="bilder/saeulen.webp?v=2" as="image">
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="akte.css?v=6">
+<link rel="stylesheet" href="auftakt.css?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LegalService","name":"Muster-Kanzlei Reeder (Beispiel)","description":"Fiktive Kanzlei für Strafverteidigung – Beispiel-Website von Reeder Software.","address":{"@type":"PostalAddress","streetAddress":"Musterallee 1","postalCode":"12345","addressLocality":"Musterstadt","addressCountry":"DE"},"openingHours":"Mo-Su 00:00-23:59"}</script>
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Website</b> von Reeder · fiktive Kanzlei, alle Namen und Angaben erfunden</span><a href="/beispiele.html#websites">← Zurück zu den Beispielen</a></div>
+
+<header class="kopf" id="kopf">
+  <a href="#" class="marke" aria-label="Muster-Kanzlei Reeder – Startseite"><span class="marke__zeichen" aria-hidden="true">R</span><span><b>Muster-Kanzlei Reeder</b><small>Strafverteidigung · Beispiel</small></span></a>
+  <nav class="kopf__nav" aria-label="Hauptnavigation"><a href="#kanzlei">Kanzlei</a><a href="#verteidiger">Verteidiger</a><a href="#schwerpunkte">Schwerpunkte</a><a href="#kontakt">Kontakt</a></nav>
+  <a href="tel:+4912345678911" class="kopf__notruf"><i aria-hidden="true"></i>Notruf 24/7</a>
+</header>
+
+<main id="inhalt">
+<!-- Auftakt: zuerst die Kanzlei – Marke, Haltung, Notruf. Die Geschichte beginnt erst beim Scrollen. -->
+<section class="auftakt" id="kanzlei-start">
+  <img class="auftakt__bild" src="bilder/saeulen.webp?v=2" alt="" aria-hidden="true">
+  <div class="held__korn" aria-hidden="true"></div>
+  <div class="auftakt__inhalt">
+    <svg class="auftakt__zeichen" viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94"/><text x="50" y="69" text-anchor="middle">R</text></svg>
+    <p class="auftakt__ueber">Strafverteidigung · Musterstadt · seit 1998</p>
+    <h1 class="auftakt__name"><span>Muster-Kanzlei</span><span>Reeder</span></h1>
+    <p class="auftakt__satz">Wenn alles auf dem Spiel steht, stehen wir an Ihrer Seite.</p>
+    <div class="auftakt__knoepfe">
+      <a href="tel:+4912345678911" class="knopf"><i class="puls" aria-hidden="true"></i>Notruf 24/7</a>
+      <a href="#kontakt" class="knopf knopf--linie">Vertrauliche Anfrage</a>
+    </div>
+  </div>
+  <a href="#start" class="auftakt__weiter"><span>Stellen Sie sich vor, es passiert Ihnen.</span><i aria-hidden="true"></i></a>
+</section>
+
+<!-- AKT I – Der Moment: Blaulicht, zwei Sätze (startet, sobald man hier ankommt) -->
+<section class="held" id="start">
+  <video class="held__video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="bilder/blaulicht-360.mp4" type="video/mp4" media="(max-width:700px)">
+    <source src="bilder/blaulicht-720.mp4" type="video/mp4">
+  </video>
+  <div class="held__korn" aria-hidden="true"></div>
+  <div class="held__inhalt">
+    <p class="held__uhr" aria-label="Sechs Uhr vier"><span data-uhr>06:04</span> Uhr</p>
+    <h2 class="titel"><span class="z">Es klingelt.</span><span class="z z--2">Und nichts ist mehr,<br>wie es war.</span></h2>
+    <div class="held__knoepfe">
+      <a href="tel:+4912345678911" class="knopf"><i class="puls" aria-hidden="true"></i>Sofort Verteidiger sprechen</a>
+      <a href="#angst" class="knopf knopf--linie">Weiter</a>
+    </div>
+  </div>
+  <a href="#angst" class="held__runter" aria-label="Weiter nach unten"><span></span></a>
+</section>
+
+<!-- AKT I – Die Angst: Vollbilder blenden beim Scrollen ineinander -->
+<section class="akt" id="angst" aria-label="Was auf dem Spiel steht" style="--bilder:4">
+  <div class="akt__buehne">
+    <figure class="akt__bild ist-an"><img src="bilder/handschellen.webp" alt="Hand in Handschellen vor Gitterstäben"></figure>
+    <figure class="akt__bild"><img src="bilder/zelle.webp" alt="Vergittertes Fenster einer Zelle" loading="lazy"></figure>
+    <figure class="akt__bild"><img src="bilder/gang.webp" alt="Dunkler Gang mit Licht am Ende" loading="lazy"></figure>
+    <figure class="akt__bild"><video muted loop playsinline preload="none" aria-hidden="true"><source src="bilder/fesseln-540.mp4" type="video/mp4"></video></figure>
+    <div class="akt__texte">
+      <p class="akt__text ist-an"><small>Durchsuchung. Festnahme.</small>Untersuchungs&shy;haft.</p>
+      <p class="akt__text"><small>Was jetzt auf dem Spiel steht:</small>Ihre Freiheit.</p>
+      <p class="akt__text"><small>Und mit ihr</small>Ihr Ruf. Ihre Familie. Ihre Existenz.</p>
+      <p class="akt__text"><small>Jede Aussage zählt.</small>Jede Stunde auch.</p>
+    </div>
+    <ol class="akt__punkte" aria-hidden="true"><li class="ist-an"></li><li></li><li></li><li></li></ol>
+  </div>
+</section>
+
+<!-- AKT II – Der Wendepunkt: Stille, Licht durch die Jalousie, ein Satz -->
+<section class="wende" id="wende">
+  <canvas class="licht" aria-hidden="true"></canvas>
+  <div class="wende__inhalt">
+    <p class="ueber ueber--mitte">Muster-Kanzlei Reeder</p>
+    <p class="wende__satz" data-woerter>Ab jetzt sprechen wir.</p>
+    <p class="wende__unter">Sie schweigen. Wir übernehmen.</p>
+  </div>
+</section>
+
+<!-- AKT III – Die starke Hand -->
+<section class="stark" id="kanzlei">
+  <div class="stark__bild"><img src="bilder/anzug.webp" alt="Hände knöpfen ein Sakko zu" loading="lazy"></div>
+  <div class="stark__text">
+    <p class="ueber">Die Kanzlei</p>
+    <h2>Sieben&shy;und&shy;zwanzig Jahre.<br><em>Nur Strafrecht.</em></h2>
+    <p>Wir machen nichts anderes. Kein Mietrecht, kein Familienrecht, keine Nebenbaustellen. Jeden Tag, seit 27 Jahren: Verteidigung.</p>
+    <ul class="stark__fakten">
+      <li><b data-zahl="27">27</b><span>Jahre ausschließlich Strafverteidigung</span></li>
+      <li><b data-zahl="3">3</b><span>Fachanwälte für Strafrecht</span></li>
+      <li><b>BGH</b><span>Revisionen bis zum Bundesgerichtshof</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Präsenz: Wir kommen. -->
+<section class="tuer">
+  <img src="bilder/tuer.webp" alt="Silhouette eines Mannes in einer hell erleuchteten Tür" loading="lazy">
+  <div class="tuer__inhalt">
+    <h2>Wir kommen.<br><em>Auch um drei Uhr nachts.</em></h2>
+    <a href="tel:+4912345678911" class="tuer__tel"><i class="puls" aria-hidden="true"></i>0123 456 789 11</a>
+  </div>
+</section>
+
+<!-- Die Verteidiger -->
+<section class="abschnitt" id="verteidiger">
+  <div class="kopfzeile"><p class="ueber">Die Verteidiger</p><h2>Wer an Ihrer Seite steht.</h2></div>
+  <div class="personen">
+    <article class="person"><div class="person__bild"><img src="bilder/portrait-1.webp" alt="Porträt Dr. Konstantin Reeder (Beispielbild)" loading="lazy"></div><h3>Dr. Konstantin Reeder</h3><p class="person__titel">Gründer · Fachanwalt für Strafrecht</p><p>Wirtschafts- und Steuerstrafrecht. Lehrbeauftragter für Strafprozessrecht.</p></article>
+    <article class="person"><div class="person__bild"><img src="bilder/portrait-2.webp" alt="Porträt Valerie Muster (Beispielbild)" loading="lazy"></div><h3>Valerie Muster</h3><p class="person__titel">Partnerin · Fachanwältin für Strafrecht</p><p>Kapital- und Sexualstrafrecht. Verteidigung in umfangreichen Schwurgerichtsverfahren.</p></article>
+    <article class="person"><div class="person__bild"><img src="bilder/portrait-3.webp" alt="Porträt Jonas Beispiel (Beispielbild)" loading="lazy"></div><h3>Jonas Beispiel</h3><p class="person__titel">Partner · Fachanwalt für Strafrecht</p><p>Revision und Betäubungsmittelstrafrecht. Zuvor wissenschaftlicher Mitarbeiter am BGH.</p></article>
+  </div>
+</section>
+
+<!-- Bühne Gerichtssaal -->
+<section class="saal">
+  <img src="bilder/saal.webp" alt="Gerichtssaal" loading="lazy">
+  <blockquote><p>Im Gerichtssaal gewinnt nicht, wer am lautesten ist.<br><em>Sondern wer am besten vorbereitet ist.</em></p></blockquote>
+</section>
+
+<!-- Erste Hilfe -->
+<section class="abschnitt sofort" id="sofort">
+  <div class="kopfzeile"><p class="ueber">Wenn es gerade passiert</p><h2>Drei Regeln. Ab sofort.</h2></div>
+  <ol class="regeln">
+    <li><span>01</span><h3>Schweigen.</h3><p>Sie müssen nur Angaben zur Person machen. Jede Aussage zur Sache kann gegen Sie verwendet werden – auch ein „harmloser“ Satz.</p></li>
+    <li><span>02</span><h3>Nichts unterschreiben.</h3><p>Keine Protokolle, keine Einverständnisse. Bevor Ihr Verteidiger die Akte kennt, gibt es nichts zu unterschreiben.</p></li>
+    <li><span>03</span><h3>Uns anrufen.</h3><p>Sie haben das Recht, sofort einen Verteidiger zu sprechen. Wir sind erreichbar – und kommen, wenn es sein muss, noch in der Nacht.</p></li>
+  </ol>
+</section>
+
+<!-- Schwerpunkte -->
+<section class="abschnitt" id="schwerpunkte">
+  <div class="kopfzeile"><p class="ueber">Schwerpunkte</p><h2>Verteidigung, spezialisiert.</h2></div>
+  <ul class="register">
+    <li><span class="register__nr">I</span><h3>Wirtschafts&shy;strafrecht</h3><p>Untreue, Betrug, Insolvenzdelikte, Korruption – Verteidigung von Unternehmern und Vorständen.</p></li>
+    <li><span class="register__nr">II</span><h3>Steuer&shy;strafrecht</h3><p>Steuerhinterziehung, Selbstanzeige, Steuerfahndung – in enger Abstimmung mit Ihrem Steuerberater.</p></li>
+    <li><span class="register__nr">III</span><h3>Betäubungs&shy;mittel&shy;strafrecht</h3><p>Besitz, Handel, Einfuhr – von der Durchsuchung bis zur Hauptverhandlung.</p></li>
+    <li><span class="register__nr">IV</span><h3>Kapital&shy;strafrecht</h3><p>Schwerste Vorwürfe verlangen die gründlichste Verteidigung. Wir übernehmen sie.</p></li>
+    <li><span class="register__nr">V</span><h3>Sexual&shy;strafrecht</h3><p>Diskrete Verteidigung, wenn Ruf und Existenz gleichzeitig auf dem Spiel stehen.</p></li>
+    <li><span class="register__nr">VI</span><h3>Revision</h3><p>Wenn das Urteil nicht das letzte Wort sein darf – bis zum Bundesgerichtshof.</p></li>
+  </ul>
+</section>
+
+<!-- Ergebnisse -->
+<section class="abschnitt" id="ergebnisse">
+  <div class="kopfzeile"><p class="ueber">Ausgewählte Verfahren</p><h2>Ergebnisse.</h2></div>
+  <div class="ergebnisse">
+    <article><p class="ergebnis__art">Einstellung</p><h3>Vorwurf der Untreue, Schaden 4,2 Mio. €</h3><p>Verfahren gegen Geschäftsführer im Ermittlungsverfahren eingestellt, § 170 Abs. 2 StPO.</p></article>
+    <article><p class="ergebnis__art">Freispruch</p><h3>Vorwurf des Handeltreibens mit Betäubungsmitteln</h3><p>Freispruch vor der großen Strafkammer nach acht Verhandlungstagen.</p></article>
+    <article><p class="ergebnis__art">Aufhebung</p><h3>Revision gegen Verurteilung wegen Totschlags</h3><p>Urteil vom Bundesgerichtshof aufgehoben, Zurückverweisung an ein anderes Schwurgericht.</p></article>
+  </div>
+  <p class="hinweis-klein">Anonymisierte Beispiele (fiktiv). Frühere Ergebnisse lassen keinen Schluss auf den Ausgang anderer Verfahren zu.</p>
+</section>
+
+<!-- Kontakt -->
+<section class="abschnitt kontakt" id="kontakt">
+  <img class="kontakt__grund" src="bilder/saeulen.webp?v=2" alt="" aria-hidden="true" loading="lazy">
+  <div class="kontakt__text">
+    <p class="ueber">Vertraulich</p>
+    <h2>Sprechen wir.<br>Unter vier Augen.</h2>
+    <p>Alles, was Sie uns sagen, unterliegt der anwaltlichen Schweigepflicht – schon vor der Mandatierung. Ihre Anfrage wird verschlüsselt übertragen und nur von einem Verteidiger gelesen.</p>
+    <a class="kontakt__tel" href="tel:+4912345678911"><small>Notruf, Tag und Nacht</small>0123 456 789 11</a>
+    <address>Muster-Kanzlei Reeder<br>Musterallee 1 · 12345 Musterstadt</address>
+  </div>
+  <form class="formular" id="anfrage" novalidate>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Telefon<input name="tel" type="tel" autocomplete="tel" required></label>
+    <label>Worum geht es? <small>(optional, wenige Worte genügen)</small><textarea name="text" rows="4"></textarea></label>
+    <label class="formular__wahl"><input type="checkbox" name="eilig"> Es ist dringend – bitte sofort zurückrufen</label>
+    <button class="knopf" type="submit">Vertraulich anfragen</button>
+    <p class="formular__sicher">🔒 Verschlüsselt übertragen · Schweigepflicht ab dem ersten Wort</p>
+  </form>
+</section>
+</main>
+
+<footer class="fuss">
+  <span class="marke__zeichen" aria-hidden="true">R</span>
+  <p>Muster-Kanzlei Reeder · Strafverteidigung · Musterallee 1, 12345 Musterstadt</p>
+  <p class="fuss__klein">Fiktive Kanzlei – Beispiel-Website von Reeder Software. Fotos und Videos: Pexels (freie Lizenz), Licht-Animation: eigene Gestaltung. <a href="/beispiele.html#websites">Weitere Beispiele</a></p>
+</footer>
+
+<div class="handyleiste"><a href="tel:+4912345678911" class="knopf"><i class="puls" aria-hidden="true"></i>Notruf</a><a href="#kontakt" class="knopf knopf--linie">Anfrage</a></div>
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+<script src="app.js?v=4"></script>
+</body>
+</html>

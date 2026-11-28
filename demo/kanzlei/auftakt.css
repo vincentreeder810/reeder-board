@@ -1,0 +1,38 @@
+/* Kanzlei: Auftakt – zuerst die Kanzlei, dann die Geschichte */
+.auftakt{position:relative;min-height:calc(100svh - 76px);display:grid;place-items:center;padding:90px 22px 150px;text-align:center;overflow:hidden;isolation:isolate;background:#000}
+.auftakt__bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-3;filter:grayscale(1) contrast(1.25) brightness(.4);transform-origin:50% 30%;animation:kenburns 26s cubic-bezier(.2,.6,.2,1) forwards}
+@keyframes kenburns{from{transform:scale(1.2)}to{transform:scale(1.02)}}
+.auftakt::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 60% at 50% 45%,rgba(9,9,10,.3),rgba(9,9,10,.94) 100%),linear-gradient(0deg,#09090a,rgba(9,9,10,0) 32%)}
+.auftakt__inhalt{max-width:1100px}
+.auftakt__zeichen{display:block;width:84px;height:84px;margin:0 auto 34px;overflow:visible}
+.auftakt__zeichen rect{fill:none;stroke:var(--messing);stroke-width:1.5;stroke-dasharray:376;stroke-dashoffset:376;animation:zeichnen 1.8s var(--ease) .3s forwards}
+.auftakt__zeichen text{font:500 52px "Fraunces",Georgia,serif;fill:var(--messing);opacity:0;animation:einblenden 1s var(--ease) 1.2s forwards}
+@keyframes zeichnen{to{stroke-dashoffset:0}}
+@keyframes einblenden{to{opacity:1}}
+.auftakt__ueber{font-size:12.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--messing);opacity:0;animation:auf 1.2s var(--ease) 1.4s forwards}
+.auftakt__name{margin-top:26px;font-size:clamp(64px,12vw,200px);line-height:.9;letter-spacing:-.045em}
+.auftakt__name span{display:block;opacity:0;filter:blur(12px);transform:translateY(30px);animation:wort 1.6s var(--ease) forwards}
+.auftakt__name span:first-child{margin-bottom:.12em;padding-left:.4em;font:500 .17em/1 "Inter",sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#d8d2c7;animation-delay:1.6s}
+.auftakt__name span:last-child{background:linear-gradient(100deg,#efe9df 20%,#e8d3a6 45%,#efe9df 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:wort 1.8s var(--ease) 1.9s forwards,glanz 7s ease-in-out 4s infinite}
+.auftakt__satz{max-width:640px;margin:34px auto 0;font:500 clamp(20px,2vw,28px)/1.35 "Fraunces",Georgia,serif;color:#cfc9bf;opacity:0;animation:auf 1.2s var(--ease) 2.6s forwards;text-wrap:balance}
+.auftakt__knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:44px;opacity:0;animation:auf 1.2s var(--ease) 3s forwards}
+.auftakt__weiter{position:absolute;left:0;right:0;bottom:28px;width:max-content;max-width:86%;margin:0 auto;display:grid;justify-items:center;gap:14px;color:var(--grau);text-decoration:none;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;opacity:0;animation:auf 1.2s var(--ease) 3.8s forwards}
+.auftakt__weiter:hover{color:var(--elfenbein)}
+.auftakt__weiter i{position:relative;width:1px;height:46px;overflow:hidden;background:rgba(239,233,223,.2)}
+.auftakt__weiter i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--messing);animation:runter 2.4s var(--ease) infinite}
+
+/* Die Geschichte startet erst, wenn man sie erreicht */
+.held{min-height:100svh}
+.held:not(.los) .held__uhr,.held:not(.los) .titel .z,.held:not(.los) .held__knoepfe{animation-play-state:paused}
+
+@media (max-width:700px){
+  .auftakt{min-height:calc(100svh - 66px - 34px);padding:70px 20px 140px}
+  .auftakt__zeichen{width:64px;height:64px;margin-bottom:26px}
+  .auftakt__name{font-size:clamp(64px,21vw,96px)}
+  .auftakt__name span:first-child{font-size:.2em;letter-spacing:.3em;padding-left:.3em}
+  .auftakt__knoepfe .knopf{width:100%}
+  .auftakt__weiter{font-size:11px;letter-spacing:.12em;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.auftakt__bild{animation:none}.auftakt__zeichen rect{stroke-dashoffset:0}.auftakt__zeichen text,.auftakt__ueber,.auftakt__name span,.auftakt__satz,.auftakt__knoepfe,.auftakt__weiter{opacity:1;transform:none;filter:none}}
+.auftakt__bild{filter:grayscale(1) contrast(1.25) brightness(.4) blur(3px)}
+@media (max-width:700px){.auftakt__knoepfe{display:none}.auftakt{padding-bottom:180px}.auftakt__weiter{bottom:calc(92px + env(safe-area-inset-bottom))}}

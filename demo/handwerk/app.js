@@ -51,7 +51,7 @@
   const an = document.createElement("button"); an.className = "erklaert-an"; an.type = "button"; an.innerHTML = '<span class="erklaert__marke">R</span> Erklärungen einblenden';
   document.body.append(karte, an);
   let aus = false, aktiv = -1, gescrollt = false;
-  try { aus = sessionStorage.getItem("erklaert-aus") === "1"; } catch {}
+  try { aus = sessionStorage.getItem("erklaert-aus-handwerk") === "1"; } catch {}
   const zeichnen = i => {
     const e = ERKLAERUNGEN[i];
     karte.innerHTML = `<div class="erklaert__inhalt"><div class="erklaert__kopf"><span class="erklaert__marke">R</span>Reeder erklärt<span class="erklaert__nr">${i + 1} / ${ERKLAERUNGEN.length}</span><button type="button" class="erklaert__zu" aria-label="Erklärungen ausblenden">✕</button></div>
@@ -104,7 +104,7 @@
   let wartet = false;
   addEventListener("scroll", () => { if (wartet) return; wartet = true; requestAnimationFrame(() => { wartet = false; pruefen(); }); }, { passive: true });
   addEventListener("resize", pruefen);
-  karte.addEventListener("click", e => { if (!e.target.closest(".erklaert__zu")) return; aus = true; try { sessionStorage.setItem("erklaert-aus", "1"); } catch {} zeigen(aktiv); });
-  an.addEventListener("click", () => { aus = false; try { sessionStorage.removeItem("erklaert-aus"); } catch {} aktiv = -1; pruefen(); });
+  karte.addEventListener("click", e => { if (!e.target.closest(".erklaert__zu")) return; aus = true; try { sessionStorage.setItem("erklaert-aus-handwerk", "1"); } catch {} zeigen(aktiv); });
+  an.addEventListener("click", () => { aus = false; try { sessionStorage.removeItem("erklaert-aus-handwerk"); } catch {} aktiv = -1; pruefen(); });
   pruefen();
 })();

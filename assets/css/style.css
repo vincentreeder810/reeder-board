@@ -2020,3 +2020,10 @@ body.blase-offen{overflow:hidden}
 .bsp__demo--play{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:38px;padding:0 16px 0 12px;border-radius:999px;background:rgba(255,255,255,.95);color:#000!important;text-decoration:none!important}
 .bsp__demo--play::before{content:"";border-left:9px solid #000;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
 .bsp__demo--play::after{content:"";position:absolute;inset:0}
+
+/* Kanzlei-Karte: Licht durch eine Jalousie als Hintergrund (reines CSS, kein Video) */
+.bsp__k--kanzlei{background:#09090a}
+.bsp__licht{position:absolute;inset:-20% -20% 10% 10%;z-index:-2;background:radial-gradient(45% 45% at 62% 38%,rgba(232,211,166,.35),transparent 70%),repeating-linear-gradient(-14deg,rgba(240,220,180,0) 0 18px,rgba(240,220,180,.55) 18px 29px);filter:blur(4px);-webkit-mask:radial-gradient(50% 48% at 62% 38%,#000 25%,transparent 72%);mask:radial-gradient(50% 48% at 62% 38%,#000 25%,transparent 72%);animation:bspLicht 9s ease-in-out infinite alternate}
+@keyframes bspLicht{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(-14px,12px,0)}}
+.bsp__k--kanzlei:hover .bsp__licht{animation-duration:4s}
+@media (prefers-reduced-motion:reduce){.bsp__licht{animation:none}}
