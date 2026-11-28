@@ -295,15 +295,20 @@
   const cursor = $("#cursor");
   const vorfuehrung = { laeuft: false, stopp: false };
   const vw = async ms => { await warte(ms); if (vorfuehrung.stopp) throw 0; };
+  // Mauszeiger der Vorführung: erst zielen, wenn das Ziel ruhig steht (weiches Scrollen, Animationen), und vor dem Klick nachfassen
+  const ruhigStehen = async el => { let a = el.getBoundingClientRect(); for (let i = 0; i < 15; i++) { await warte(80); const b = el.getBoundingClientRect(); if (Math.abs(a.top - b.top) < .5 && Math.abs(a.left - b.left) < .5) return; a = b; } };
+  const zeigeAuf = () => { const [x, y] = cursor._ziel(); cursor._pos = [x, y]; cursor.style.transform = `translate(${x}px, ${y}px)`; };
+  const angekommen = async () => { for (let i = 0; i < 40; i++) { const m = new DOMMatrix(getComputedStyle(cursor).transform), [x, y] = cursor._pos; if (Math.abs(m.e - x) < 1.5 && Math.abs(m.f - y) < 1.5) return; await warte(50); } };
+  const nachfassen = async () => { if (!cursor._ziel) return; for (let n = 0; n < 4; n++) { const [x, y] = cursor._ziel(), [px, py] = cursor._pos || [x, y]; if (Math.abs(x - px) > 2 || Math.abs(y - py) > 2) zeigeAuf(); await angekommen(); const [x2, y2] = cursor._ziel(); if (Math.abs(x2 - cursor._pos[0]) <= 2 && Math.abs(y2 - cursor._pos[1]) <= 2) return; } };
   const hin = async sel => {
     if (vorfuehrung.stopp) throw 0;
     const alle = typeof sel === "string" ? $$(sel) : [sel], el = alle[alle.length - 1]; if (!el) throw 0;
     el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: ruhig ? "auto" : "smooth" }); await warte(320);
     for (const x of document.querySelectorAll("*")) { const s = getComputedStyle(x); if (s.overflowX === "hidden" && x.scrollLeft) x.scrollLeft = 0; if (s.overflowY === "hidden" && x.scrollTop) x.scrollTop = 0; } // versteckte Container nicht verschieben
-    const r = el.getBoundingClientRect(); cursor.style.transform = `translate(${r.left + r.width / 2 - 4}px, ${r.top + r.height / 2 - 2}px)`; await warte(ruhig ? 50 : 800);
+    await ruhigStehen(el); cursor._ziel = () => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
     if (vorfuehrung.stopp) throw 0; return el;
   };
-  const klick = async sel => { const el = await hin(sel); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(450); };
+  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(450); };
   const tippe = async (sel, text) => { const el = await hin(sel); el.focus({ preventScroll: true }); el.value = ""; for (const z of text) { if (vorfuehrung.stopp) throw 0; el.value += z; el.dispatchEvent(new Event("input", { bubbles: true })); await warte(ruhig ? 0 : 50); } };
   const fertig = async () => { await kette; await vw(500); };
   const zuruecksetzen = () => {

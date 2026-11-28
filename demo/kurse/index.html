@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14121f">
 <title>Kurs- und Buchungsplattform – Beispiel-Software | Reeder</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="kurse.css?v=12">
+<link rel="stylesheet" href="kurse.css?v=14">
 </head>
 <body>
 
@@ -20,7 +20,8 @@
   <button type="button" class="vorfuehrung" data-vorfuehrung><span class="vorfuehrung__icon">▶</span><span data-vorfuehrung-text>Vorführung abspielen</span></button>
 </header>
 
-<main class="buehne">
+<main class="buehne" data-buehne>
+ <div class="flaeche" data-flaeche>
   <!-- Links: das Handy des Kunden -->
   <section class="handy" aria-label="Ansicht Ihres Kunden" data-panel="kunde">
     <p class="buehne__etikett">Ihr Kunde · Handy</p>
@@ -40,10 +41,11 @@
       <div class="app" id="app"></div>
     </div>
   </section>
+ </div>
 </main>
 
 <div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
 <aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
-<script src="kurse.js?v=6"></script>
+<script src="kurse.js?v=9"></script>
 </body>
 </html>

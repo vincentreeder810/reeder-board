@@ -292,23 +292,10 @@ h1,h2,h3,h4,p{margin:0}
 
 .haupt__oben .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:12px;font-weight:700}
 .kopfzeile__gruss{font-size:12.5px;color:var(--grau);margin-bottom:2px}
-@media (max-width:1640px){.raster{grid-template-columns:minmax(0,1fr)}.seite{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,1fr)}.app{grid-template-columns:66px minmax(0,1fr)}.nav__marke div,.nav button span,.nav__gruppe,.nav__fuss div{display:none}.nav button b{position:absolute;top:2px;right:2px;min-width:16px;padding:0 4px;font-size:10px}.nav button{justify-content:center}.seite{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:900px){
-  .leiste{flex-wrap:wrap}
-  .umschalter{display:flex;order:3;width:100%;justify-content:center}.umschalter button{flex:1}
-  .buehne{grid-template-columns:minmax(0,1fr)}
-  .buehne>[data-panel]{display:none}
-  body[data-zeige=kunde] [data-panel=kunde],body[data-zeige=betreiber] [data-panel=betreiber]{display:block}
-  body[data-zeige=kunde] .handy{display:grid;justify-items:center}
-  .iphone{--h:min(760px,calc(100svh - 190px))}
-  .app{height:auto;min-height:0}
-  .inhalt{overflow:visible}
-  .kal{grid-template-columns:34px repeat(6,minmax(72px,1fr));overflow-x:auto}
-  .karte--kal{overflow-x:auto}
-  .suche{display:none}
-}
-@media (max-width:560px){.leiste small{display:none}.vorfuehrung{padding:0 12px 0 6px;font-size:13px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi b{font-size:19px}.app{grid-template-columns:1fr}.nav{display:none}.inhalt{padding:16px 14px}.kopfzeile{flex-direction:column;align-items:flex-start}.demo-hinweis{font-size:12px}.iphone{--h:min(720px,calc(100svh - 200px))}}
+.raster{grid-template-columns:minmax(0,1fr)}.seite{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+@media (max-width:900px){.leiste{flex-wrap:wrap}}
+@media (max-width:560px){.leiste small{display:none}.vorfuehrung{padding:0 12px 0 6px;font-size:13px}.demo-hinweis{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .naechster{cursor:pointer}.naechster .stapel i{width:26px;height:26px;margin-left:-8px;border-color:#3d3285;font-size:9px}.naechster .stapel i:first-child{margin-left:0}
 .nav__fuss .tn{padding:0}
@@ -328,3 +315,33 @@ h1,h2,h3,h4,p{margin:0}
 /* Schwarzer Rand ums Display als eigene Fläche, weil der Zuschnitt einen Schatten mit abschneiden würde */
 .iphone::before{content:"";position:absolute;inset:calc(var(--h) * .0075);border-radius:calc(var(--h) * .064);background:#000;pointer-events:none}
 .iphone__glas{box-shadow:none}
+
+/* ---------- Bühne: Handy und Verwaltung immer nebeneinander und vollständig sichtbar ----------
+   Die Fläche hat feste Maße und wird per Skript auf den Bildschirm skaliert – „quer“ für breite, „hoch“ für schmale Formate. */
+.umschalter{display:none!important}
+.buehne{flex:none;display:block;position:relative;overflow:hidden;padding:10px 0 0}
+.flaeche{position:absolute;left:50%;top:10px;display:grid;align-items:start;transform-origin:top center}
+.flaeche>[data-panel]{display:block}
+.flaeche .handy{display:grid;justify-items:center}
+.quer .flaeche{width:1400px;grid-template-columns:auto minmax(0,1fr);gap:40px}
+.quer .flaeche .iphone{--h:740px}
+.quer .app{height:742px;min-height:0}
+.hoch .flaeche{width:770px;grid-template-columns:auto minmax(0,1fr);gap:18px}
+.hoch .flaeche .iphone{--h:720px}
+.hoch .fenster{zoom:1.15}
+.hoch .fenster__leiste span{padding:4px 12px}
+.hoch .app{height:calc(722px / 1.15);min-height:0;grid-template-columns:minmax(0,1fr)}
+.hoch .nav{display:none}
+.hoch .suche{display:none}
+.hoch .inhalt{padding:14px 12px}
+.hoch .kpis{grid-template-columns:1fr 1fr;gap:8px}
+.hoch .kpi b{font-size:19px}
+.hoch .kopfzeile{flex-direction:column;align-items:flex-start}
+.hoch .seite{grid-template-columns:minmax(0,1fr)}
+.hoch .kal{grid-template-columns:30px repeat(6,minmax(64px,1fr));overflow-x:auto}
+.hoch .karte--kal{overflow-x:auto}
+.hoch .buehne__etikett{white-space:nowrap;font-size:10.5px}
+@media (max-width:760px){
+  .leiste{gap:10px;padding:10px 12px}
+  .erklaert{top:10px;bottom:auto!important;left:10px!important;right:10px!important;transform:none!important;width:auto!important}
+}

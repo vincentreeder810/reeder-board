@@ -1,0 +1,345 @@
+/* KI-Telefonassistent für Muster-Physio (Beispiel). Links das iPhone der Patientin, in der Mitte die Schnittstelle,
+   rechts die Praxissoftware im selben Waldgrün wie die Praxis-Demo. */
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_400Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_500Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_600SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Inter";src:url("/assets/fonts/Inter_700Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Mono";src:url("/assets/fonts/vorab/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --wald:#10302e;--wald2:#1a4440;--wald-tief:#0b2321;--minze:#c8ddd8;--minze-hell:#e8f1ef;--salbei:#7a908c;
+  --creme:#f6f5f1;--weiss:#fff;--tinte:#16201e;--grau:#5b6663;--grau2:#95a19d;--linie:#e6e8e3;--linie2:#eff1ec;
+  --gelb:#a06a12;--gelb-hell:#fcf1dc;--rot:#b4402f;--rot-hell:#fbe8e4;--blau:#2c6aa5;--blau-hell:#e5eff9;--gruen:#2e7d5a;--gruen-hell:#e3f2ea;
+  --signal:#34c759;--mono:"Mono",ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);
+  --schatten:0 1px 1px rgba(16,48,46,.04),0 16px 34px -26px rgba(16,48,46,.4)
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Inter",system-ui,sans-serif;font-size:14.5px;line-height:1.5;color:var(--tinte);-webkit-font-smoothing:antialiased;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1;
+  background:radial-gradient(900px 520px at 12% 0%,rgba(200,221,216,.55),transparent 65%),radial-gradient(800px 600px at 100% 100%,rgba(200,221,216,.35),transparent 60%),var(--creme)}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--wald);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono);letter-spacing:-.01em}
+
+/* Demo-Leiste */
+.demo-hinweis{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:7px 20px;background:#0a1514;color:#c8d4d1;font-size:13px}
+.demo-hinweis b{color:#fff}
+.demo-hinweis__rechts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.demo-hinweis a{color:var(--minze);font-weight:600;text-decoration:none}
+.vf-knopf{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 5px;border:0;border-radius:999px;background:#fff;color:#0a1514;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 0 0 0 rgba(200,221,216,.7);animation:locken 2.6s infinite}
+.vf-knopf i{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--wald);color:#fff;font-size:9px;font-style:normal}
+.vf-knopf.laeuft{animation:none}.vf-knopf.laeuft i{background:var(--rot)}
+@keyframes locken{0%{box-shadow:0 0 0 0 rgba(200,221,216,.7)}70%{box-shadow:0 0 0 10px rgba(200,221,216,0)}100%{box-shadow:0 0 0 0 rgba(200,221,216,0)}}
+.in-blase .demo-hinweis a{display:none}
+
+/* Kopfband */
+.band{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;max-width:1480px;margin:0 auto;padding:22px clamp(16px,2.6vw,34px) 6px}
+.band__titel{display:flex;align-items:center;gap:14px;min-width:0}
+.band__zeichen{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--wald);color:var(--minze)}
+.band__zeichen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.band h1{font-size:clamp(22px,2vw,28px);letter-spacing:-.025em;line-height:1.15}
+.band p{color:var(--grau);font-size:14px}
+.band__rechts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.faelle{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--weiss);box-shadow:inset 0 0 0 1px var(--linie)}
+.faelle button{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--grau);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.faelle button:hover{color:var(--tinte)}
+.faelle button[aria-selected=true]{background:var(--wald);color:#fff}
+.faelle button b{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--linie2);color:var(--grau);font-size:11px}
+.faelle button[aria-selected=true] b{background:rgba(255,255,255,.16);color:#fff}
+.faelle button.erledigt b{background:var(--gruen);color:#fff}
+.faelle button:disabled{cursor:default}
+.ton{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--weiss);box-shadow:inset 0 0 0 1px var(--linie);color:var(--grau);font-size:13.5px;font-weight:600;cursor:pointer}
+.ton svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ton .ton__wellen{display:none}
+.ton.an{background:var(--wald);color:#fff;box-shadow:none}
+.ton.an .ton__wellen{display:inline}.ton.an .ton__aus{display:none}
+
+/* Bühne */
+.buehne{display:grid;grid-template-columns:auto 96px minmax(0,1fr);align-items:start;max-width:1480px;margin:0 auto;padding:18px clamp(16px,2.6vw,34px) 40px}
+.etikett{display:flex;align-items:center;gap:8px;margin:0 0 12px 4px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--salbei)}
+.etikett i{width:7px;height:7px;border-radius:50%;background:var(--salbei)}
+.seite-handy{display:grid;justify-items:center}
+.seite-handy .etikett{justify-self:start}
+.seite-software{min-width:0}
+
+/* ---------- iPhone im echten Format ---------- */
+.iphone{--h:min(780px,calc(100svh - 150px));--hh:max(var(--h),580px);position:relative;height:var(--hh);width:calc(var(--hh) * 393 / 852);min-width:0;padding:calc(var(--hh) * .0135);border-radius:calc(var(--hh) * .07);
+  background:linear-gradient(145deg,#5c5b61,#2b2a2f 18%,#1b1a1e 50%,#3d3c42 82%,#6b6a70);box-shadow:0 0 0 1.5px #0c0c0e inset,0 50px 90px -40px rgba(16,48,46,.55),0 18px 40px -20px rgba(16,48,46,.35)}
+.iphone::before{content:"";position:absolute;inset:calc(var(--hh) * .0075);border-radius:calc(var(--hh) * .064);background:#000;pointer-events:none}
+.iphone__glas{position:relative;height:100%;border-radius:calc(var(--hh) * .058);overflow:hidden;background:#000;isolation:isolate;container-type:inline-size;
+  clip-path:inset(0 round calc(var(--hh) * .058));-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.iphone__taste{position:absolute;width:3px;border-radius:2px;background:linear-gradient(90deg,#26252a,#56555b)}
+.iphone__taste--aktion{left:-3px;top:15%;height:3.5%}.iphone__taste--laut1{left:-3px;top:22%;height:7%}.iphone__taste--laut2{left:-3px;top:30.5%;height:7%}.iphone__taste--seite{right:-3px;top:25%;height:11%;background:linear-gradient(270deg,#26252a,#56555b)}
+.iphone__status{position:absolute;left:0;right:0;top:0;z-index:20;height:13.5cqw;display:flex;align-items:center;justify-content:space-between;padding:1cqw 7.5cqw 0 8.5cqw;color:#fff;pointer-events:none}
+.iphone__status b{font-size:4.2cqw;font-weight:600;letter-spacing:-.01em}
+.iphone__insel{position:absolute;left:50%;top:3cqw;width:31%;height:9cqw;border-radius:5cqw;background:#000;transform:translateX(-50%)}
+.iphone__insel i{position:absolute;right:3.5cqw;top:50%;width:2cqw;height:2cqw;margin-top:-1cqw;border-radius:50%;background:var(--signal);opacity:0;transition:opacity .3s}
+.iphone__insel i.an{opacity:1;animation:blinken 1.6s infinite}
+@keyframes blinken{50%{opacity:.35}}
+.iphone__icons{display:flex;align-items:center;gap:1.4cqw}
+.iphone__icons svg{height:3.1cqw;width:auto;fill:currentColor}
+.iphone__icons svg:last-child{height:3.4cqw}
+.iphone__home{position:absolute;left:50%;bottom:2.2cqw;z-index:20;width:36%;height:1.4cqw;border-radius:1cqw;background:rgba(255,255,255,.8);transform:translateX(-50%);pointer-events:none}
+
+/* ---------- Anruf-Bildschirm ---------- */
+.anruf{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;color:#fff}
+.anruf::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(60% 38% at 50% 16%,rgba(124,196,182,.55),transparent 70%),radial-gradient(70% 50% at 15% 100%,rgba(26,68,64,.9),transparent 70%),linear-gradient(180deg,#1d3c39,#0d1f1d 62%,#0a1716);filter:blur(10px)}
+.anruf[data-status=ende]::before{filter:blur(10px) saturate(.4) brightness(.75)}
+.anruf__kopf{display:grid;justify-items:center;gap:.8cqw;padding:26cqw 6cqw 0;text-align:center;transition:padding .5s var(--ease)}
+.anruf__logo{display:grid;place-items:center;width:23cqw;height:23cqw;margin-bottom:2.5cqw;border-radius:50%;background:linear-gradient(145deg,#e8f1ef,#c8ddd8);color:var(--wald);box-shadow:0 4cqw 9cqw -3cqw rgba(0,0,0,.55);transition:width .5s var(--ease),height .5s var(--ease)}
+.anruf__logo svg{width:58%;height:58%}
+.anruf__name{font-size:7.6cqw;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.anruf__unter{font-size:3.9cqw;color:rgba(255,255,255,.7)}
+.anruf__zeit{font:4.2cqw var(--mono);color:rgba(255,255,255,.85)}
+.anruf:not([data-status=bereit]) .anruf__kopf{padding-top:17cqw}
+.anruf:not([data-status=bereit]) .anruf__logo{width:15cqw;height:15cqw;margin-bottom:1.2cqw}
+.anruf:not([data-status=bereit]) .anruf__name{font-size:6cqw}
+.anruf__mitte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2.4cqw;padding:4cqw 5cqw 3cqw;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%);mask-image:linear-gradient(180deg,transparent 0,#000 22%)}
+.blase{max-width:86%;padding:2.6cqw 3.6cqw;border-radius:4.2cqw;font-size:3.75cqw;line-height:1.4;animation:blase .45s var(--ease) both}
+.blase small{display:block;margin-bottom:.6cqw;font-size:2.8cqw;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.blase--a{align-self:flex-start;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-left-radius:1.4cqw}
+.blase--k{align-self:flex-end;background:#e8f1ef;color:var(--wald);border-bottom-right-radius:1.4cqw}
+.blase--tippt{display:flex;gap:1.2cqw;padding:3.4cqw 4cqw}
+.blase--tippt i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:currentColor;opacity:.6;animation:tippen 1.1s infinite}
+.blase--tippt i:nth-child(2){animation-delay:.15s}.blase--tippt i:nth-child(3){animation-delay:.3s}
+@keyframes tippen{30%{opacity:1;transform:translateY(-.8cqw)}}
+@keyframes blase{from{opacity:0;transform:translateY(3cqw) scale(.96)}}
+.welle{display:flex;align-items:center;justify-content:center;gap:.9cqw;height:7cqw;margin:0 0 2cqw}
+.welle i{width:1cqw;height:20%;border-radius:1cqw;background:rgba(255,255,255,.55);transition:height .15s}
+.anruf[data-spricht] .welle i{animation:welle .9s infinite ease-in-out}
+.welle i:nth-child(2n){animation-delay:.12s!important}.welle i:nth-child(3n){animation-delay:.27s!important}.welle i:nth-child(5n){animation-delay:.4s!important}
+@keyframes welle{0%,100%{height:20%}50%{height:95%}}
+.anruf__tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw 3cqw;padding:0 9cqw 13cqw}
+.taste{display:grid;justify-items:center;gap:1.4cqw;font-size:3.1cqw;color:rgba(255,255,255,.85)}
+.taste span{width:17cqw;height:17cqw;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.taste svg{width:7cqw;height:7cqw;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.taste--auflegen{grid-column:2;border:0;background:none;padding:0;cursor:pointer}
+.taste--auflegen span{background:#ff3b30}
+.taste--auflegen svg{transform:rotate(135deg);fill:#fff;stroke:none}
+.anruf__start{display:grid;justify-items:center;gap:3cqw;padding:0 8cqw 14cqw;text-align:center}
+.anruf__start p{font-size:3.6cqw;color:rgba(255,255,255,.72);line-height:1.45}
+.anrufen{display:grid;justify-items:center;gap:1.6cqw;border:0;background:none;padding:0;cursor:pointer;color:#fff;font-size:3.4cqw;font-weight:600}
+.anrufen span{width:19cqw;height:19cqw;border-radius:50%;display:grid;place-items:center;background:var(--signal);box-shadow:0 0 0 0 rgba(52,199,89,.6);animation:anrufen 1.8s infinite}
+.anrufen svg{width:8cqw;height:8cqw;fill:#fff}
+.anrufen:active span,.anrufen.drueckt span{transform:scale(.94)}
+@keyframes anrufen{70%{box-shadow:0 0 0 5cqw rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.anruf__ende{display:grid;justify-items:center;gap:2cqw;padding:0 8cqw 14cqw;text-align:center}
+.anruf__ende b{font-size:4.4cqw}
+.anruf__ende p{font-size:3.5cqw;color:rgba(255,255,255,.75)}
+.anruf__ende .anrufen span{width:14cqw;height:14cqw;animation:none;background:rgba(255,255,255,.18)}
+.anruf__ende .anrufen svg{width:6cqw;height:6cqw}
+.sms{width:100%;display:grid;grid-template-columns:9cqw minmax(0,1fr);gap:2.6cqw;align-items:start;padding:3cqw;border-radius:5cqw;background:rgba(255,255,255,.92);color:var(--tinte);text-align:left;animation:blase .5s var(--ease) both}
+.sms i{width:9cqw;height:9cqw;border-radius:2.4cqw;display:grid;place-items:center;background:var(--signal);font-style:normal}
+.sms i svg{width:5cqw;height:5cqw;fill:#fff}
+.sms b{display:flex;justify-content:space-between;font-size:3.3cqw}
+.sms b small{font-weight:400;color:var(--grau2)}
+.sms span{display:block;font-size:3.3cqw;line-height:1.38;color:var(--grau)}
+
+/* ---------- Schnittstelle ---------- */
+.schnittstelle{position:relative;align-self:stretch;display:grid;place-items:center}
+.schnittstelle__linie{position:absolute;left:8px;right:8px;top:50%;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--minze) 0 8px,transparent 8px 14px)}
+.schnittstelle__linie i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--wald);opacity:0;box-shadow:0 0 0 4px rgba(16,48,46,.12)}
+.schnittstelle.fliesst .schnittstelle__linie i{animation:paket 1.6s infinite linear}
+.schnittstelle.fliesst .schnittstelle__linie i:nth-child(2){animation-delay:.53s}
+.schnittstelle.fliesst .schnittstelle__linie i:nth-child(3){animation-delay:1.06s}
+@keyframes paket{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+.schnittstelle__marke{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:54px;padding:5px 10px;border-radius:999px;background:var(--weiss);box-shadow:inset 0 0 0 1px var(--linie);font-size:11px;font-weight:600;color:var(--grau);white-space:nowrap}
+.schnittstelle__marke svg{width:13px;height:13px;fill:none;stroke:var(--wald);stroke-width:2;stroke-linecap:round}
+.schnittstelle.fliesst .schnittstelle__marke{color:var(--wald);box-shadow:inset 0 0 0 1px var(--minze),0 0 0 4px var(--minze-hell)}
+
+/* ---------- Software-Fenster ---------- */
+.fenster{border-radius:16px;overflow:hidden;background:var(--creme);box-shadow:0 0 0 1px rgba(16,48,46,.08),0 40px 80px -40px rgba(16,48,46,.45),0 12px 30px -18px rgba(16,48,46,.25)}
+.fenster__leiste{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;background:#eceae4;border-bottom:1px solid var(--linie)}
+.fenster__leiste i{width:11px;height:11px;border-radius:50%;background:#d6d3cb}
+.fenster__leiste i:nth-child(1){background:#ff6058}.fenster__leiste i:nth-child(2){background:#ffbd2e}.fenster__leiste i:nth-child(3){background:#28c940}
+.fenster__leiste span{flex:1;min-width:0;max-width:340px;margin:0 auto;padding:4px 12px;border-radius:7px;background:var(--weiss);color:var(--grau);font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.praxis{display:grid;grid-template-columns:62px minmax(0,1fr);min-height:min(740px,calc(100svh - 190px))}
+.praxis__leiste{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0;background:var(--wald)}
+.praxis__logo{width:38px;height:38px;margin-bottom:12px;border-radius:12px;display:grid;place-items:center;background:var(--minze);color:var(--wald)}
+.praxis__logo svg{width:24px;height:24px}
+.praxis__leiste i{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#b6cbc6}
+.praxis__leiste i.an{background:#fff;color:var(--wald)}
+.praxis__leiste svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.praxis__haupt{min-width:0;padding:22px clamp(16px,2vw,26px) 24px}
+
+.p-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:16px}
+.p-kopf small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--salbei)}
+.p-kopf h2{font-size:21px;letter-spacing:-.02em}
+.bereit{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen);font-size:12.5px;font-weight:600;white-space:nowrap}
+.bereit i{width:8px;height:8px;border-radius:50%;background:var(--gruen);animation:blinken 2s infinite}
+.bereit.klingelt{background:var(--gelb-hell);color:var(--gelb)}.bereit.klingelt i{background:var(--gelb);animation:blinken .6s infinite}
+.bereit.spricht{background:var(--wald);color:#fff}.bereit.spricht i{background:var(--signal)}
+
+.kz-reihe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kz{padding:12px 14px;border-radius:14px;background:var(--weiss);box-shadow:var(--schatten)}
+.kz small{display:block;font-size:12px;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz b{display:block;margin-top:2px;font-size:21px;letter-spacing:-.02em}
+.kz.neu b{animation:zahl .9s var(--ease)}
+@keyframes zahl{30%{color:var(--gruen);transform:scale(1.12)}}
+
+.p-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.karte{padding:16px 18px;border-radius:16px;background:var(--weiss);box-shadow:var(--schatten);min-width:0}
+.karte + .karte{margin-top:14px}
+.karte__kopf{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:12px}
+.karte__kopf h3{font-size:15px;letter-spacing:-.01em}
+.karte__kopf small{font-size:12.5px;color:var(--grau)}
+.karte.leuchtet{animation:leuchten 1.6s var(--ease)}
+@keyframes leuchten{0%{box-shadow:0 0 0 0 rgba(46,125,90,.0),var(--schatten)}30%{box-shadow:0 0 0 4px rgba(46,125,90,.25),var(--schatten)}100%{box-shadow:0 0 0 0 rgba(46,125,90,0),var(--schatten)}}
+
+.leer{display:grid;gap:10px;padding:6px 0}
+.leer p{color:var(--grau);font-size:13.5px}
+.leer__fall{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--creme);font-size:13px}
+.leer__fall b{display:block;font-size:13.5px}
+.leer__fall span{color:var(--grau)}
+.leer__fall i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--weiss);font-style:normal;font-weight:700;font-size:12px;color:var(--wald)}
+
+.felder{display:grid;gap:2px}
+.feld{display:grid;grid-template-columns:118px minmax(0,1fr) 20px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--linie2);font-size:13.5px}
+.feld:last-child{border-bottom:0}
+.feld span{color:var(--grau)}
+.feld b{font-weight:600;overflow-wrap:anywhere}
+.feld em{font-style:normal;color:var(--grau2)}
+.feld i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--linie2)}
+.feld i svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.feld.da i{background:var(--gruen)}.feld.da i svg{opacity:1}
+.feld.neu{animation:feldneu 1.4s var(--ease)}
+@keyframes feldneu{0%{background:var(--minze-hell)}100%{background:transparent}}
+.hoert{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--minze-hell);color:var(--wald);font-size:12.5px;font-weight:600}
+.hoert i{display:flex;gap:2px;align-items:center;height:14px}
+.hoert i b{width:3px;height:40%;border-radius:2px;background:var(--wald);animation:welle .9s infinite ease-in-out}
+.hoert i b:nth-child(2){animation-delay:.15s}.hoert i b:nth-child(3){animation-delay:.3s}.hoert i b:nth-child(4){animation-delay:.45s}
+
+.ergebnis{display:grid;gap:8px;margin-top:4px}
+.ergebnis__punkt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--gruen-hell);font-size:13.5px;animation:blase .5s var(--ease) both}
+.ergebnis__punkt i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--weiss);color:var(--gruen)}
+.ergebnis__punkt i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ergebnis__punkt b{display:block}
+.ergebnis__punkt span{color:var(--grau);font-size:12.5px}
+.ergebnis__punkt--gelb{background:var(--gelb-hell)}.ergebnis__punkt--gelb i{color:var(--gelb)}
+.uebernommen{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--grau)}
+.uebernommen svg{width:15px;height:15px;fill:none;stroke:var(--gruen);stroke-width:2}
+
+/* Wochenkalender */
+.woche{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:0 4px}
+.woche__tag{padding:0 0 8px;text-align:center;font-size:12px;font-weight:600;color:var(--grau)}
+.woche__tag small{display:block;font-weight:400;color:var(--grau2)}
+.woche__achse{position:relative;height:var(--kh,330px)}
+.woche__achse span{position:absolute;right:4px;transform:translateY(-50%);font:10.5px var(--mono);color:var(--grau2)}
+.woche__spalte{position:relative;height:var(--kh,330px);border-radius:10px;background:repeating-linear-gradient(180deg,var(--linie2) 0 1px,transparent 1px calc(var(--kh,330px) / 10)),var(--creme)}
+.ter{position:absolute;left:3px;right:3px;padding:3px 6px;border-radius:7px;background:var(--minze-hell);border-left:3px solid var(--wald);overflow:hidden;font-size:11px;line-height:1.25;transition:background .3s}
+.ter b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ter small{display:block;color:var(--grau);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+.ter--grau{background:#ecebe6;border-left-color:var(--grau2)}
+.ter--neu{background:var(--gruen-hell);border-left-color:var(--gruen);animation:terneu 1.6s var(--ease)}
+.ter--frei{background:transparent;border:1.5px dashed var(--rot);color:var(--rot)}
+@keyframes terneu{0%{transform:scale(.6);opacity:0}40%{transform:scale(1.06);opacity:1;box-shadow:0 0 0 4px rgba(46,125,90,.25)}100%{transform:none}}
+.woche-liste{display:none}
+.wl-tag{padding:8px 0;border-top:1px solid var(--linie2)}
+.wl-tag:first-child{border-top:0;padding-top:0}
+.wl-tag > b{display:block;margin-bottom:6px;font-size:12.5px;color:var(--grau)}
+.wl-tag div{display:flex;flex-wrap:wrap;gap:6px}
+.wl-ter{padding:4px 9px;border-radius:8px;background:var(--minze-hell);font-size:12px;white-space:nowrap}
+.wl-ter.ter--grau{background:#ecebe6}
+.wl-ter.ter--neu{background:var(--gruen-hell);box-shadow:inset 0 0 0 1.5px var(--gruen);font-weight:600}
+.warteliste{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--gelb-hell);color:var(--gelb);font-size:12px;font-weight:600}
+
+/* Anrufprotokoll */
+.protokoll{display:grid}
+.pz{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--linie2);font-size:13.5px}
+.pz:first-child{border-top:0;padding-top:2px}
+.pz.neu{animation:feldneu 1.6s var(--ease)}
+.pz time{font:12px var(--mono);color:var(--grau2)}
+.pz b{display:block;font-weight:600}
+.pz span{color:var(--grau);font-size:12.5px}
+.etik{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.etik--gruen{background:var(--gruen-hell);color:var(--gruen)}
+.etik--gelb{background:var(--gelb-hell);color:var(--gelb)}
+
+/* Knöpfe, Cursor, Erklär-Kasten */
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--wald);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.knopf--klein{height:34px;padding:0 13px;font-size:13px;border-radius:10px}
+.knopf--minze{background:var(--minze);color:var(--wald)}
+.drueckt{transform:scale(.95)}
+.cursor{position:fixed;left:0;top:0;z-index:200;width:26px;height:26px;pointer-events:none;transition:transform .75s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.cursor svg{width:100%;height:100%;fill:#fff;stroke:var(--wald);stroke-width:1.5}
+.cursor.klick::after{content:"";position:absolute;left:-10px;top:-10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--wald);animation:klick .45s ease-out}
+@keyframes klick{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.erklaert{position:fixed;right:24px;bottom:24px;z-index:150;width:min(400px,calc(100% - 32px));padding:18px 20px 16px;border-radius:18px;background:var(--wald-tief);color:#fff;box-shadow:0 40px 70px -30px rgba(0,0,0,.6);animation:erkl .45s var(--ease)}
+@keyframes erkl{from{opacity:0;translate:0 12px}}
+.erklaert__kopf{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#93aca7}
+.erklaert__kopf i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(120deg,#4f7cff,#8b5cf6 55%,#ec4899);color:#fff;font-style:normal;letter-spacing:0;font-size:11px}
+.erklaert__kopf span{margin-left:auto;font-variant-numeric:tabular-nums}
+.erklaert__zu{width:26px;height:26px;margin-left:6px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:13px;line-height:1}
+.erklaert h4{font-size:17px;margin-bottom:4px;letter-spacing:-.01em}
+.erklaert p{font-size:14px;color:#c6d6d2}
+.erklaert .knopf{margin-top:14px}
+.erklaert__balken{height:3px;margin-top:14px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.erklaert__balken i{display:block;height:100%;background:var(--minze);transition:width .5s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.p-raster{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr)}
+
+/* ---------- Bühne: immer alles auf einen Blick ----------
+   Handy, Schnittstelle und Software stehen in einer festen Fläche nebeneinander. Das Skript skaliert diese Fläche
+   so, dass sie in jedem Format vollständig ohne Scrollen sichtbar ist. „quer“ für breite, „hoch“ für schmale Bildschirme. */
+.buehne{display:block;max-width:none;padding:10px 0 0;position:relative;overflow:hidden}
+.flaeche{position:absolute;left:50%;top:10px;display:grid;align-items:start;transform-origin:top center}
+.flaeche .iphone{--hh:740px}
+.quer .flaeche{width:1400px;grid-template-columns:auto 84px minmax(0,1fr)}
+.quer .fenster{height:778px;display:flex;flex-direction:column}
+.quer .praxis{flex:1;min-height:0}
+.quer .praxis__haupt{padding:18px 22px}
+.quer .p-raster{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr)}
+.quer .kz-reihe{margin-bottom:12px}
+.quer .kz{padding:10px 14px}
+.quer .feld{padding:6px 2px}
+.quer .karte{padding:14px 16px}
+.quer .karte + .karte{margin-top:12px}
+.quer .pz{padding:8px 0}
+.quer .pz:nth-child(n+3){display:none}
+.quer .praxis__haupt{overflow:hidden}
+
+.hoch .flaeche{width:700px;grid-template-columns:auto 24px minmax(0,1fr)}
+.hoch .flaeche .iphone{--hh:620px}
+.hoch .schnittstelle__marke{display:none}
+.hoch .schnittstelle__linie{left:2px;right:2px}
+.hoch .seite-software .etikett,.hoch .seite-handy .etikett{white-space:nowrap}
+.hoch .fenster{zoom:1.3}
+.hoch .fenster__leiste span{display:none}
+.hoch .praxis{flex:1;min-height:0;grid-template-columns:minmax(0,1fr)}
+.hoch .praxis__leiste{display:none}
+.hoch .praxis__haupt{padding:12px 12px}
+.hoch .p-kopf{margin-bottom:10px}
+.hoch .p-kopf h2{font-size:17px}
+.hoch .kz-reihe{display:none}
+.hoch .p-raster{grid-template-columns:minmax(0,1fr);gap:10px}
+.hoch .karte{padding:12px}
+.hoch .karte + .karte{margin-top:10px}
+.hoch [data-k-protokoll]{display:none}
+.hoch .feld{grid-template-columns:86px minmax(0,1fr) 18px;gap:6px;padding:5px 0;font-size:12.5px}
+.hoch .leer__fall{padding:7px 9px}
+.hoch .ergebnis__punkt{padding:8px 10px;font-size:12.5px}
+.hoch .woche{display:none}
+.hoch .woche-liste{display:block}
+.hoch .wl-tag:not(.wl-tag--wichtig){display:none}
+.hoch .wl-tag{border-top:0;padding:4px 0}
+.hoch .bereit{padding:5px 10px;font-size:11.5px}
+
+/* Kopfband auf schmalen Bildschirmen kompakt */
+@media (max-width:760px){
+  .band{padding:12px 12px 2px;gap:10px}
+  .band p{display:none}
+  .band__zeichen{width:38px;height:38px;border-radius:12px}
+  .band h1{font-size:20px}
+  .band__rechts{width:100%;flex-wrap:nowrap}
+  .faelle{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .faelle button{flex-direction:column;justify-content:center;height:auto;padding:6px 3px;gap:3px;font-size:11.5px;line-height:1.2;text-align:center}
+  .faelle button span{white-space:normal}
+  .ton{height:auto;align-self:stretch;padding:0 10px}
+  .ton span{display:none}
+  .erklaert{right:10px;left:10px;top:10px;bottom:auto;width:auto;padding:12px 14px 10px}
+  .erklaert h4{font-size:15px}.erklaert p{font-size:13px}
+}

@@ -1,52 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="Inter, Segoe UI, system-ui, sans-serif">
   <defs>
-    <radialGradient id="g1" cx="78%" cy="0%" r="70%"><stop offset="0" stop-color="#2fe0b0" stop-opacity=".28"/><stop offset="1" stop-color="#2fe0b0" stop-opacity="0"/></radialGradient>
-    <radialGradient id="g2" cx="0%" cy="100%" r="70%"><stop offset="0" stop-color="#5b78ff" stop-opacity=".3"/><stop offset="1" stop-color="#5b78ff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a37"/><stop offset=".55" stop-color="#0d151c"/><stop offset="1" stop-color="#19213d"/></linearGradient>
+    <radialGradient id="g1" cx="10%" cy="0%" r="80%"><stop offset="0" stop-color="#c8ddd8" stop-opacity=".9"/><stop offset="1" stop-color="#c8ddd8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5450"/><stop offset=".6" stop-color="#0f2321"/><stop offset="1" stop-color="#0a1716"/></linearGradient>
   </defs>
-  <rect width="800" height="500" fill="#0a0f14"/>
-  <rect width="800" height="500" fill="url(#g1)"/><rect width="800" height="500" fill="url(#g2)"/>
+  <rect width="800" height="500" fill="#f6f5f1"/>
+  <rect width="800" height="500" fill="url(#g1)"/>
   <!-- iPhone mit laufendem Anruf -->
-  <rect x="70" y="38" width="212" height="460" rx="38" fill="#2a2a2f"/>
-  <rect x="78" y="46" width="196" height="452" rx="31" fill="url(#ph)"/>
-  <rect x="142" y="56" width="68" height="18" rx="9" fill="#000"/><circle cx="200" cy="65" r="3.5" fill="#34c759"/>
-  <circle cx="176" cy="122" r="27" fill="#26323c"/>
-  <g transform="translate(176 122)" fill="#d7e0e6"><circle r="13"/><circle r="5" fill="#26323c"/></g>
-  <text x="176" y="174" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Muster-Fertigung</text>
-  <text x="176" y="193" text-anchor="middle" fill="#9fb3bd" font-size="12">01:12 · KI-Assistent</text>
-  <g fill="#2fe0b0">
-    <rect x="104" y="222" width="5" height="16" rx="2.5"/><rect x="113" y="214" width="5" height="32" rx="2.5"/><rect x="122" y="207" width="5" height="46" rx="2.5"/><rect x="131" y="217" width="5" height="26" rx="2.5"/><rect x="140" y="203" width="5" height="54" rx="2.5"/><rect x="149" y="211" width="5" height="38" rx="2.5"/><rect x="158" y="220" width="5" height="20" rx="2.5"/><rect x="167" y="206" width="5" height="48" rx="2.5"/><rect x="176" y="214" width="5" height="32" rx="2.5"/><rect x="185" y="201" width="5" height="58" rx="2.5"/><rect x="194" y="213" width="5" height="34" rx="2.5"/><rect x="203" y="219" width="5" height="22" rx="2.5"/><rect x="212" y="209" width="5" height="42" rx="2.5"/><rect x="221" y="216" width="5" height="28" rx="2.5"/><rect x="230" y="222" width="5" height="16" rx="2.5"/><rect x="239" y="225" width="5" height="10" rx="2.5"/>
-  </g>
-  <rect x="96" y="276" width="160" height="104" rx="16" fill="#000" fill-opacity=".3" stroke="#fff" stroke-opacity=".08"/>
-  <text x="110" y="298" fill="#2fe0b0" font-size="10" font-weight="700" letter-spacing="1">ASSISTENT</text>
-  <text x="110" y="318" fill="#fff" font-size="12.5">40 Stück haben wir</text>
-  <text x="110" y="336" fill="#fff" font-size="12.5">auf Lager – 12,90 €</text>
-  <text x="110" y="354" fill="#fff" font-size="12.5">pro Stück, zusammen</text>
-  <text x="110" y="372" fill="#fff" font-size="12.5">516 € netto …</text>
-  <circle cx="176" cy="440" r="26" fill="#ff3b30"/>
-  <path d="M164 442c8-7 16-7 24 0l-3 4-5-1v-4c-3-1-6-1-8 0v4l-5 1z" fill="#fff"/>
-  <!-- Systemfenster -->
-  <rect x="330" y="70" width="430" height="390" rx="16" fill="#fff"/>
-  <path d="M346 70h398a16 16 0 0 1 16 16v14H330V86a16 16 0 0 1 16-16z" fill="#f2f5f6"/>
-  <circle cx="350" cy="85" r="5" fill="#ff5f57"/><circle cx="366" cy="85" r="5" fill="#febc2e"/><circle cx="382" cy="85" r="5" fill="#28c840"/>
-  <text x="352" y="134" fill="#111a22" font-size="17" font-weight="700">Telefon-Assistent</text>
-  <rect x="610" y="118" width="128" height="24" rx="12" fill="#fff0f0"/><circle cx="624" cy="130" r="4" fill="#ef4444"/><text x="634" y="134" fill="#c42b2b" font-size="11" font-weight="600">Im Gespräch</text>
-  <g font-size="10.5" fill="#5d6a75">
-    <rect x="352" y="154" width="88" height="54" rx="10" fill="#f6f8f9"/><text x="362" y="172">Anrufe heute</text><text x="362" y="197" fill="#111a22" font-size="19" font-weight="700">64</text>
-    <rect x="448" y="154" width="88" height="54" rx="10" fill="#f6f8f9"/><text x="458" y="172">Verpasst</text><text x="458" y="197" fill="#0b7c60" font-size="19" font-weight="700">0</text>
-  </g>
-  <g fill="#0fa982"><rect x="560" y="186" width="8" height="22" rx="2"/><rect x="574" y="176" width="8" height="32" rx="2"/><rect x="588" y="166" width="8" height="42" rx="2"/><rect x="602" y="160" width="8" height="48" rx="2"/><rect x="616" y="170" width="8" height="38" rx="2"/><rect x="630" y="166" width="8" height="42" rx="2"/><rect x="644" y="184" width="8" height="24" rx="2"/><rect x="658" y="176" width="8" height="32" rx="2"/><rect x="672" y="182" width="8" height="26" rx="2" fill="#2fe0b0"/></g>
-  <rect x="352" y="226" width="176" height="44" rx="10" fill="#eef1ff"/><rect x="352" y="226" width="3" height="44" fill="#4c63d9"/>
-  <rect x="364" y="238" width="130" height="7" rx="3.5" fill="#4c63d9" fill-opacity=".35"/><rect x="364" y="252" width="96" height="7" rx="3.5" fill="#4c63d9" fill-opacity=".2"/>
-  <rect x="368" y="280" width="160" height="44" rx="10" fill="#effbf6"/><rect x="368" y="280" width="3" height="44" fill="#0fa982"/>
-  <rect x="380" y="292" width="126" height="7" rx="3.5" fill="#0fa982" fill-opacity=".35"/><rect x="380" y="306" width="90" height="7" rx="3.5" fill="#0fa982" fill-opacity=".2"/>
-  <rect x="352" y="334" width="176" height="44" rx="10" fill="#eef1ff"/><rect x="352" y="334" width="3" height="44" fill="#4c63d9"/>
-  <rect x="364" y="346" width="120" height="7" rx="3.5" fill="#4c63d9" fill-opacity=".35"/><rect x="364" y="360" width="80" height="7" rx="3.5" fill="#4c63d9" fill-opacity=".2"/>
+  <rect x="58" y="36" width="216" height="470" rx="40" fill="#2b2a2f"/>
+  <rect x="66" y="44" width="200" height="462" rx="33" fill="url(#ph)"/>
+  <rect x="133" y="55" width="66" height="19" rx="9.5" fill="#000"/><circle cx="189" cy="64.5" r="3.5" fill="#34c759"/>
+  <circle cx="166" cy="118" r="24" fill="#e8f1ef"/>
+  <path d="M155 126c3-7 9-11 17-12" fill="none" stroke="#10302e" stroke-width="3.5" stroke-linecap="round"/><circle cx="172" cy="124" r="3.4" fill="#10302e"/>
+  <text x="166" y="166" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Muster-Physio</text>
+  <text x="166" y="184" text-anchor="middle" fill="#a9c2bd" font-size="11.5">Praxis · Assistent · 0:38</text>
+  <rect x="80" y="214" width="150" height="46" rx="13" fill="#ffffff" fill-opacity=".14"/>
+  <text x="92" y="233" fill="#fff" font-size="10.5">Wann passt es Ihnen</text><text x="92" y="249" fill="#fff" font-size="10.5">am besten?</text>
+  <rect x="112" y="272" width="140" height="32" rx="12" fill="#e8f1ef"/>
+  <text x="124" y="292" fill="#10302e" font-size="10.5">Donnerstagnachmittag.</text>
+  <rect x="80" y="316" width="160" height="46" rx="13" fill="#ffffff" fill-opacity=".14"/>
+  <text x="92" y="335" fill="#fff" font-size="10.5">Do um 15:30 Uhr ist frei –</text><text x="92" y="351" fill="#fff" font-size="10.5">soll ich eintragen?</text>
+  <g fill="#ffffff" fill-opacity=".55"><rect x="128" y="384" width="3" height="10" rx="1.5"/><rect x="135" y="380" width="3" height="18" rx="1.5"/><rect x="142" y="376" width="3" height="26" rx="1.5"/><rect x="149" y="381" width="3" height="16" rx="1.5"/><rect x="156" y="378" width="3" height="22" rx="1.5"/><rect x="163" y="383" width="3" height="12" rx="1.5"/><rect x="170" y="377" width="3" height="24" rx="1.5"/><rect x="177" y="381" width="3" height="16" rx="1.5"/><rect x="184" y="385" width="3" height="8" rx="1.5"/><rect x="191" y="380" width="3" height="18" rx="1.5"/><rect x="198" y="384" width="3" height="10" rx="1.5"/></g>
+  <circle cx="166" cy="446" r="24" fill="#ff3b30"/>
+  <path d="M154 448c7-6 17-6 24 0l-3 4-4-2v-3a14 14 0 0 0-10 0v3l-4 2z" fill="#fff"/>
+  <!-- Schnittstelle -->
+  <line x1="290" y1="250" x2="346" y2="250" stroke="#c8ddd8" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <circle cx="306" cy="250" r="5.5" fill="#10302e"/><circle cx="330" cy="250" r="5.5" fill="#10302e" fill-opacity=".5"/>
+  <!-- Praxissoftware -->
+  <rect x="356" y="60" width="420" height="400" rx="16" fill="#fff" stroke="#e6e8e3"/>
+  <path d="M356 76a16 16 0 0 1 16-16h388a16 16 0 0 1 16 16v14H356z" fill="#eceae4"/>
+  <circle cx="374" cy="75" r="4.5" fill="#ff6058"/><circle cx="389" cy="75" r="4.5" fill="#ffbd2e"/><circle cx="404" cy="75" r="4.5" fill="#28c940"/>
+  <rect x="356" y="90" width="44" height="370" fill="#10302e"/>
+  <rect x="366" y="102" width="24" height="24" rx="7" fill="#c8ddd8"/>
+  <text x="414" y="118" fill="#7a908c" font-size="10" font-weight="700" letter-spacing="1.2">TELEFON-ASSISTENT</text>
+  <text x="414" y="138" fill="#16201e" font-size="16" font-weight="700">Erkannt im Gespräch</text>
   <g font-size="11.5">
-    <rect x="544" y="226" width="194" height="52" rx="12" fill="#fff" stroke="#e6eaee"/><rect x="554" y="238" width="26" height="26" rx="8" fill="#eef1ff"/><text x="590" y="249" fill="#111a22" font-weight="700">Kunde erkannt</text><text x="590" y="266" fill="#5d6a75" font-size="10.5">Kd.-Nr. 10472</text>
-    <rect x="544" y="286" width="194" height="52" rx="12" fill="#fff" stroke="#e6eaee"/><rect x="554" y="298" width="26" height="26" rx="8" fill="#e4faf2"/><text x="590" y="309" fill="#111a22" font-weight="700">Angebot berechnet</text><text x="590" y="326" fill="#5d6a75" font-size="10.5">40 × 12,90 € = 516,00 €</text>
-    <rect x="544" y="346" width="194" height="52" rx="12" fill="#0f2a24"/><rect x="554" y="358" width="26" height="26" rx="8" fill="#2fe0b0" fill-opacity=".2"/><text x="590" y="369" fill="#e8fff7" font-weight="700">Auftrag angelegt</text><text x="590" y="386" fill="#8fbfb1" font-size="10.5">E-Mail versendet ✓</text>
+    <text x="414" y="170" fill="#5b6663">Name</text><text x="510" y="170" fill="#16201e" font-weight="600">Lena Hoffmann</text><circle cx="752" cy="166" r="7" fill="#2e7d5a"/>
+    <line x1="414" y1="180" x2="760" y2="180" stroke="#eff1ec"/>
+    <text x="414" y="198" fill="#5b6663">Versicherung</text><text x="510" y="198" fill="#16201e" font-weight="600">Muster-Kasse</text><circle cx="752" cy="194" r="7" fill="#2e7d5a"/>
+    <line x1="414" y1="208" x2="760" y2="208" stroke="#eff1ec"/>
+    <text x="414" y="226" fill="#5b6663">Anliegen</text><text x="510" y="226" fill="#16201e" font-weight="600">Rückenschmerzen · 6 × KG</text><circle cx="752" cy="222" r="7" fill="#2e7d5a"/>
+    <line x1="414" y1="236" x2="760" y2="236" stroke="#eff1ec"/>
+    <text x="414" y="254" fill="#5b6663">Termin</text><text x="510" y="254" fill="#16201e" font-weight="600">Do · 15:30 Uhr</text><circle cx="752" cy="250" r="7" fill="#2e7d5a"/>
   </g>
-  <path d="M561 251l4 4 8-8M561 311l4 4 8-8M561 371l4 4 8-8" fill="none" stroke="#0fa982" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="352" y="410" width="386" height="30" rx="10" fill="#fff8ec"/><rect x="352" y="410" width="3" height="30" fill="#d97a06"/><text x="366" y="429" fill="#7a4a06" font-size="11.5">Rückruf-Notiz an Technik: Härtung klären – bis 16:30 Uhr</text>
+  <path d="M748.5 166l2.5 2.5 4.5-5M748.5 194l2.5 2.5 4.5-5M748.5 222l2.5 2.5 4.5-5M748.5 250l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Kalender -->
+  <text x="414" y="290" fill="#16201e" font-size="13" font-weight="700">Kalender · Mara Lindner</text>
+  <g font-size="9.5" fill="#5b6663" text-anchor="middle"><text x="446" y="312">Mo</text><text x="514" y="312">Di</text><text x="582" y="312">Mi</text><text x="650" y="312">Do</text><text x="718" y="312">Fr</text></g>
+  <g fill="#f6f5f1"><rect x="416" y="320" width="60" height="124" rx="7"/><rect x="484" y="320" width="60" height="124" rx="7"/><rect x="552" y="320" width="60" height="124" rx="7"/><rect x="620" y="320" width="60" height="124" rx="7"/><rect x="688" y="320" width="60" height="124" rx="7"/></g>
+  <g fill="#e8f1ef"><rect x="419" y="326" width="54" height="18" rx="4"/><rect x="419" y="364" width="54" height="18" rx="4"/><rect x="487" y="338" width="54" height="18" rx="4"/><rect x="487" y="398" width="54" height="18" rx="4"/><rect x="555" y="326" width="54" height="18" rx="4"/><rect x="555" y="410" width="54" height="18" rx="4"/><rect x="623" y="326" width="54" height="18" rx="4"/><rect x="691" y="326" width="54" height="18" rx="4"/><rect x="691" y="354" width="54" height="18" rx="4"/></g>
+  <rect x="623" y="398" width="54" height="22" rx="4" fill="#e3f2ea" stroke="#2e7d5a" stroke-width="1.5"/>
+  <text x="650" y="413" text-anchor="middle" fill="#2e7d5a" font-size="9.5" font-weight="700">Hoffmann</text>
 </svg>

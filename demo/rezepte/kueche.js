@@ -459,15 +459,20 @@
 
   /* ---------- Vorführung ---------- */
   const cursor = $("#cursor"), vorfuehrung = { laeuft: false, stopp: false }, SCHRITTE = 9;
+  // Mauszeiger der Vorführung: erst zielen, wenn das Ziel ruhig steht (weiches Scrollen, Animationen), und vor dem Klick nachfassen
+  const ruhigStehen = async el => { let a = el.getBoundingClientRect(); for (let i = 0; i < 15; i++) { await warte(80); const b = el.getBoundingClientRect(); if (Math.abs(a.top - b.top) < .5 && Math.abs(a.left - b.left) < .5) return; a = b; } };
+  const zeigeAuf = () => { const [x, y] = cursor._ziel(); cursor._pos = [x, y]; cursor.style.transform = `translate(${x}px, ${y}px)`; };
+  const angekommen = async () => { for (let i = 0; i < 40; i++) { const m = new DOMMatrix(getComputedStyle(cursor).transform), [x, y] = cursor._pos; if (Math.abs(m.e - x) < 1.5 && Math.abs(m.f - y) < 1.5) return; await warte(50); } };
+  const nachfassen = async () => { if (!cursor._ziel) return; for (let n = 0; n < 4; n++) { const [x, y] = cursor._ziel(), [px, py] = cursor._pos || [x, y]; if (Math.abs(x - px) > 2 || Math.abs(y - py) > 2) zeigeAuf(); await angekommen(); const [x2, y2] = cursor._ziel(); if (Math.abs(x2 - cursor._pos[0]) <= 2 && Math.abs(y2 - cursor._pos[1]) <= 2) return; } };
   const hin = async sel => {
     if (vorfuehrung.stopp) throw 0;
     const el = typeof sel === "string" ? $(sel) : sel; if (!el) throw 0;
     const r0 = el.getBoundingClientRect();
     if (r0.top < 90 || r0.bottom > innerHeight - 40) { scrollTo({ top: Math.max(0, scrollY + r0.top - innerHeight * 0.35), behavior: ruhig ? "instant" : "smooth" }); await warte(ruhig ? 60 : 650); }
-    const r = el.getBoundingClientRect(); cursor.style.transform = `translate(${r.left + Math.min(r.width / 2, 60) - 4}px, ${r.top + r.height / 2 - 2}px)`; await warte(ruhig ? 50 : 800);
+    await ruhigStehen(el); cursor._ziel = () => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 60) - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
     if (vorfuehrung.stopp) throw 0; return el;
   };
-  const klick = async sel => { const el = await hin(sel); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(500); };
+  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(500); };
   const tippe = async (sel, text, tempo = 55) => { const el = await hin(sel); el.focus({ preventScroll: true }); for (const z of text) { if (vorfuehrung.stopp) throw 0; el.value += z; el.dispatchEvent(new Event("input", { bubbles: true })); await warte(ruhig ? 0 : z === "\n" ? 260 : tempo); } };
   const geheZu = async hash => { location.hash = hash; await warte(500); };
   const ablauf = async () => {
