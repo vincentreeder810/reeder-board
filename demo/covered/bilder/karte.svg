@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <radialGradient id="h" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#2a1f6b"/><stop offset=".55" stop-color="#0d0b1e"/><stop offset="1" stop-color="#05050b"/></radialGradient>
+    <radialGradient id="k" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#d6d0ff" stop-opacity=".8"/><stop offset="1" stop-color="#6d5df5" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#h)"/>
+  <g fill="#fff" opacity=".5"><circle cx="60" cy="40" r="1"/><circle cx="720" cy="70" r="1.2"/><circle cx="640" cy="420" r="1"/><circle cx="120" cy="440" r="1"/><circle cx="420" cy="30" r="1"/><circle cx="760" cy="300" r="1"/></g>
+  <!-- Nova -->
+  <g transform="translate(300 230)">
+    <circle r="120" fill="url(#k)" opacity=".55"/>
+    <g fill="none" stroke="#d9d4ff" stroke-width="1.4" stroke-dasharray="1.5 4" stroke-linecap="round">
+      <ellipse rx="150" ry="56" transform="rotate(-30)"/><ellipse rx="125" ry="58" transform="rotate(42)"/><ellipse rx="100" ry="30" transform="rotate(110)"/>
+    </g>
+    <g fill="#fff"><circle cx="-112" cy="40" r="3"/><circle cx="96" cy="-82" r="2.6"/><circle cx="64" cy="70" r="2.4"/><circle cx="-40" cy="-90" r="2"/></g>
+    <circle r="16" fill="#fff"/>
+  </g>
+  <!-- Chat -->
+  <rect x="470" y="96" width="270" height="62" rx="20" fill="#6a56ea"/>
+  <text x="490" y="122" fill="#fff" font-size="15">Mach mir einen Termin beim</text><text x="490" y="142" fill="#fff" font-size="15">Zahnarzt – vormittags.</text>
+  <rect x="470" y="178" width="270" height="70" rx="18" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".12"/>
+  <text x="490" y="204" fill="#c9c2ff" font-size="13" font-weight="600">☏ Anruf · Zahnarztpraxis</text><text x="700" y="204" fill="#c9c2ff" font-size="12" text-anchor="end">01:42</text>
+  <rect x="490" y="220" width="230" height="5" rx="2.5" fill="#ffffff" fill-opacity=".12"/><rect x="490" y="220" width="130" height="5" rx="2.5" fill="#8b7cff"/>
+  <rect x="470" y="268" width="270" height="62" rx="18" fill="#5be3a0" fill-opacity=".1" stroke="#5be3a0" stroke-opacity=".4"/>
+  <text x="490" y="294" fill="#fff" font-size="15" font-weight="600">✓ Erledigt: Dienstag, 9:30 Uhr</text>
+  <text x="490" y="314" fill="#a7a4bd" font-size="13">Steht in deinem Kalender.</text>
+  <text x="300" y="440" fill="#f4f3fb" font-size="40" font-weight="200" letter-spacing="12" text-anchor="middle">COVERED</text>
+</svg>

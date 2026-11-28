@@ -469,10 +469,10 @@
     const el = typeof sel === "string" ? $(sel) : sel; if (!el) throw 0;
     const r0 = el.getBoundingClientRect();
     if (r0.top < 90 || r0.bottom > innerHeight - 40) { scrollTo({ top: Math.max(0, scrollY + r0.top - innerHeight * 0.35), behavior: ruhig ? "instant" : "smooth" }); await warte(ruhig ? 60 : 650); }
-    await ruhigStehen(el); cursor._ziel = () => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 60) - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
+    await ruhigStehen(el); cursor._ziel = () => { const r = (el.isConnected || typeof sel !== "string" ? el : document.querySelector(sel) || el).getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 60) - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
     if (vorfuehrung.stopp) throw 0; return el;
   };
-  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(500); };
+  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); const frisch = el.isConnected || typeof sel !== "string" ? el : document.querySelector(sel) || el; frisch.click(); await warte(500); };
   const tippe = async (sel, text, tempo = 55) => { const el = await hin(sel); el.focus({ preventScroll: true }); for (const z of text) { if (vorfuehrung.stopp) throw 0; el.value += z; el.dispatchEvent(new Event("input", { bubbles: true })); await warte(ruhig ? 0 : z === "\n" ? 260 : tempo); } };
   const geheZu = async hash => { location.hash = hash; await warte(500); };
   const ablauf = async () => {

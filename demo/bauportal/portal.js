@@ -301,10 +301,10 @@
     const el = typeof sel === "string" ? $(sel) : sel; if (!el) throw 0;
     const r0 = el.getBoundingClientRect();
     if (r0.top < 140 || r0.bottom > innerHeight - 40) { scrollTo({ top: Math.max(0, scrollY + r0.top - innerHeight * 0.4), behavior: ruhig ? "instant" : "smooth" }); await warte(ruhig ? 60 : 650); }
-    await ruhigStehen(el); cursor._ziel = () => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 70) - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
+    await ruhigStehen(el); cursor._ziel = () => { const r = (el.isConnected || typeof sel !== "string" ? el : document.querySelector(sel) || el).getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 70) - 4, r.top + r.height / 2 - 2]; }; zeigeAuf(); await warte(ruhig ? 50 : 800);
     if (vorfuehrung.stopp) throw 0; return el;
   };
-  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); el.click(); await warte(500); };
+  const klick = async sel => { const el = await hin(sel); await nachfassen(); cursor.classList.remove("klick"); void cursor.offsetWidth; cursor.classList.add("klick"); el.classList.add("drueckt"); await warte(160); el.classList.remove("drueckt"); const frisch = el.isConnected || typeof sel !== "string" ? el : document.querySelector(sel) || el; frisch.click(); await warte(500); };
   const tippe = async (sel, text) => { const el = await hin(sel); el.focus({ preventScroll: true }); for (const z of text) { if (vorfuehrung.stopp) throw 0; el.value += z; await warte(ruhig ? 0 : 50); } };
   const geheZu = async h => { location.hash = h; await warte(600); };
   const zuruecksetzen = () => { Object.assign(S, { terminOk: false, nachtragFrei: false, bezahltGemeldet: false, faden: "bauleitung", anhang: "", dokFilter: "alle", unterschriftBild: "", freigabeZeit: "" }); S.nachrichten = startNachrichten(); leuchte.hidden = true; $(".vorschau")?.remove(); };

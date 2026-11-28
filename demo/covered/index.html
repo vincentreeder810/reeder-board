@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-App Covered (unser eigenes Produkt, in Entwicklung) – nicht indexieren. Zeigt, wie Covered für den Nutzer aussieht. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060f">
+<title>Covered – Produkt-Demo | Reeder</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="covered.css?v=3">
+</head>
+<body>
+
+<div class="demo-hinweis">
+  <span><b>Produkt-Demo</b> von Reeder · Covered ist in Entwicklung, alle Namen erfunden</span>
+  <span class="demo-hinweis__rechts">
+    <button type="button" class="vf-knopf" data-vorfuehrung><i aria-hidden="true">▶</i><span data-vorfuehrung-text>Vorführung abspielen</span></button>
+    <a href="/beispiele.html#apps">← Zurück zu den Beispielen</a>
+  </span>
+</div>
+
+<main class="buehne" data-buehne>
+ <div class="flaeche" data-flaeche>
+  <section class="seite-handy" aria-label="Die App Covered auf dem iPhone">
+    <div class="iphone"><i class="iphone__taste iphone__taste--aktion" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut1" aria-hidden="true"></i><i class="iphone__taste iphone__taste--laut2" aria-hidden="true"></i><i class="iphone__taste iphone__taste--seite" aria-hidden="true"></i>
+      <div class="iphone__glas">
+        <div class="iphone__status" aria-hidden="true"><b data-uhr>9:41</b><span class="iphone__insel"></span><span class="iphone__icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 1 4.6a10 10 0 0 1 14 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="9" rx="2"/><rect x="24.6" y="4.5" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div>
+        <div class="app" id="app"></div>
+        <i class="iphone__home" aria-hidden="true"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="info" aria-label="Über Covered">
+    <p class="info__auge">Unsere eigene App · KI-Agenten</p>
+    <h1 class="info__name">COVERED</h1>
+    <p class="info__claim">Sag, was erledigt werden soll. <span>Covered erledigt es.</span></p>
+    <p class="info__text">Kein Assistent, der nur antwortet: ein Team aus KI-Agenten, das für dich telefoniert, plant und schreibt.</p>
+    <p class="info__probier">Probier einen Auftrag aus</p>
+    <div class="auftraege" data-auftraege></div>
+    <ul class="info__punkte">
+      <li><i>☏</i>Ruft für dich an – in natürlicher Sprache</li>
+      <li><i>⇄</i>Agent spricht mit Agent – Termine ohne Hin und Her</li>
+      <li><i>◈</i>Du behältst die Kontrolle – pro Aufgabe und Kontakt</li>
+    </ul>
+    <p class="info__fuss">In Entwicklung · App Store &amp; Google Play bald · <a href="/produkte.html#covered">Mehr zu Covered →</a></p>
+  </section>
+ </div>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z"/></svg></div>
+<aside class="erklaert" id="erklaert" aria-live="polite" hidden></aside>
+<script src="covered.js?v=6"></script>
+</body>
+</html>
