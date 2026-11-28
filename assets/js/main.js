@@ -797,6 +797,6 @@ let BAUKASTEN = null;   // wird aus assets/data/baukasten.json geladen (gemeinsa
   // Videos auf den Karten nur abspielen, solange sie zu sehen sind (spart Akku und Datenvolumen)
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); }), { threshold: .2 });
-    $$(".bsp__video").forEach(v => { if (reduced) v.removeAttribute("autoplay"); io.observe(v); });
+    $$("video.bsp__video").forEach(v => { if (reduced) v.removeAttribute("autoplay"); io.observe(v); });
   }
 })();
