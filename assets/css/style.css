@@ -2035,3 +2035,10 @@ body.blase-offen{overflow:hidden}
 .bsp__k p b{color:inherit;font-weight:600}
 .bsp__k--demo p b{color:#fff}
 .bsp__grid--buendig .bsp__tag,.bsp__grid--buendig .bsp__demo{justify-self:start}
+
+/* Fertigung-Karte: technisches Raster mit wandernder Scan-Linie statt Video */
+.bsp__k--fertigung{background:#0d1726}
+.bsp__raster{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px}
+.bsp__raster::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(180deg,rgba(255,90,31,0),rgba(255,90,31,.28) 90%,rgba(255,90,31,.8));animation:bspScan 3.2s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes bspScan{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+@media (prefers-reduced-motion:reduce){.bsp__raster::after{animation:none;opacity:0}}

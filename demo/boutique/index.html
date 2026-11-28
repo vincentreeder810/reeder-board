@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Online-Shop (fiktive Boutique) – nicht indexieren. Startseite, Kollektion, Produktseite, Warenkorb und Kasse zum Durchklicken. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ec">
+<title>Maison Reeder – Mode für Damen | Muster-Boutique</title>
+<meta name="description" content="Mäntel, Blazer, Kleider und Strick aus natürlichen Materialien. Kostenloser Versand ab 150 €, 30 Tage Rückgabe.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="bilder/clip-1.mp4" as="video" type="video/mp4">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Shop</b> von Reeder · fiktive Boutique, nichts wird wirklich bestellt</span><a href="/beispiele.html#shops">← Zurück zu den Beispielen</a></div>
+<div class="leiste-oben">Kostenloser Versand ab 150 € · 30 Tage Rückgabe</div>
+
+<!-- Kopf: links Navigation, Mitte Logo, rechts Shop und Symbole – im Shop eine zweite Zeile mit Kategorien -->
+<header class="ko" id="kopf">
+  <div class="ko__zeile">
+    <nav class="ko__links ko-nav ko-nav--marke" aria-label="Maison Reeder"><a href="#/ueber-uns">Über uns</a><a href="#/kollektion">Kollektion</a></nav>
+    <nav class="ko__links ko-nav ko-nav--zurueck" aria-label="Zurück zur Marke"><a href="#/">← Maison Reeder</a></nav>
+    <a href="#/" class="ko__marke" aria-label="Maison Reeder – Startseite"><b>MAISON REEDER</b><small>Muster-Boutique · Beispiel</small></a>
+    <div class="ko__rechts">
+      <a href="#/shop" class="ko__shop">Shop</a>
+      <a href="#/shop" class="ko__symbol ko__suche" aria-label="Im Shop stöbern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+      <a href="#/merkliste" class="ko__symbol" aria-label="Merkliste"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><i data-merk-zahl hidden>0</i></a>
+      <a href="#/warenkorb" class="ko__symbol kopf__korb" aria-label="Warenkorb"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i data-korb-zahl hidden>0</i></a>
+    </div>
+  </div>
+  <nav class="ko__unten ko-nav" aria-label="Maison Reeder"><a href="#/ueber-uns">Über uns</a><a href="#/kollektion">Kollektion</a><a href="#/shop">Shop</a></nav>
+  <nav class="ko__kategorien ko-nav" aria-label="Shop-Kategorien"><a href="#/" class="ko__heim">← Maison</a><a href="#/shop">Alle</a><a href="#/shop/Mäntel">Mäntel</a><a href="#/shop/Blazer">Blazer</a><a href="#/shop/Kleider">Kleider</a><a href="#/shop/Strick">Strick</a><a href="#/shop/Accessoires">Accessoires</a></nav>
+</header>
+
+<main id="ansicht" tabindex="-1"></main>
+
+<footer class="fuss">
+  <div class="fuss__marke"><b>MAISON REEDER</b><p>Mode aus natürlichen Materialien, gefertigt in Portugal und Italien.</p></div>
+  <div><h4>Service</h4><a href="#/warenkorb">Warenkorb</a><a href="#/merkliste">Merkliste</a><span>Versand &amp; Rückgabe</span><span>Größentabelle</span></div>
+  <div><h4>Bezahlen</h4><span>PayPal · Karte · Rechnung · Apple Pay</span></div>
+  <p class="fuss__klein">Fiktive Boutique – Beispiel-Shop von Reeder Software. Fotos und Videos: Pexels (freie Lizenz). <a href="/beispiele.html#shops">Weitere Beispiele</a></p>
+</footer>
+
+<div class="schublade" id="schublade" hidden><div class="schublade__grund" data-zu></div><aside class="schublade__panel" role="dialog" aria-modal="true" aria-label="Warenkorb"><div class="schublade__kopf"><h2>Warenkorb</h2><button type="button" class="schublade__zu" data-zu aria-label="Warenkorb schließen">✕</button></div><div class="schublade__inhalt" id="schublade-inhalt"></div></aside></div>
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+<script src="app.js?v=5"></script>
+</body>
+</html>

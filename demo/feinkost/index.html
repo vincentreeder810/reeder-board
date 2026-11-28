@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Online-Shop (fiktiver Feinkostladen) – nicht indexieren. Aufgebaut wie ein Marktladen: Suche, Regal-Leiste, Produktzeilen, Korb-Leiste unten. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#24382c">
+<title>Feinkost Reeder – Olivenöl, Pasta, Käse & Wochenkiste | Muster-Feinkost</title>
+<meta name="description" content="Ehrliche Feinkost von Produzenten, die wir persönlich kennen: Olivenöl, handgemachte Pasta, Käse, Honig und die Wochenkiste mit Gemüse aus der Region. Abholung oder Lieferung.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="laden.css?v=5">
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Shop</b> von Reeder · fiktiver Feinkostladen, nichts wird wirklich bestellt</span><a href="/beispiele.html#shops">← Zurück zu den Beispielen</a></div>
+
+<header class="lk" id="kopf">
+  <div class="lk__info"><span>Marktplatz 3 · Musterstadt</span><span>Di–Fr 9–19 · Sa 8–15 Uhr</span><a href="tel:+4912345678933">0123 456 789 33</a></div>
+  <div class="lk__haupt">
+    <a href="#/" class="siegel" aria-label="Feinkost Reeder – Startseite">
+      <svg class="siegel__zeichen" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="24" class="innen"/><path d="M24 40V24h11a5 5 0 0 1 0 10H24m9 0 7 6"/></svg>
+      <span><b>Feinkost Reeder</b><small>Muster-Feinkost · Beispiel</small></span>
+    </a>
+    <form class="suche" data-suche role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" name="q" placeholder="Was darf's sein? Olivenöl, Pecorino, Honig …" aria-label="Produkte suchen"></form>
+    <div class="weg-wahl" role="radiogroup" aria-label="Abholen oder liefern"><label><input type="radio" name="weg-kopf" value="abholen" checked><span>Abholen</span></label><label><input type="radio" name="weg-kopf" value="liefern"><span>Liefern</span></label></div>
+    <a href="#/merkliste" class="lk__merk" aria-label="Merkliste"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><i data-merk-zahl hidden>0</i></a>
+    <button type="button" class="lk__korb" data-korb-auf><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.4a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6z"/><path d="M8.5 9 11 4M15.5 9 13 4"/></svg><span>Korb</span><b data-korb-summe>0,00 €</b><i data-korb-zahl hidden>0</i></button>
+  </div>
+  <nav class="regal" aria-label="Sortiment">
+    <div class="regal__kat"><a href="#/shop">Alle Produkte</a><a href="#/shop/Öl &amp; Essig">Öl &amp; Essig</a><a href="#/shop/Pasta">Pasta</a><a href="#/shop/Käse">Käse</a><a href="#/shop/Süßes">Süßes</a><a href="#/shop/Wein">Wein</a><a href="#/shop/Geschenke">Geschenke</a></div>
+    <div class="regal__extra"><a href="#/wochenkiste" class="regal__kiste">Wochenkiste</a><a href="#/herkunft">Unsere Produzenten</a></div>
+  </nav>
+</header>
+
+<main id="ansicht" tabindex="-1"></main>
+
+<footer class="fuss">
+  <div><b class="fuss__name">Feinkost Reeder</b><p>Ehrliche Lebensmittel von Menschen, die wir kennen. Seit 1996 am Marktplatz.</p></div>
+  <div><h4>Laden</h4><p>Marktplatz 3<br>12345 Musterstadt</p></div>
+  <div><h4>Öffnungszeiten</h4><p>Di–Fr 9–19 Uhr<br>Sa 8–15 Uhr</p></div>
+  <div><h4>Lieferung</h4><p>Abholung kostenlos<br>Lieferung ab 60 € kostenlos<br>Kühlware im Kühlkarton</p></div>
+  <p class="fuss__klein">Fiktiver Feinkostladen – Beispiel-Shop von Reeder Software. Alle Produkte, Produzenten und Angaben sind erfunden. Fotos und Video: Pexels (freie Lizenz). <a href="/beispiele.html#shops">Weitere Beispiele</a></p>
+</footer>
+
+<!-- Korb-Leiste unten, zieht sich zu einem Blatt auf -->
+<div class="korbleiste" id="korbleiste" hidden>
+  <button type="button" class="korbleiste__knopf" data-korb-auf><span class="korbleiste__zahl" data-leiste-zahl>0</span><span class="korbleiste__text"><b data-leiste-summe>0,00 €</b><small data-leiste-frei></small></span><span class="korbleiste__pfeil">Korb ansehen ↑</span></button>
+  <i class="korbleiste__balken"><b data-leiste-balken></b></i>
+</div>
+<div class="blatt" id="blatt" hidden><div class="blatt__grund" data-zu></div><section class="blatt__karte" role="dialog" aria-modal="true" aria-label="Ihr Korb"><div class="blatt__griff" data-zu></div><div class="blatt__kopf"><h2>Ihr Korb</h2><button type="button" class="blatt__zu" data-zu aria-label="Korb schließen">✕</button></div><div class="blatt__inhalt" id="blatt-inhalt"></div></section></div>
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+<script src="laden.js?v=1"></script>
+</body>
+</html>
