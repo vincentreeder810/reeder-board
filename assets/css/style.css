@@ -2027,3 +2027,11 @@ body.blase-offen{overflow:hidden}
 @keyframes bspLicht{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(-14px,12px,0)}}
 .bsp__k--kanzlei:hover .bsp__licht{animation-duration:4s}
 @media (prefers-reduced-motion:reduce){.bsp__licht{animation:none}}
+
+/* Beispiele: Überschriften und Texte stehen in allen Karten einer Reihe auf gleicher Höhe */
+.bsp__grid--buendig .bsp__k{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:8px;align-content:start}
+.bsp__grid--buendig .bsp__k > .bsp__demo{align-self:end}
+.bsp__grid--buendig .bsp__k h3{align-self:end}
+.bsp__k p b{color:inherit;font-weight:600}
+.bsp__k--demo p b{color:#fff}
+.bsp__grid--buendig .bsp__tag,.bsp__grid--buendig .bsp__demo{justify-self:start}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Beispiel-Website (fiktives Unternehmen) – nicht indexieren. Zeigt: gefunden werden (SEO) und begeistern (Bewegtbild, weiche Übergänge). -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1b2b">
+<title>Spedition Musterstadt – LKW, Bahn, Seefracht & Luftfracht | Muster-Logistik Reeder</title>
+<meta name="description" content="Spedition und Logistik aus Musterstadt: LKW-Transporte europaweit, Bahnfracht, Seefracht ab Hamburg und Bremerhaven, Luftfracht weltweit, Kontraktlogistik auf 40.000 m². Angebot in 2 Stunden.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=12">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Muster-Logistik Reeder (Beispiel)","description":"Fiktive Spedition – Beispiel-Website von Reeder Software.","address":{"@type":"PostalAddress","streetAddress":"Hafenstraße 7","postalCode":"12345","addressLocality":"Musterstadt","addressCountry":"DE"},"openingHours":"Mo-Su 00:00-23:59","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"LKW-Transporte (Komplett- und Teilladungen)"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bahnfracht (Container und Wagenladungen)"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Seefracht (FCL und LCL)"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Luftfracht weltweit"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Kontraktlogistik und Lagerung"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was kostet ein LKW-Transport?","acceptedAnswer":{"@type":"Answer","text":"Das hängt von Strecke, Gewicht und Ladungsart ab. Eine Komplettladung innerhalb Deutschlands beginnt bei etwa 1,40 € pro Kilometer. Ein verbindliches Angebot erhalten Sie innerhalb von 2 Stunden."}},{"@type":"Question","name":"Wann lohnt sich die Bahn?","acceptedAnswer":{"@type":"Answer","text":"Ab etwa 500 Kilometern und regelmäßigen Mengen: Die Bahn ist planbar, oft günstiger und spart bis zu 80 % CO₂ gegenüber dem LKW."}},{"@type":"Question","name":"Wie schnell ist Luftfracht?","acceptedAnswer":{"@type":"Answer","text":"Innerhalb Europas meist 24 Stunden, weltweit 48 bis 72 Stunden von Tür zu Tür – inklusive Zollabfertigung."}},{"@type":"Question","name":"Kann ich meine Sendung verfolgen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Jede Sendung hat eine Nummer, mit der Sie den Standort live im Kundenportal sehen – per LKW, Bahn, Schiff und Flugzeug."}}]}</script>
+</head>
+<body>
+
+<div class="demo-hinweis"><span><b>Beispiel-Website</b> von Reeder · fiktives Unternehmen, alle Namen und Zahlen erfunden</span><a href="/beispiele.html#websites">← Zurück zu den Beispielen</a></div>
+
+<header class="kopf" id="kopf">
+  <a href="#" class="marke" aria-label="Muster-Logistik Reeder – Startseite"><span class="marke__zeichen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17h10l6-5-6-5H4l4 5z"/></svg></span><span><b>Muster-Logistik Reeder</b><small>Spedition · Beispiel</small></span></a>
+  <nav class="kopf__nav" aria-label="Hauptnavigation"><a href="#strasse">Straße</a><a href="#schiene">Schiene</a><a href="#see">See</a><a href="#luft">Luft</a><a href="#lager">Lager</a><a href="#karriere">Karriere</a></nav>
+  <a href="tel:+4912345678922" class="kopf__tel">0123 456 789 22</a>
+  <a href="#kontakt" class="knopf knopf--klein">Transport anfragen</a>
+</header>
+
+<main id="inhalt">
+<!-- Erster Eindruck: Lichtspuren der Autobahn bei Nacht, Suchbegriffe in der Überschrift -->
+<section class="held">
+  <video class="held__video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="bilder/nacht-960.mp4" type="video/mp4" media="(max-width:700px)">
+    <source src="bilder/nacht-1280.mp4" type="video/mp4">
+  </video>
+  <div class="held__inhalt">
+    <h1 class="held__ueber">Spedition &amp; Logistik aus Musterstadt</h1>
+    <p class="held__gross"><span>Straße.</span> <span>Schiene.</span> <span>See.</span> <span>Luft.</span></p>
+    <p class="held__text">Was Sie bewegen müssen, kommt an – europaweit per LKW und Bahn, weltweit per Schiff und Flugzeug. Angebot in 2 Stunden.</p>
+    <div class="held__knoepfe"><a href="#kontakt" class="knopf">Transport anfragen</a><a href="#strasse" class="knopf knopf--glas">Unsere Leistungen</a></div>
+  </div>
+  <ul class="zahlen" aria-label="Das Unternehmen in Zahlen">
+    <li><b data-zahl="140">140</b><span>eigene Sattelzüge</span></li>
+    <li><b data-zahl="38">38</b><span>Länder im Netz</span></li>
+    <li><b>24/7</b><span>Disposition erreichbar</span></li>
+    <li><b>99,4 %</b><span>Termintreue 2025</span></li>
+  </ul>
+</section>
+
+<!-- Die vier Verkehrsträger: echte Videos blenden beim Scrollen weich ineinander -->
+<section class="modi" aria-label="Unsere Leistungen" style="--n:4">
+  <span class="modi__anker" id="strasse"></span><span class="modi__anker" id="schiene" style="--k:1"></span><span class="modi__anker" id="see" style="--k:2"></span><span class="modi__anker" id="luft" style="--k:3"></span>
+  <div class="modi__sticky">
+    <figure class="modus ist-an"><video muted loop playsinline preload="none" aria-hidden="true"><source src="bilder/lkw-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="bilder/lkw-1280.mp4" type="video/mp4"></video></figure>
+    <figure class="modus"><video muted loop playsinline preload="none" aria-hidden="true"><source src="bilder/zug-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="bilder/zug-1280.mp4" type="video/mp4"></video></figure>
+    <figure class="modus"><video muted loop playsinline preload="none" aria-hidden="true"><source src="bilder/schiff-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="bilder/schiff-1280.mp4" type="video/mp4"></video></figure>
+    <figure class="modus"><video muted loop playsinline preload="none" aria-hidden="true"><source src="bilder/flug-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="bilder/flug-1280.mp4" type="video/mp4"></video></figure>
+    <div class="modi__texte">
+      <article class="modus__text ist-an"><p class="nr">01 · Straße</p><h2>LKW-Transporte europaweit</h2><p>Komplett- und Teilladungen mit 140 eigenen Sattelzügen – live verfolgbar.</p><a href="#kontakt" class="modus__link" data-art="LKW">LKW-Transport anfragen <i aria-hidden="true">→</i></a></article>
+      <article class="modus__text"><p class="nr">02 · Schiene</p><h2>Bahnfracht, planbar und grün</h2><p>Container und Wagenladungen ab 500 km – bis zu 80 % weniger CO₂.</p><a href="#kontakt" class="modus__link" data-art="Bahn">Bahnfracht anfragen <i aria-hidden="true">→</i></a></article>
+      <article class="modus__text"><p class="nr">03 · See</p><h2>Seefracht ab Hamburg &amp; Bremerhaven</h2><p>Voll- und Sammelcontainer (FCL/LCL), Verzollung im eigenen Haus.</p><a href="#kontakt" class="modus__link" data-art="See">Seefracht anfragen <i aria-hidden="true">→</i></a></article>
+      <article class="modus__text"><p class="nr">04 · Luft</p><h2>Luftfracht weltweit in 24–72 h</h2><p>Express, Charter, Gefahrgut und Kühlware – Abholung am selben Tag.</p><a href="#kontakt" class="modus__link" data-art="Luft">Luftfracht anfragen <i aria-hidden="true">→</i></a></article>
+    </div>
+    <nav class="modi__nav" aria-label="Verkehrsträger">
+      <a href="#strasse" class="ist-an"><span>Straße</span><i><b></b></i></a><a href="#schiene"><span>Schiene</span><i><b></b></i></a><a href="#see"><span>See</span><i><b></b></i></a><a href="#luft"><span>Luft</span><i><b></b></i></a>
+    </nav>
+  </div>
+</section>
+
+<!-- Lager: großes Bild, wenig Text -->
+<section class="vollbild" id="lager" aria-labelledby="t-lager">
+  <img src="bilder/lager.webp" alt="Hochregallager mit Paletten" loading="lazy">
+  <div class="vollbild__text">
+    <p class="nr">05 · Kontraktlogistik</p>
+    <h2 id="t-lager">40.000 m² Lager. Kommissioniert bis 22 Uhr, geliefert am nächsten Morgen.</h2>
+    <a href="#kontakt" class="modus__link" data-art="Lager">Lagerfläche anfragen <i aria-hidden="true">→</i></a>
+  </div>
+</section>
+
+<!-- Bildband -->
+<section class="bildband" aria-label="Eindrücke">
+  <figure><img src="bilder/kraene.webp" alt="Containerkräne im Hamburger Hafen" loading="lazy"><figcaption>Hamburger Hafen</figcaption></figure>
+  <figure><img src="bilder/container.webp" alt="Gestapelte Container im Hafen" loading="lazy"><figcaption>12.000 Container im Jahr</figcaption></figure>
+  <figure><img src="bilder/schiff.webp?v=2" alt="Containerschiff am Terminal in der Abenddämmerung" loading="lazy"><figcaption>Wöchentliche Abfahrten nach Asien</figcaption></figure>
+</section>
+
+<!-- Karriere: die zweite Zielgruppe -->
+<section class="karriere" id="karriere" aria-labelledby="t-karriere">
+  <div class="karriere__bild"><img src="bilder/daemmerung.webp" alt="LKW auf der Autobahn in der Abenddämmerung" loading="lazy"></div>
+  <div class="karriere__text">
+    <p class="nr">Karriere</p>
+    <h2 id="t-karriere">Berufskraftfahrer (m/w/d) gesucht.</h2>
+    <p>Feste Touren, abends zu Hause, Bezahlung über Tarif. Bewerbung in 2 Minuten – ohne Anschreiben.</p>
+    <a href="#kontakt" class="knopf">Jetzt bewerben</a>
+  </div>
+</section>
+
+<!-- Anfrage -->
+<section class="abschnitt kontakt" id="kontakt" aria-labelledby="t-kontakt">
+  <div class="kontakt__text">
+    <p class="nr">Angebot in 2 Stunden</p>
+    <h2 id="t-kontakt">Was dürfen wir für Sie bewegen?</h2>
+    <p>Kurz eintragen – unsere Disposition meldet sich mit einem verbindlichen Preis.</p>
+    <a class="kontakt__tel" href="tel:+4912345678922">0123 456 789 22</a>
+  </div>
+  <form class="formular" id="anfrage" novalidate>
+    <div class="formular__wahl" role="radiogroup" aria-label="Verkehrsträger"><label><input type="radio" name="art" value="LKW" checked><span>LKW</span></label><label><input type="radio" name="art" value="Bahn"><span>Bahn</span></label><label><input type="radio" name="art" value="See"><span>See</span></label><label><input type="radio" name="art" value="Luft"><span>Luft</span></label><label><input type="radio" name="art" value="Lager"><span>Lager</span></label></div>
+    <div class="formular__reihe"><label>Von<input name="von" placeholder="z. B. Musterstadt" required></label><label>Nach<input name="nach" placeholder="z. B. Mailand" required></label></div>
+    <div class="formular__reihe"><label>Gewicht (ca.)<input name="gewicht" placeholder="z. B. 12 t"></label><label>Telefon oder E-Mail<input name="kontakt" required></label></div>
+    <button class="knopf" type="submit">Angebot anfordern</button>
+  </form>
+</section>
+
+<section class="abschnitt faq" aria-labelledby="t-faq">
+  <h2 id="t-faq">Häufige Fragen</h2>
+  <details><summary>Was kostet ein LKW-Transport?</summary><p>Das hängt von Strecke, Gewicht und Ladungsart ab. Eine Komplettladung innerhalb Deutschlands beginnt bei etwa 1,40 € pro Kilometer. Ein verbindliches Angebot erhalten Sie innerhalb von 2 Stunden.</p></details>
+  <details><summary>Wann lohnt sich die Bahn?</summary><p>Ab etwa 500 Kilometern und regelmäßigen Mengen: Die Bahn ist planbar, oft günstiger und spart bis zu 80 % CO₂ gegenüber dem LKW.</p></details>
+  <details><summary>Wie schnell ist Luftfracht?</summary><p>Innerhalb Europas meist 24 Stunden, weltweit 48 bis 72 Stunden von Tür zu Tür – inklusive Zollabfertigung.</p></details>
+  <details><summary>Kann ich meine Sendung verfolgen?</summary><p>Ja. Jede Sendung hat eine Nummer, mit der Sie den Standort live im Kundenportal sehen – per LKW, Bahn, Schiff und Flugzeug.</p></details>
+</section>
+</main>
+
+<footer class="fuss">
+  <p><b>Muster-Logistik Reeder</b> · Hafenstraße 7 · 12345 Musterstadt</p>
+  <p class="fuss__klein">Fiktives Unternehmen – Beispiel-Website von Reeder Software. Fotos und Videos: Pexels (freie Lizenz). <a href="/beispiele.html#websites">Weitere Beispiele</a></p>
+</footer>
+
+<div class="handyleiste"><a href="tel:+4912345678922" class="knopf knopf--glas">Anrufen</a><a href="#kontakt" class="knopf">Anfrage</a></div>
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+<script src="app.js?v=12"></script>
+</body>
+</html>
