@@ -720,6 +720,9 @@ let BAUKASTEN = null;   // wird aus assets/data/baukasten.json geladen (gemeinsa
   const S = ["M", "L", "XXL"], eur = n => n.toLocaleString("de-DE") + " €";
   const q = new URLSearchParams(location.search);
   const st = { typ: BAUKASTEN.typen.some(t => t.k === q.get("typ")) ? q.get("typ") : "website", wahl: { design: 0, umfang: 0, qualitaet: 0, inhalte: 0, betreuung: 0 }, extras: new Set() };
+  // Vorauswahl per Link, z. B. ?typ=website&design=1&qualitaet=1&extras=termine (Preisbeispiel auf der Software-Seite)
+  for (const k of Object.keys(st.wahl)) { const v = +q.get(k); if (v >= 0 && v <= 2) st.wahl[k] = v; }
+  for (const x of (q.get("extras") || "").split(",")) if (BAUKASTEN.extras.some(e => e.k === x)) st.extras.add(x);
   const typ = () => BAUKASTEN.typen.find(t => t.k === st.typ);
   const preisText = n => n === 0 ? "inklusive" : "+ " + eur(n);
   function summe() {
@@ -791,7 +794,7 @@ let BAUKASTEN = null;   // wird aus assets/data/baukasten.json geladen (gemeinsa
     blase.querySelector(".demo-blase__zu").focus();
     blase.addEventListener("click", e => { if (e.target === blase || e.target.closest(".demo-blase__zu")) zu(); });
   };
-  links.forEach(a => a.addEventListener("click", e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); auf(a.getAttribute("href"), "Beispiel-Website: " + (a.closest("article")?.querySelector("h3")?.textContent || "Demo")); }));
+  links.forEach(a => a.addEventListener("click", e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); auf(a.getAttribute("href"), "Beispiel: " + (a.dataset.titel || a.closest("article")?.querySelector("h3")?.textContent || "Demo")); }));
   addEventListener("keydown", e => { if (e.key === "Escape") zu(); });
   addEventListener("message", e => { if (e.origin === location.origin && e.data === "demo-schliessen") zu(); });
   // Videos auf den Karten nur abspielen, solange sie zu sehen sind (spart Akku und Datenvolumen)
