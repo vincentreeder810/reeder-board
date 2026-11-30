@@ -2063,3 +2063,16 @@ label.auf__item{cursor:pointer}
 .ppl__st{flex:none;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#f1f1f4;color:#6b6b75}
 .ppl__st--ok{background:#e8f8ef;color:#137a3e}.ppl__st--warn{background:#fff4e5;color:#92400e}
 .ppl__a{display:flex;gap:6px;align-items:center;flex:none}
+
+/* Neuigkeiten je Projekt */
+.ptab__r--neu .pt__main b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7c3aed;margin-right:7px;vertical-align:2px}
+.pneu{display:block;color:#5b21b6!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pneu em{font-style:normal;font-weight:700;margin-right:6px;padding:1px 7px;border-radius:999px;background:#ede9fe}
+.pneuk{box-shadow:inset 0 0 0 1px #ddd6fe;background:linear-gradient(180deg,#faf8ff,#fff)}
+.pneuk__l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pneuk__l li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #f0edf9}
+.pneuk__l li:first-child{border-top:0}
+.pneuk__l li>div{flex:1;min-width:0;display:grid;gap:1px}.pneuk__l b{font-size:14px}.pneuk__l small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pneuk__i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ede9fe;color:#5b21b6;font-size:14px}
+.pneu--blink{animation:pneuBlink 1.6s ease}
+@keyframes pneuBlink{0%,60%{box-shadow:0 0 0 3px #c4b5fd}100%{box-shadow:none}}

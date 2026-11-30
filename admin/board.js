@@ -300,7 +300,7 @@
   const loadOf = u => { const pts = Object.entries(u.load?.phases || {}).reduce((s, [ph, n]) => s + (EFFORT[ph] || .5) * n, 0); return Math.round(pts / CAPACITY * 100); };
   const level = pct => pct >= 100 ? ["voll ausgelastet", "full"] : pct >= 70 ? ["gut ausgelastet", "mid"] : ["hat Kapazität", "free"];
   let pPhase = "aktiv", pTeam = "alle", pKind = "alle", pModel = "alle", pBereich = "alle", pSort = "aktivitaet", pSearch = "";
-  const pState = { all: [], team: [] };
+  const pState = { all: [], team: [], neu: {} };
 
   async function projects() {
     const [, pid] = location.hash.slice(1).split("/");
@@ -308,13 +308,13 @@
       // Alle Bereiche (Website, Software, Hardware) haben dieselbe Projektseite; Hardware bekommt dort die Karte „Ausarbeitung“
       $("#pList").hidden = true; $("#projectPage").hidden = false; return window.KUNDEN.openProjectPage(+pid); }
     $("#pList").hidden = false; $("#projectPage").hidden = true;
-    const [all, team] = await Promise.all([api("/projects"), ME.owner ? api("/team") : Promise.resolve([])]);
-    pState.all = all; pState.team = team.filter(u => u.active && !u.invited);
+    const [all, team, neu] = await Promise.all([api("/projects"), ME.owner ? api("/team") : Promise.resolve([]), api("/neuigkeiten").catch(() => ({ projekte: {} }))]);
+    pState.all = all; pState.team = team.filter(u => u.active && !u.invited); pState.neu = neu.projekte || {};
     renderProjects();
   }
   function filtered() {
     const all = pState.all, active = all.filter(p => p.status === "aktiv");
-    let list = pPhase === "aktiv" ? active : PH.includes(pPhase) ? active.filter(p => p.phase === pPhase) : pPhase === "angebot" ? all.filter(p => p.status === "anfrage" && p.offerOpen) : pPhase === "anfrage" ? all.filter(p => p.status === "anfrage" && !p.offerOpen) : all.filter(p => p.status === pPhase);
+    let list = pPhase === "neu" ? all.filter(p => pState.neu[p.id]) : pPhase === "aktiv" ? active : PH.includes(pPhase) ? active.filter(p => p.phase === pPhase) : pPhase === "angebot" ? all.filter(p => p.status === "anfrage" && p.offerOpen) : pPhase === "anfrage" ? all.filter(p => p.status === "anfrage" && !p.offerOpen) : all.filter(p => p.status === pPhase);
     const has = (p, id) => (p.members || []).some(m => String(m.id) === String(id));
     if (pTeam === "me") list = list.filter(p => has(p, ME.id)); else if (pTeam === "none") list = list.filter(p => !(p.members || []).length); else if (pTeam !== "alle") list = list.filter(p => has(p, pTeam));
     if (pBereich !== "alle") list = list.filter(p => (p.bereich || "software") === pBereich);
@@ -323,7 +323,7 @@
     const q = pSearch.trim().toLowerCase(); if (q) list = list.filter(p => `${p.title} ${p.client.company} ${p.kind || ""} ${(p.members || []).map(m => m.name).join(" ")}`.toLowerCase().includes(q));
     const sorters = { aktivitaet: (a, b) => String(b.last_activity).localeCompare(String(a.last_activity)), termin: (a, b) => (a.next?.start || "9").localeCompare(b.next?.start || "9"),
       phase: (a, b) => a.phaseIndex - b.phaseIndex, kunde: (a, b) => a.client.company.localeCompare(b.client.company, "de"), aufmerksamkeit: (a, b) => (b.openNotes + b.unread * 2) - (a.openNotes + a.unread * 2),
-      wert: (a, b) => (b.offer_net || 0) - (a.offer_net || 0) };
+      wert: (a, b) => (b.offer_net || 0) - (a.offer_net || 0), neu: (a, b) => (pState.neu[b.id]?.n || 0) - (pState.neu[a.id]?.n || 0) || String(b.last_activity).localeCompare(String(a.last_activity)) };
     return list.sort(sorters[pSort]);
   }
   function renderProjects() {
@@ -336,7 +336,7 @@
         <span class="wl__m"><b>${esc(u.name)}${u.me ? " (Sie)" : ""}</b><small>${u.load.active} Projekt${u.load.active === 1 ? "" : "e"} · ${u.load.clients} Kunde${u.load.clients === 1 ? "" : "n"}</small><span class="wl__vol">${money(u.load.volume)} <small>Auftragsvolumen</small></span>
         <span class="meter meter--${lc}"><i style="width:${Math.min(100, Math.max(4, pct))}%"></i></span><small class="meter__l meter__l--${lc}">${pct} % · ${lt}</small></span></button>`; }).join("")
       + `<button class="wl wl--none ${pTeam === "none" ? "on" : ""} ${unassigned.length ? "wl--warn" : ""}" data-team="none"><span class="avatar avatar--none">?</span><span class="wl__m"><b>Nicht zugewiesen</b><small>${unassigned.length ? `${unassigned.length} aktive${unassigned.length === 1 ? "s Projekt wartet" : " Projekte warten"} auf ein Team` : "alles verteilt ✓"}</small></span></button>` : "";
-    const chips = [["aktiv", "Alle aktiven", active.length], ["anfrage", "Vor dem Auftrag", all.filter(p => p.status === "anfrage" && !p.offerOpen).length], ["angebot", "Angebot offen", all.filter(p => p.status === "anfrage" && p.offerOpen).length], ...PH.map(ph => [ph, ph, active.filter(p => p.phase === ph).length]), ["pausiert", "Pausiert", all.filter(p => p.status === "pausiert").length], ["abgeschlossen", "Abgeschlossen", all.filter(p => p.status === "abgeschlossen").length]];
+    const chips = [["aktiv", "Alle aktiven", active.length], ["neu", "Mit Neuigkeiten", Object.keys(pState.neu).length], ["anfrage", "Vor dem Auftrag", all.filter(p => p.status === "anfrage" && !p.offerOpen).length], ["angebot", "Angebot offen", all.filter(p => p.status === "anfrage" && p.offerOpen).length], ...PH.map(ph => [ph, ph, active.filter(p => p.phase === ph).length]), ["pausiert", "Pausiert", all.filter(p => p.status === "pausiert").length], ["abgeschlossen", "Abgeschlossen", all.filter(p => p.status === "abgeschlossen").length]];
     const count = (key, fn) => { const m = new Map(); active.forEach(p => { const k = fn(p) || "–"; m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]).map(([v, n]) => ({ v, l: v, n })); };
     const teamOpts = ME.owner ? [{ v: "alle", l: "Ganzes Team" }, { v: "me", l: "Meine Projekte" }, { v: "none", l: "Nicht zugewiesen", n: unassigned.length }, { sep: "Person" }, ...team.map(u => ({ v: u.id, l: u.name, av: initials(u.name), n: u.load.active }))] : null;
     const any = pTeam !== "alle" || pBereich !== "alle" || pKind !== "alle" || pModel !== "alle" || pSearch;
@@ -348,7 +348,7 @@
           ${DD.html("pBereich", [{ v: "alle", l: "Software & Hardware" }, { v: "software", l: "Software", n: active.filter(p => p.bereich !== "hardware").length }, { v: "hardware", l: "Hardware", n: active.filter(p => p.bereich === "hardware").length }], pBereich, { label: "Bereich" })}
           ${DD.html("pKind", [{ v: "alle", l: "Alle Arten" }, ...count("kind", p => p.kind)], pKind, { label: "Art" })}
           ${DD.html("pModel", [{ v: "alle", l: "Alle Modelle" }, ...count("model", p => p.model)], pModel, { label: "Modell" })}
-          ${DD.html("pSort", [{ v: "aktivitaet", l: "Zuletzt aktiv" }, { v: "aufmerksamkeit", l: "Braucht Aufmerksamkeit" }, { v: "termin", l: "Nächster Termin" }, { v: "phase", l: "Phase" }, { v: "kunde", l: "Kunde A–Z" }, ...(ME.owner ? [{ v: "wert", l: "Auftragswert" }] : [])], pSort, { label: "Sortierung" })}
+          ${DD.html("pSort", [{ v: "aktivitaet", l: "Zuletzt aktiv" }, { v: "neu", l: "Neuigkeiten zuerst" }, { v: "aufmerksamkeit", l: "Braucht Aufmerksamkeit" }, { v: "termin", l: "Nächster Termin" }, { v: "phase", l: "Phase" }, { v: "kunde", l: "Kunde A–Z" }, ...(ME.owner ? [{ v: "wert", l: "Auftragswert" }] : [])], pSort, { label: "Sortierung" })}
           ${any ? `<button class="link" data-reset>Filter zurücksetzen</button>` : ""}</div></div>
       <div id="plist"></div>`;
     renderList();
@@ -356,8 +356,8 @@
   function renderList() {
     const list = filtered(), all = pState.all;
     $("#plist").innerHTML = list.length ? `<div class="ptab"><div class="ptab__h"><span>Projekt</span><span>Phase</span><span>Team</span><span>Nächster Termin</span><span>Offen</span>${ME.owner ? `<span class="num">Auftrag</span>` : ""}<span>Aktivität</span></div>
-      ${list.map(p => `<div class="ptab__r ${p.status !== "aktiv" ? "ptab__r--off" : ""}" data-href="${projektHref(p)}" role="link" tabindex="0">
-        <span class="pt__main"><b>${esc(p.title)} ${bereichTag(p)}${p.status === "anfrage" ? (p.vorgang?.wer === "kunde" ? ` <span class="bereich bereich--angebot">Angebot offen</span>` : p.vorgang?.wer === "geplant" ? ` <span class="bereich bereich--anfrage">Gespräch geplant</span>` : p.vorgang?.schritt === 2 ? ` <span class="bereich bereich--anfrage">Gespräch geführt · Angebot fehlt</span>` : ` <span class="bereich bereich--anfrage">Neu · noch kein Termin</span>`) : ""}</b><small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}</small></span>
+      ${list.map(p => `<div class="ptab__r ${p.status !== "aktiv" ? "ptab__r--off" : ""} ${pState.neu[p.id] ? "ptab__r--neu" : ""}" data-href="${projektHref(p)}" role="link" tabindex="0">
+        <span class="pt__main"><b>${esc(p.title)} ${bereichTag(p)}${p.status === "anfrage" ? (p.vorgang?.wer === "kunde" ? ` <span class="bereich bereich--angebot">Angebot offen</span>` : p.vorgang?.wer === "geplant" ? ` <span class="bereich bereich--anfrage">Gespräch geplant</span>` : p.vorgang?.schritt === 2 ? ` <span class="bereich bereich--anfrage">Gespräch geführt · Angebot fehlt</span>` : ` <span class="bereich bereich--anfrage">Neu · noch kein Termin</span>`) : ""}</b><small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}</small>${pState.neu[p.id] ? `<small class="pneu"><em>${pState.neu[p.id].n} neu</em>${esc(pState.neu[p.id].letzte)}</small>` : ""}</span>
         <span><span class="mstep ${p.status === "abgeschlossen" ? "mstep--zu" : ""}">${PH.map((_, k) => `<i class="${p.status === "abgeschlossen" || k < p.phaseIndex ? "done" : k === p.phaseIndex ? "now" : ""}"></i>`).join("")}</span><small>${p.status === "abgeschlossen" ? "✓ Abgeschlossen" : esc(p.phase)}${p.prototype && p.status !== "abgeschlossen" ? ` · V${p.prototype}` : ""}</small></span>
         <span class="pteam">${(p.members || []).map(m => `<span class="avatar avatar--xs" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join("") || (ME.owner ? `<button class="assignbtn" data-assign="${p.id}">+ Zuweisen</button>` : "")}</span>
         <span>${p.next ? `<b class="ptab__date">${C.fmt(p.next.start, { day: "numeric", month: "short" })}</b><small>${esc(p.next.title)}</small>` : `<small class="muted">–</small>`}</span>

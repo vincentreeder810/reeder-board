@@ -1,5 +1,6 @@
 // Projekträume: Projekte, Termine mit Zusammenfassung, Finanzen, Dokumente, Anmerkungen an Prototypen, Verlauf.
 import { mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { wer } from "./neuigkeiten.mjs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { projektnamenPflegen } from "./projektname.mjs";
@@ -42,7 +43,8 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
   // Jeder Meilenstein landet im Verlauf. Ist notify an, bekommt der Kunde nach kurzer Wartezeit
   // eine gebündelte E-Mail mit allen Neuigkeiten (statt einer Mail pro Klick).
   function logEvent(clientId, projectId, kind, title, detail = "", notify = true) {
-    db.prepare("INSERT INTO events(client_id, project_id, kind, title, detail, notify) VALUES(?, ?, ?, ?, ?, ?)").run(clientId, projectId ?? null, kind, clean(title, 200), clean(detail, 600), notify ? 1 : 0);
+    // user_id: wer im Board die Änderung ausgelöst hat (zählt für diese Person nicht als Neuigkeit); Kunde, Claude und Automatik: leer
+    db.prepare("INSERT INTO events(client_id, project_id, kind, title, detail, notify, user_id) VALUES(?, ?, ?, ?, ?, ?, ?)").run(clientId, projectId ?? null, kind, clean(title, 200), clean(detail, 600), notify ? 1 : 0, wer.getStore()?.id ?? null);
     if (notify) scheduleDigest(clientId);
   }
   const timers = new Map();

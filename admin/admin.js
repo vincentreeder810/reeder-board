@@ -241,6 +241,7 @@ async function refreshBadges() {
   set($("#badgeChats"), o.unread);   // ungelesene Nachrichten von Kunden (Terminanfragen stehen im Cockpit und bei den Terminen)
   const bt = $("#badgeTimer"); if (bt) bt.hidden = !o.timer;
   set($("#badgeSupport"), o.support || 0);
+  set($("#badgeProjekte"), o.projekteNeu || 0);   // Projekte mit Neuigkeiten seit dem letzten Besuch
   // Zähler wie bei einem Messenger: alles, was seit dem letzten Öffnen des Bereichs dazugekommen ist
   const seit = k => localStorage.getItem(k) || "", neu = (liste, k) => (liste || []).filter(t => String(t).replace(" ", "T") > seit(k)).length;
   if (location.hash.startsWith("#anfragen")) localStorage.setItem("rs-gesehen-vertrieb", new Date().toISOString().slice(0, 19));

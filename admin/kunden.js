@@ -460,6 +460,7 @@
       </div>
       <div class="pgrid ${zu ? "pgrid--zu" : ""}">
         <div class="stack p-main">
+          <div class="card pneuk" id="pNeu" hidden></div>
           <div class="card pfrei" id="pFrei" hidden></div>
           ${hw ? `<div class="card hwkarte" id="pHw"></div>` : ""}
           <div class="card pab" id="pAbschluss" hidden></div>
@@ -525,6 +526,7 @@
     window.CHATS?.projektKarte(p, current).catch(() => {});   // Karte „Nachrichten“: Chat dieses Projekts
     window.kuerzungPruefen?.();
     window.STAND?.personen?.($("#pPersonen"), p.client_id);
+    neuigkeitenKarte(p);
     window.STAND?.projectCard(p).then(async () => { window.STAND.workspace(p); window.STAND.freigabe(p); window.STAND.pruefbericht?.(p); window.STAND.abschluss?.(p); await window.AUFTRAG?.load(p); if ($("#pAuftrag .auf--kand, #pAuftrag .auf__ic--wait")) { $("#pVers").open = true; $("#pWege").open = true; } });
     // Prüfstrecke nur zeigen, wo sie laufen kann (auf dem Online-Server gibt es keinen Browser dafür)
     Promise.resolve(hw ? null : window.PRUEF?.load(p)).then(() => { const k = $("#pTests"); if (k && /Kein Browser gefunden/.test(k.textContent)) k.hidden = true; }).catch(() => {});
@@ -624,6 +626,29 @@
         const sendSt = await UI.choice("Soll der Kunde die Stornorechnung per E-Mail bekommen?", [{ label: "Nur ablegen", value: false }, { label: "Per E-Mail senden", value: true, primary: true }], { title: "Stornorechnung" }); if (sendSt === null) return;
         const r = await api(`/finance/invoices/${id}/cancel`, { method: "POST", body: { reason, send: sendSt } }); toast(`Storniert durch ${r.invoice.number}`); nachDoc(); } }] : [] },
     ];
+  });
+  /* Neu seit dem letzten Besuch: zeigen, danach als gesehen merken („Als ungelesen markieren“ holt es zurück) */
+  const NEU_ICO = { anmerkung: "✎", chat: "💬", stand: "⬆", pruefung: "✓", uebergabe: "📦", prototyp: "◉", termin: "📅", zahlung: "€", angebot: "✍", dokument: "📄" };
+  const NEU_ZIEL = { anmerkungen: "#pAnn", freigabe: "#pFrei", pruefbericht: "#pPruef", abschluss: "#pAbschluss", web: ".pweb", termine: "#pTime" };
+  async function neuigkeitenKarte(p) {
+    const box = $("#pNeu"); if (!box) return;
+    let d; try { d = await api(`/projects/${p.id}/neuigkeiten`); } catch { return; }
+    if (!d.eintraege.length || project?.id !== p.id) { box.hidden = true; return; }
+    const wann = s => ago(String(s).includes("T") ? s : String(s).replace(" ", "T") + "Z");
+    box.hidden = false; box.dataset.pid = p.id;
+    box.innerHTML = `<div class="chead" style="margin-bottom:8px"><div><h2 style="font-size:18px">Neu seit deinem letzten Besuch <em class="pcount">${d.eintraege.length}</em></h2><p>Letzter Besuch: ${wann(d.seit)} · was Kunde, Claude und Team seitdem gemacht haben.</p></div>
+      <div class="acts"><button class="link link--leise" data-neu="ungelesen">Als ungelesen markieren</button></div></div>
+      <ul class="pneuk__l">${d.eintraege.map(e => `<li><span class="pneuk__i" aria-hidden="true">${NEU_ICO[e.art] || "•"}</span><div><b>${esc(e.titel)}</b><small>${e.detail ? esc(e.detail) + " · " : ""}${wann(e.at)}</small></div>${e.ziel ? `<button class="btn btn--ghost btn--sm" data-neu-ziel="${esc(e.ziel)}">Ansehen</button>` : ""}</li>`).join("")}</ul>`;
+    await api(`/projects/${p.id}/gesehen`, { method: "POST", body: {} }).catch(() => {});
+    window.updateBadges?.();
+  }
+  document.addEventListener("click", async e => {
+    const z = e.target.closest("#pNeu [data-neu-ziel]");
+    if (z) { const k = z.dataset.neuZiel;
+      if (k === "chat") { location.hash = `#chats/${project.client_id}/${project.id}`; return; }
+      const el = $(NEU_ZIEL[k] || ""); if (el && !el.hidden) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("pneu--blink"); setTimeout(() => el.classList.remove("pneu--blink"), 1600); } return; }
+    const u = e.target.closest("#pNeu [data-neu=ungelesen]");
+    if (u) { try { await api(`/projects/${$("#pNeu").dataset.pid}/gesehen`, { method: "POST", body: { ungelesen: true } }); toast("Als ungelesen markiert"); u.remove(); window.updateBadges?.(); } catch (err) { toast(err.message); } }
   });
   const setProject = async (body, msg) => { await api(`/projects/${project.id}`, { method: "PATCH", body }); toast(msg); openProjectPage(project.id, true); };
 
