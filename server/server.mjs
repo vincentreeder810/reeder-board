@@ -37,6 +37,7 @@ import { createWorkspace } from "./workspace.mjs";
 import { createVersand, erinnerungenStarten } from "./versand.mjs";
 import { createAbschluss } from "./abschluss.mjs";
 import { createUebergabe } from "./uebergabe.mjs";
+import { createMitglieder } from "./mitglieder.mjs";
 import { createMailVorschau } from "./mail-vorschau.mjs";
 // Cookie-Name je Instanz (Demo-Board läuft parallel auf demselben localhost)
 const ADMIN_CK = `${process.env.COOKIE_PREFIX || "rs"}_admin`;
@@ -124,6 +125,7 @@ const workspace = createWorkspace({ json, readJson, clean, limited, SITE_URL });
 portal.extend(workspace.portal);   // Rückfragen im Kundenportal beantworten
 const versand = createVersand({ json, readJson, SITE_URL });   // Versandprotokoll, erneut schicken
 const abschluss = createAbschluss({ json, readJson, logEvent: portal.logEvent });   // Abnahme, Endrechnung, Übergabe
+const mitglieder = createMitglieder({ json, readJson, clean, isEmail, logEvent: (...a) => portal.logEvent(...a), portalUrl: `${SITE_URL}/portal/` });   // weitere Personen beim Kunden
 const uebergabe = createUebergabe({ json, readJson, clean, logEvent: portal.logEvent, SITE_URL });                         // Übergabe-Dateien (über Claude und die Brücke)
 erinnerungenStarten(SITE_URL);                                  // E-Mail nur, wenn eine Chat-Karte ungelesen bleibt
 const mailVorschau = createMailVorschau({ json, send });
@@ -474,6 +476,7 @@ async function adminApi(req, res, url) {
     const from = d(url.searchParams.get("from")) || new Date(Date.now() - 31 * 864e5).toISOString(), to = d(url.searchParams.get("to")) || new Date(Date.now() + 62 * 864e5).toISOString();
     return json(res, 200, kalender(user, from, to)); }
   if (p === "/inbox") return json(res, 200, inbox(user));
+  if (/^\/clients\/\d+\/mitglieder(\/|$)/.test(p)) { const r = await mitglieder.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/projects\/\d+\/uebergabe(\/|$)/.test(p)) { const r = await uebergabe.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/projects\/\d+\/abschluss$/.test(p)) { const r = await abschluss.admin(req, res, p, m, user); if (r !== null) return; }
   if (p === "/versand" || /^\/projects\/\d+\/stand\/erneut$|^\/documents\/\d+\/erneut$/.test(p)) { const r = await versand.admin(req, res, url, p, m, user); if (r !== null) return; }

@@ -332,9 +332,11 @@
           <label>Firma<input name="company" value="${esc(c.company)}"></label><label>Ansprechpartner<input name="name" value="${esc(c.name)}"></label>
           <label>Telefon<input name="phone" value="${esc(c.phone || "")}"></label><label>Interne Notiz<textarea name="notes" rows="3" placeholder="Nur für Ihr Team sichtbar">${esc(c.notes || "")}</textarea></label>
           <button class="btn btn--sm" type="submit" style="justify-self:start">Speichern</button></form>` : ""}
+        ${c.stage === "mandant" ? `<div class="card" id="cPersonen" hidden></div>` : ""}
         ${onboardingCard(onb)}
         ${vorabCard(vorab, c)}
       </div></div>`;
+    window.STAND?.personen?.($("#cPersonen"), c.id);
     $("#contactForm")?.addEventListener("submit", async e => { e.preventDefault(); const f = e.target;
       try { await api(`/clients/${current.id}/stage`, { method: "PATCH", body: { stage: current.stage, company: f.company.value, name: f.name.value, phone: f.phone.value, notes: f.notes.value } }); toast("Kontakt gespeichert"); await loadClients(); current = clients.find(x => x.id === current.id); }
       catch (err) { toast(err.message); } });
@@ -502,6 +504,7 @@
           <div class="card"><div class="chead" style="margin-bottom:12px"><h2 style="font-size:18px">Team</h2>${ME.owner ? `<div class="acts"><button class="btn btn--ghost btn--sm" data-act="assign">${p.members.length ? "Ändern" : "Zuweisen"}</button></div>` : ""}</div>
             ${p.members.length ? `<div class="pmembers">${p.members.map(m => `<div><span class="avatar">${esc(initials(m.name))}</span><span><b>${esc(m.name)}${m.id === ME.id ? " (Sie)" : ""}</b><small>${m.role === "inhaber" ? "Inhaber" : "Entwickler"}</small></span></div>`).join("")}</div>`
               : `<div class="pnoteam"><b>Noch niemand zugewiesen.</b><span>Wählen Sie, wer das Projekt umsetzt – mit Blick auf die aktuelle Auslastung.</span>${ME.owner ? `<button class="btn btn--grad btn--sm" data-act="assign">Jetzt zuweisen</button>` : ""}</div>`}</div>
+          <div class="card" id="pPersonen" hidden></div>
           ${ME.owner ? `<div class="card"><div class="chead" style="margin-bottom:12px"><h2 style="font-size:18px">Auftrag &amp; Zahlungen</h2><div class="acts"><button class="btn btn--ghost btn--sm" data-act="editProject">Bearbeiten</button></div></div>
             ${p.offer_net != null ? `<div class="pmoney"><div><small>Auftrag netto</small><b>${money(p.offer_net)}</b><span>${money(p.offer_gross)} brutto</span></div><div><small>Bezahlt</small><b>${money(paid)}</b><span>offen ${money(total - paid)}</span></div></div>
               <div class="pbar"><i style="width:${total ? paid / total * 100 : 0}%"></i></div>` : `<p class="hint" style="margin:0 0 10px">Noch kein Kostenvoranschlag hinterlegt.</p>`}
@@ -521,6 +524,7 @@
       window.HWKARTE ? window.HWKARTE.zeigen(box, p.id) : (box.innerHTML = `<p class="hint" style="margin:0">Die Ausarbeitung lädt nicht – bitte die Seite neu laden.</p>`); })();
     window.CHATS?.projektKarte(p, current).catch(() => {});   // Karte „Nachrichten“: Chat dieses Projekts
     window.kuerzungPruefen?.();
+    window.STAND?.personen?.($("#pPersonen"), p.client_id);
     window.STAND?.projectCard(p).then(async () => { window.STAND.workspace(p); window.STAND.freigabe(p); window.STAND.pruefbericht?.(p); window.STAND.abschluss?.(p); await window.AUFTRAG?.load(p); if ($("#pAuftrag .auf--kand, #pAuftrag .auf__ic--wait")) { $("#pVers").open = true; $("#pWege").open = true; } });
     // Prüfstrecke nur zeigen, wo sie laufen kann (auf dem Online-Server gibt es keinen Browser dafür)
     Promise.resolve(hw ? null : window.PRUEF?.load(p)).then(() => { const k = $("#pTests"); if (k && /Kein Browser gefunden/.test(k.textContent)) k.hidden = true; }).catch(() => {});

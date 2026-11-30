@@ -521,7 +521,9 @@ function renderThreads() {
   box.hidden = threads.length < 2;
   box.innerHTML = threads.map(t => { const on = thKey(t) === thread;
     return `<button type="button" role="tab" class="thchip ${on ? "on" : ""} ${t.status === "abgeschlossen" ? "thchip--zu" : ""}" data-th="${thKey(t)}" aria-selected="${on}"><span>${esc(t.title)}</span>${t.unread && !on ? `<em>${t.unread}</em>` : ""}</button>`; }).join("");
-  const wer = cur?.teilnehmer?.length ? `Im Chat: ${cur.teilnehmer.map(x => `${x.name} (${x.rolle})`).join(", ")}` : "Wir antworten in der Regel am selben Werktag.";
+  // Mehrere Personen beim Kunden: alle sind in jedem Chat dabei – im Kopf mit nennen
+  const kunde = me?.personen?.length > 1 ? ` · Von Ihrer Seite: ${me.personen.join(", ")}` : "";
+  const wer = (cur?.teilnehmer?.length ? `Im Chat: ${cur.teilnehmer.map(x => `${x.name} (${x.rolle})`).join(", ")}` : "Wir antworten in der Regel am selben Werktag.") + kunde;
   $("#chatSub").textContent = threads.length > 1 && cur ? `${cur.thema ? `Thema „${cur.title}“` : cur.project_id ? `Projekt „${cur.title}“` : "Allgemein"} · ${wer}` : wer;
   $("#composer textarea").placeholder = innerWidth < 560 ? "Nachricht schreiben …" : threads.length > 1 && cur?.project_id ? `Nachricht zu „${cur.title}“ …` : "Nachricht an unser Team …";
 }

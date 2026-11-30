@@ -13,6 +13,7 @@ import { createRequests } from "./requests.mjs";
 import { clientIdsFor, memberProjectIds } from "./access.mjs";
 import { workspaceLesen } from "./workspace.mjs";
 import { versandMerken, erinnerungVormerken } from "./versand.mjs";
+import { mitgliedPerToken, mitgliedPerMail, mitgliedPerId, mitgliederFuerMail } from "./mitglieder.mjs";
 // Cookie-Name je Instanz (Demo-Board läuft parallel auf demselben localhost)
 const PORTAL_CK = `${process.env.COOKIE_PREFIX || "rs"}_portal`;
 
@@ -220,8 +221,12 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
 
   function currentClient(req) {
     const t = cookies(req)[PORTAL_CK]; if (!t) return null;
-    const row = db.prepare("SELECT c.*, s.expires_at FROM client_sessions s JOIN clients c ON c.id = s.client_id WHERE s.token = ?").get(t);
+    const row = db.prepare("SELECT c.*, s.expires_at, s.member_id FROM client_sessions s JOIN clients c ON c.id = s.client_id WHERE s.token = ?").get(t);
     if (!row || row.expires_at < Date.now() || !row.active) return null;
+    // Weitere Person beim Kunden: sieht alles wie der Hauptkontakt, schreibt aber unter eigenem Namen
+    if (row.member_id) { const mb = mitgliedPerId(row.member_id);
+      if (!mb || !mb.active || !mb.pw_hash || mb.client_id !== row.id) return null;
+      return { ...row, name: mb.name, email: mb.email, pw_hash: mb.pw_hash, notify_email: mb.notify_email, member: mb }; }
     return row;
   }
   function newInvite(clientId) {
@@ -233,6 +238,10 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     return sendMail({ to: c.email, ...vorlage("portal_zugang", { name: c.name, unternehmen: c.company, tage: INVITE_DAYS, link }) });
   }
   function notifyClient(c) {
+    // Weitere Personen beim Kunden bekommen die Benachrichtigung ebenfalls (je Person höchstens eine Mail je Pause)
+    for (const mb of mitgliederFuerMail(c.id)) { if (mb.notified_at && Date.now() - mb.notified_at < NOTIFY_PAUSE) continue;
+      db.prepare("UPDATE client_members SET notified_at = ? WHERE id = ?").run(Date.now(), mb.id);
+      sendMail({ to: mb.email, ...vorlage("portal_nachricht", { name: mb.name, link: portalUrl }) }).catch(e => console.warn("Mail:", e.message)); }
     if (!c.pw_hash || !c.notify_email || (c.notified_client_at && Date.now() - c.notified_client_at < NOTIFY_PAUSE)) return;
     db.prepare("UPDATE clients SET notified_client_at = ? WHERE id = ?").run(Date.now(), c.id);
     sendMail({ to: c.email, ...vorlage("portal_nachricht", { name: c.name, link: portalUrl }) }).catch(e => console.warn("Mail:", e.message));
@@ -255,12 +264,22 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     let mm = p.match(/^\/invite\/([a-f0-9]{48})$/);
     if (mm && m === "GET") {
       const c = db.prepare("SELECT * FROM clients WHERE invite_token = ? AND active = 1").get(mm[1]);
+      if (!c) { const mb = mitgliedPerToken(mm[1]), k = mb && db.prepare("SELECT * FROM clients WHERE id = ? AND active = 1").get(mb.client_id);
+        if (mb && k && mb.invite_expires > Date.now()) return json(res, 200, { name: mb.name, company: k.company, email: mb.email }); }
       if (!c || c.invite_expires < Date.now()) return json(res, 404, { error: "Dieser Einladungslink ist ungültig oder abgelaufen. Bitte fragen Sie uns nach einem neuen." });
       return json(res, 200, { name: c.name, company: c.company, email: c.email });
     }
     if (mm && m === "POST") {
       if (limited("inv:" + ipOf(req), 10, 15 * 60000)) return json(res, 429, { error: "Zu viele Versuche. Bitte später erneut versuchen." });
       const d = await readJson(req), c = db.prepare("SELECT * FROM clients WHERE invite_token = ? AND active = 1").get(mm[1]);
+      if (!c) { const mb = mitgliedPerToken(mm[1]), k = mb && db.prepare("SELECT * FROM clients WHERE id = ? AND active = 1").get(mb.client_id);
+        if (mb && k && mb.invite_expires > Date.now()) {
+          if (String(d.password || "").length < 10) return json(res, 400, { error: "Das Passwort braucht mindestens 10 Zeichen." });
+          db.prepare("UPDATE client_members SET pw_hash = ?, invite_token = NULL, invite_expires = NULL WHERE id = ?").run(hashPw(String(d.password)), mb.id);
+          db.prepare("DELETE FROM client_sessions WHERE member_id = ?").run(mb.id);
+          projects.logEvent(k.id, null, "projekt", `${mb.name} ist dem Kundenportal beigetreten`, "", false);
+          return login(res, k.id, {}, mb.id);
+        } }
       if (!c || c.invite_expires < Date.now()) return json(res, 404, { error: "Dieser Einladungslink ist ungültig oder abgelaufen." });
       if (String(d.password || "").length < 10) return json(res, 400, { error: "Das Passwort braucht mindestens 10 Zeichen." });
       db.prepare("UPDATE clients SET pw_hash = ?, invite_token = NULL, invite_expires = NULL WHERE id = ?").run(hashPw(String(d.password)), c.id);
@@ -271,6 +290,9 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
       if (limited("plogin:" + ipOf(req), 8, 15 * 60000)) return json(res, 429, { error: "Zu viele Versuche. Bitte in 15 Minuten erneut versuchen." });
       const d = await readJson(req);
       const c = db.prepare("SELECT * FROM clients WHERE email = ? AND active = 1").get(clean(d.email, 160).toLowerCase());
+      if (!c) { const mb = mitgliedPerMail(clean(d.email, 160).toLowerCase()), k = mb && db.prepare("SELECT 1 FROM clients WHERE id = ? AND active = 1").get(mb.client_id);
+        if (!mb || !k || !mb.pw_hash || !checkPw(String(d.password || ""), mb.pw_hash)) return json(res, 401, { error: "E-Mail oder Passwort ist falsch." });
+        return login(res, mb.client_id, { to: "/portal/" }, mb.id); }
       if (!c || !c.pw_hash || !checkPw(String(d.password || ""), c.pw_hash)) return json(res, 401, { error: "E-Mail oder Passwort ist falsch." });
       return login(res, c.id, { to: "/portal/" });
     }
@@ -279,6 +301,7 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     if (!c) return json(res, 401, { error: "Bitte anmelden." });
     if (m !== "GET" && !String(req.headers["content-type"] || "").includes("application/json")) return json(res, 415, { error: "JSON erwartet" });
     db.prepare("UPDATE clients SET last_seen = datetime('now') WHERE id = ?").run(c.id);
+    if (c.member) db.prepare("UPDATE client_members SET last_seen = datetime('now') WHERE id = ?").run(c.member.id);
 
     if (p === "/logout" && m === "POST") {
       db.prepare("DELETE FROM client_sessions WHERE token = ?").run(cookies(req)[PORTAL_CK]);
@@ -287,11 +310,20 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     if (p === "/me") {
       const contact = db.prepare("SELECT author FROM messages WHERE client_id = ? AND sender = 'team' ORDER BY id DESC LIMIT 1").get(c.id)?.author
         || db.prepare("SELECT name FROM users ORDER BY id LIMIT 1").get()?.name || "Ihr Team";
-      return json(res, 200, { name: c.name, company: c.company, email: c.email, phone: c.phone || "", created_at: c.created_at, notify_email: !!c.notify_email, contact,
-        sessions: db.prepare("SELECT COUNT(*) n FROM client_sessions WHERE client_id = ? AND expires_at > ?").get(c.id, Date.now()).n });
+      const hk = db.prepare("SELECT name FROM clients WHERE id = ?").get(c.id)?.name;
+      const personen = [hk, ...db.prepare("SELECT name FROM client_members WHERE client_id = ? AND active = 1 AND pw_hash IS NOT NULL ORDER BY id").all(c.id).map(x => x.name)].filter(Boolean);
+      return json(res, 200, { name: c.name, company: c.company, email: c.email, phone: c.member ? "" : (c.phone || ""), created_at: c.member ? c.member.created_at : c.created_at, notify_email: !!c.notify_email, contact,
+        mitglied: !!c.member, personen,
+        sessions: c.member ? db.prepare("SELECT COUNT(*) n FROM client_sessions WHERE member_id = ? AND expires_at > ?").get(c.member.id, Date.now()).n
+          : db.prepare("SELECT COUNT(*) n FROM client_sessions WHERE client_id = ? AND member_id IS NULL AND expires_at > ?").get(c.id, Date.now()).n });
     }
     if (p === "/settings" && m === "PATCH") {
       const d = await readJson(req);
+      if (c.member) {   // weitere Person: nur eigene Einstellungen
+        if (d.notify_email !== undefined) db.prepare("UPDATE client_members SET notify_email = ? WHERE id = ?").run(d.notify_email ? 1 : 0, c.member.id);
+        if (d.name !== undefined && clean(d.name, 120)) db.prepare("UPDATE client_members SET name = ? WHERE id = ?").run(clean(d.name, 120), c.member.id);
+        return json(res, 200, { ok: true });
+      }
       if (d.notify_email !== undefined) db.prepare("UPDATE clients SET notify_email = ? WHERE id = ?").run(d.notify_email ? 1 : 0, c.id);
       if (d.phone !== undefined) db.prepare("UPDATE clients SET phone = ? WHERE id = ?").run(clean(d.phone, 40), c.id);
       if (d.name !== undefined && clean(d.name, 120)) db.prepare("UPDATE clients SET name = ? WHERE id = ?").run(clean(d.name, 120), c.id);
@@ -299,7 +331,8 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     }
     for (const fn of ext) { const r = await fn(req, res, url, p, c, ipOf(req)); if (r !== null && r !== undefined) return r; }
     if (p === "/logout-others" && m === "POST") {
-      const n = db.prepare("DELETE FROM client_sessions WHERE client_id = ? AND token != ?").run(c.id, cookies(req)[PORTAL_CK]).changes;
+      const n = (c.member ? db.prepare("DELETE FROM client_sessions WHERE member_id = ? AND token != ?").run(c.member.id, cookies(req)[PORTAL_CK])
+        : db.prepare("DELETE FROM client_sessions WHERE client_id = ? AND member_id IS NULL AND token != ?").run(c.id, cookies(req)[PORTAL_CK])).changes;
       return json(res, 200, { ok: true, removed: n });
     }
     if (p === "/threads" && m === "GET")   // Fäden des Kunden: je Projekt einer, dazu „Allgemein“, wenn es dort Nachrichten gibt
@@ -328,8 +361,10 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
       const d = await readJson(req);
       if (!checkPw(String(d.current || ""), c.pw_hash)) return json(res, 400, { error: "Das aktuelle Passwort stimmt nicht." });
       if (String(d.next || "").length < 10) return json(res, 400, { error: "Das neue Passwort braucht mindestens 10 Zeichen." });
+      if (c.member) { db.prepare("UPDATE client_members SET pw_hash = ? WHERE id = ?").run(hashPw(String(d.next)), c.member.id);
+        db.prepare("DELETE FROM client_sessions WHERE member_id = ? AND token != ?").run(c.member.id, cookies(req)[PORTAL_CK]); return json(res, 200, { ok: true }); }
       db.prepare("UPDATE clients SET pw_hash = ? WHERE id = ?").run(hashPw(String(d.next)), c.id);
-      db.prepare("DELETE FROM client_sessions WHERE client_id = ? AND token != ?").run(c.id, cookies(req)[PORTAL_CK]);
+      db.prepare("DELETE FROM client_sessions WHERE client_id = ? AND member_id IS NULL AND token != ?").run(c.id, cookies(req)[PORTAL_CK]);
       return json(res, 200, { ok: true });
     }
     if ((await requests.portal(req, res, url, p, c)) !== null) return;
@@ -337,9 +372,9 @@ export function createPortal({ json, send, readJson, clean, isEmail, limited, ip
     if (pr !== null) return;
     return json(res, 404, { error: "Unbekannt" });
   }
-  function login(res, clientId, extra = {}) {
+  function login(res, clientId, extra = {}, memberId = null) {
     const token = randomBytes(32).toString("hex"), days = 30;
-    db.prepare("INSERT INTO client_sessions(token, client_id, expires_at) VALUES(?, ?, ?)").run(token, clientId, Date.now() + days * 86400000);
+    db.prepare("INSERT INTO client_sessions(token, client_id, expires_at, member_id) VALUES(?, ?, ?, ?)").run(token, clientId, Date.now() + days * 86400000, memberId);
     return json(res, 200, { ok: true, ...extra }, { "Set-Cookie": `${PORTAL_CK}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${days * 86400}${secure}` });
   }
 

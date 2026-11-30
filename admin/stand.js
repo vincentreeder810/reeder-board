@@ -553,5 +553,51 @@
     try { await api(`/projects/${box.dataset.pid}/abschluss`, { method: "POST", body: { aktion: "uebergabe_nach", wert: s.value } }); toast("Gespeichert"); abschluss({ id: +box.dataset.pid, client_id: +box.dataset.cid, status: AB?.status || "aktiv" }); }
     catch (err) { toast(err.message); }
   });
-  window.STAND = { projectCard, workspace, freigabe, pruefbericht, abschluss };
+  /* ---------- Personen beim Kunden: Hauptkontakt und weitere Personen mit eigenem Konto ---------- */
+  const kuerzel = n => String(n || "").split(/[\s.-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  async function personen(el, cid) {
+    if (!el) return; el.dataset.cid = cid;
+    let d; try { d = await api(`/clients/${cid}/mitglieder`); } catch { el.hidden = true; return; }
+    el.hidden = false;
+    const st = s => `<span class="ppl__st ${s === "aktiv" ? "ppl__st--ok" : s === "eingeladen" ? "" : "ppl__st--warn"}">${esc(s)}</span>`;
+    const zeile = (p, extra, akt = "") => `<div class="ppl__r"><span class="avatar">${esc(kuerzel(p.name))}</span><span class="ppl__m"><b>${esc(p.name)}</b><small>${esc(p.email)}${extra}</small></span>${st(p.status)}${akt}</div>`;
+    el.innerHTML = `<div class="chead" style="margin-bottom:6px"><h2 style="font-size:18px">Personen beim Kunden</h2>${ME.owner ? `<div class="acts"><button class="btn btn--ghost btn--sm" data-ppl="neu">+ Person einladen</button></div>` : ""}</div>
+      <p class="ppl__hint">Alle sehen das ganze Kundenportal und schreiben in jedem Chat mit – jede Person unter ihrem eigenen Namen.</p>
+      <div class="ppl">${zeile(d.hauptkontakt, " · Hauptkontakt")}
+        ${d.mitglieder.map(m => zeile(m, m.invited_by ? ` · eingeladen von ${esc(m.invited_by)}` : "", ME.owner ? `<span class="ppl__a">${m.status !== "aktiv" ? `<button class="link link--leise" data-ppl="erneut" data-id="${m.id}">erneut einladen</button>` : ""}<button class="link link--leise" data-ppl="weg" data-id="${m.id}" data-name="${esc(m.name)}" title="Zugang entfernen">✕</button></span>` : "")).join("")}</div>`;
+  }
+  const personenNeu = el => personen(el, +el.dataset.cid);
+  function linkZeigen(link, mailed, name) {
+    const d = modal(`<h2 class="span2">Einladung für ${esc(name)}</h2>
+      <p class="span2 hint" style="margin:0">${mailed === true ? "Die Einladung ist per E-Mail raus. Zur Sicherheit hier noch der Link:" : mailed === false ? "Die Mail liegt im Postausgang (Versand noch nicht eingerichtet). Schick der Person diesen Link selbst:" : "Schick der Person diesen Link. Er ist 14 Tage gültig:"}</p>
+      <input class="span2" readonly value="${esc(link)}" onclick="this.select()">
+      <div class="span2" style="display:flex;justify-content:flex-end"><button type="button" class="btn btn--grad" data-close>Fertig</button></div>`);
+    d.f.addEventListener("submit", e => e.preventDefault());
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-ppl]"); if (!b) return;
+    const el = b.closest("[data-cid]"); if (!el) return; const cid = +el.dataset.cid;
+    try {
+      if (b.dataset.ppl === "neu") {
+        const d = modal(`<h2 class="span2">Person einladen</h2>
+          <p class="span2 hint" style="margin:0">Die Person bekommt ein eigenes Konto im Kundenportal: Sie sieht alle Projekte, Termine und Dokumente dieses Kunden und schreibt in allen Chats mit.</p>
+          <label>Name<input name="name" required placeholder="Vor- und Nachname"></label>
+          <label>E-Mail<input name="email" type="email" required placeholder="name@firma.de"></label>
+          <label class="check span2"><input type="checkbox" name="send" checked> Einladung per E-Mail senden</label>
+          <div class="span2" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn--ghost" data-close>Abbrechen</button><button class="btn btn--grad">Einladen</button></div>`);
+        d.f.addEventListener("submit", async ev => { ev.preventDefault(); const k = d.f.querySelector("button:not([data-close])"); k.disabled = true;
+          try { const r = await api(`/clients/${cid}/mitglieder`, { method: "POST", body: { name: d.f.name.value, email: d.f.email.value, send: d.f.send.checked } });
+            d.close(); toast(r.mailed === true ? "Einladung verschickt" : "Person angelegt"); await personenNeu(el); if (r.mailed !== true) linkZeigen(r.link, r.mailed, d.f.name.value); }
+          catch (err) { d.fail(err.message); k.disabled = false; } });
+        d.f.name.focus(); return;
+      }
+      if (b.dataset.ppl === "erneut") { const r = await api(`/clients/${cid}/mitglieder/${b.dataset.id}/neu`, { method: "POST", body: { send: true } });
+        toast(r.mailed === true ? "Einladung erneut verschickt" : "Neuer Link erstellt"); await personenNeu(el); if (r.mailed !== true) linkZeigen(r.link, r.mailed, ""); return; }
+      if (b.dataset.ppl === "weg") {
+        if (!(await UI.confirm(`${b.dataset.name} wird sofort abgemeldet und kann das Kundenportal nicht mehr öffnen. Bisherige Nachrichten bleiben.`, { title: "Zugang entfernen?", ok: "Entfernen", danger: true }))) return;
+        await api(`/clients/${cid}/mitglieder/${b.dataset.id}`, { method: "DELETE", body: {} }); toast("Zugang entfernt"); return personenNeu(el);
+      }
+    } catch (err) { toast(err.message); }
+  });
+  window.STAND = { projectCard, workspace, freigabe, pruefbericht, abschluss, personen };
 })();

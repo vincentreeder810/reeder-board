@@ -749,6 +749,20 @@ ${d.portalLink}`,
     beispiel: { name: B.name, id: 42, betreff: "Kontaktformular verschickt keine Mails", link: `${BSP}/portal/#support/42` },
   },
   /* ---------- Konto & Zugang ---------- */
+  portal_mitglied: {
+    gruppe: "Konto & Zugang", titel: "Einladung einer weiteren Person ins Kundenportal", an: "kunde",
+    wann: "Wenn das Team im Board eine weitere Person beim Kunden einlädt oder die Einladung erneut schickt.",
+    baue: d => ({
+      subject: `Einladung ins Kundenportal von ${marke(d.firma)}${d.unternehmen ? ` – ${d.unternehmen}` : ""}`,
+      text: absaetze(anrede(d),
+        `${d.von ? `${d.von} hat` : "wir haben"} Sie ins Kundenportal ${d.unternehmen ? `von ${d.unternehmen} ` : ""}eingeladen${d.hauptkontakt ? ` – gemeinsam mit ${d.hauptkontakt}` : ""}. Dort sehen Sie alle Projekte, schreiben im Chat mit unserem Team und allen Beteiligten, sehen Termine, Prototypen und Dokumente.`,
+        schritte([["Eigenes Passwort festlegen", `über den Link unten (${d.tage || 14} Tage gültig).`], ["Anmelden", "ab dann jederzeit mit Ihrer E-Mail-Adresse und Ihrem Passwort."]]),
+        d.link,
+        gruss(d.firma)),
+      knopf: { label: "Einladung annehmen", url: d.link },
+    }),
+    beispiel: { name: B.name, unternehmen: B.unternehmen, hauptkontakt: "Erika Muster", von: "Vincent Reeder", tage: 14, link: `${BSP}/portal/#einladung=beispiel` },
+  },
   portal_zugang: {
     gruppe: "Konto & Zugang", titel: "Zugang zum Kundenportal", an: "kunde",
     wann: "Wenn das Team im Board einen Kundenzugang einrichtet oder die Einladung erneut schickt.",
