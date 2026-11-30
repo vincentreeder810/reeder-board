@@ -14,7 +14,7 @@ import { PROTO_MIME, safeRel } from "./portal.mjs";
 import { workspaceSpeichern, workspaceLesen, workspaceFuerBruecke, phaseNachziehen } from "./workspace.mjs";
 import { anmerkungenText, anmerkungenStempel, anmerkungenErledigen } from "./anmerkungen.mjs";
 import { gesamtBericht, renderGesamtPruefberichtPdf } from "./pruefbericht-gesamt-pdf.mjs";
-import { stufeVon, setzeStufe, katalogText, katalogPunkte, anleitungsTeil, STUFEN } from "./pruefstufe.mjs";
+import { stufeVon, setzeStufe, katalogText, katalogPunkte, anleitungsTeil, anleitungsStempel, STUFEN } from "./pruefstufe.mjs";
 import { firmaVonProjekt, firmaDaten } from "./firmen.mjs";
 /** Gesamt-Prüfbericht eines Projekts als PDF – oder null, wenn es noch keinen Bericht gibt */
 export async function gesamtPruefberichtPdf(pr) {
@@ -288,7 +288,7 @@ export function createBrueckeSoftware({ json, send, readJson, clean, publish, st
     mm = p.match(/^\/(\d+)\/anmerkungen$/);
     if (mm && m === "GET") {
       const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Projekt nicht gefunden" });
-      return json(res, 200, { stempel: anmerkungenStempel(x.id), text: anmerkungenText(x.id), anleitung: anleitung(x), pruefkatalog: katalogFuer(x) });
+      return json(res, 200, { stempel: `${anmerkungenStempel(x.id)}|${anleitungsStempel(x.id)}`, text: anmerkungenText(x.id), anleitung: anleitung(x), pruefkatalog: katalogFuer(x) });
     }
     // Prüfbericht aus pruefbericht.json (Claude prüft die Website selbst in allen Größen)
     mm = p.match(/^\/(\d+)\/pruefbericht$/);

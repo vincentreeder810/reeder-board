@@ -55,6 +55,10 @@ function lesen() {
 }
 export const katalogText = () => { const t = lesen().text; return t ? `${KATALOG_MARKE}\n${t}` : null; };
 export const katalogPunkte = () => lesen().punkte;
+/** Ändert sich, sobald Anleitung oder Katalog für den Projektordner neu geschrieben werden müssen:
+ *  Prüfstufe, Stand des Katalogs, Serverstart (neue Fassung der Anleitung nach jedem Deploy) */
+const START = Date.now().toString(36);
+export const anleitungsStempel = id => `${stufeVon(id).stufe}.${Math.round(lesen().mtime).toString(36)}.${START}`;
 
 /** Abschnitt für die Anleitung (CLAUDE.md) – passend zur Stufe */
 export function anleitungsTeil(project) {
