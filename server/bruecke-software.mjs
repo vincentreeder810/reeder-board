@@ -14,6 +14,7 @@ import { PROTO_MIME, safeRel } from "./portal.mjs";
 import { workspaceSpeichern, workspaceLesen, workspaceFuerBruecke, phaseNachziehen } from "./workspace.mjs";
 import { anmerkungenText, anmerkungenStempel, anmerkungenErledigen } from "./anmerkungen.mjs";
 import { gesamtBericht, renderGesamtPruefberichtPdf } from "./pruefbericht-gesamt-pdf.mjs";
+import { stufeVon, setzeStufe, katalogText, katalogPunkte, anleitungsTeil, STUFEN } from "./pruefstufe.mjs";
 import { firmaVonProjekt, firmaDaten } from "./firmen.mjs";
 /** Gesamt-Prüfbericht eines Projekts als PDF – oder null, wenn es noch keinen Bericht gibt */
 export async function gesamtPruefberichtPdf(pr) {
@@ -56,7 +57,7 @@ function anfrageText(x) {
   return `<!-- Vom Reeder Board erzeugt, wird bei jedem Öffnen neu geschrieben. -->\n${teile.join("\n\n")}\n`;
 }
 
-const anleitung = x => `${MARKE}
+const anleitungBasis = x => `${MARKE}
 # ${x.title}
 
 Software- bzw. Website-Projekt im Reeder Board (Projekt ${x.id}, Kunde: ${x.company || "–"}). Dieser Ordner ist der Arbeitsordner des Projekts.
@@ -168,6 +169,9 @@ So prüfst du:
 - In \`funde\` gehören alle in dieser Sitzung gefundenen Probleme – mit \`loesung\` (was du getan hast). Behobene mit \`"behoben"\`; was bewusst so bleibt oder später kommt, mit \`"offen"\` und in \`loesung\` kurz, warum.
 - Die Brücke überträgt die Datei wenige Sekunden nach dem Speichern. Der Inhaber sieht den Bericht auf der Projektseite und bei der Freigabe der Version. Der Kunde sieht ihn nicht.
 `;
+const anleitung = x => anleitungBasis(x) + anleitungsTeil(x);
+/** Prüfkatalog für die Brücke: nur bei Stufe „groß“ bzw. XXL (bis XXL festgelegt ist, gilt der große Katalog) */
+const katalogFuer = x => stufeVon(x).stufe === "klein" ? null : katalogText();
 
 // Anmerkungen, die mit einer wartenden Version als erledigt gemeldet wurden – abgehakt wird erst bei der Freigabe
 if (!db.prepare("PRAGMA table_info(prototypes)").all().some(c => c.name === "erledigt_ids")) db.exec("ALTER TABLE prototypes ADD COLUMN erledigt_ids TEXT");
@@ -188,7 +192,9 @@ function berichtSaeubern(d) {
   const n = d?.kiNutzung, kiNutzung = n && (Number.isFinite(+n.tokens) || n.kosten) ? { tokens: Number.isFinite(+n.tokens) && +n.tokens > 0 ? Math.round(+n.tokens) : null,
     kosten: n.kosten && Number.isFinite(+n.kosten.betrag) ? { betrag: Math.round(+n.kosten.betrag * 100) / 100, waehrung: /^(EUR|USD)$/.test(n.kosten.waehrung) ? n.kosten.waehrung : "USD" } : null } : null;
   const k = d?.kiKosten, kiKosten = k && Number.isFinite(+k.betrag) && +k.betrag >= 0 ? { betrag: Math.round(+k.betrag * 100) / 100, waehrung: /^(EUR|USD)$/.test(k.waehrung) ? k.waehrung : "USD", hinweis: txt(k.hinweis, 80) } : null;
-  return { kiKosten: kiKosten || kiNutzung?.kosten || null, kiNutzung, aenderungen, zusammenfassung: txt(d?.zusammenfassung, 600), zahlen, geprueft: (Array.isArray(d?.geprueft) ? d.geprueft : []).slice(0, 10).map(x => txt(x, 30)).filter(Boolean),
+  const KST = ["ok", "teilweise", "nein", "nichtRelevant"];
+  const katalog = (Array.isArray(d?.katalog) ? d.katalog : []).slice(0, 400).map(k => ({ nr: txt(k?.nr, 8), status: KST.includes(k?.status) ? k.status : "teilweise", nachweis: txt(k?.nachweis, 400) })).filter(k => /^\d+\.\d+$/.test(k.nr));
+  return { stufe: ["klein", "gross", "xxl"].includes(d?.stufe) ? d.stufe : (katalog.length ? "gross" : "klein"), katalog, kiKosten: kiKosten || kiNutzung?.kosten || null, kiNutzung, aenderungen, zusammenfassung: txt(d?.zusammenfassung, 600), zahlen, geprueft: (Array.isArray(d?.geprueft) ? d.geprueft : []).slice(0, 10).map(x => txt(x, 30)).filter(Boolean),
     seiten: (Array.isArray(d?.seiten) ? d.seiten : []).slice(0, 40).map(x => txt(x, 60)).filter(Boolean), funde };
 }
 const berichtOut = r => { if (!r) return null; let d = {}; try { d = JSON.parse(r.daten); } catch {} return { id: r.id, version: r.version, prototype_id: r.prototype_id, created_at: r.created_at, ...d }; };
@@ -203,11 +209,17 @@ export function createBrueckeSoftware({ json, send, readJson, clean, publish, st
       const buf = await gesamtPruefberichtPdf(x); if (!buf) return json(res, 404, { error: "Noch kein Prüfbericht von Claude." });
       res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="Pruefbericht.pdf"`, "Cache-Control": "no-store" }); return res.end(buf);
     }
+    const sm = p.match(/^\/bruecke\/projekt\/(\d+)\/pruefstufe$/);
+    if (sm && m === "POST") {   // Prüfstufe von Hand festlegen (null = automatisch aus dem Angebot)
+      const x = projekt(+sm[1]); if (!x) return json(res, 404, { error: "Projekt nicht gefunden" });
+      const d = await readJson(req, 4096);
+      return json(res, 200, { pruefstufe: setzeStufe(x.id, STUFEN[d.stufe] ? d.stufe : null) });
+    }
     const fm = p.match(/^\/bruecke\/projekt\/(\d+)\/(wartend|freigeben|verwerfen|pruefbericht)$/);
     if (fm) {
       const x = projekt(+fm[1]); if (!x) return json(res, 404, { error: "Projekt nicht gefunden" });
       const c = wartend(x.id);
-      if (fm[2] === "pruefbericht" && m === "GET") return json(res, 200, { gesamt: gesamtBericht(x.id), aktuell: berichtOut(db.prepare("SELECT * FROM pruefberichte WHERE project_id = ? ORDER BY id DESC LIMIT 1").get(x.id)),
+      if (fm[2] === "pruefbericht" && m === "GET") return json(res, 200, { pruefstufe: stufeVon(x), katalogPunkte: katalogPunkte(), gesamt: gesamtBericht(x.id), aktuell: berichtOut(db.prepare("SELECT * FROM pruefberichte WHERE project_id = ? ORDER BY id DESC LIMIT 1").get(x.id)),
         frueher: db.prepare("SELECT * FROM pruefberichte WHERE project_id = ? ORDER BY id DESC LIMIT 6 OFFSET 1").all(x.id).map(berichtOut),
         pruefKosten: (() => { try { return Math.round(db.prepare("SELECT COALESCE(SUM(cost_usd), 0) s FROM assistant_usage WHERE project_id = ?").get(x.id).s * 100) / 100 || null; } catch { return null; } })() });   // KI im Board für dieses Projekt (alle Stufen, gesamt)
       if (fm[2] === "wartend" && m === "GET") {
@@ -241,7 +253,7 @@ export function createBrueckeSoftware({ json, send, readJson, clean, publish, st
     if (mm && m === "GET") {
       const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Projekt nicht gefunden" });
       const st = letzterStand(x.id);
-      return json(res, 200, { id: x.id, titel: x.title, ordner: hwIntern.ordnerName(x.title) || `Projekt ${x.id}`, anleitung: anleitung(x), anfrage: anfrageText(x), arbeitsstand: (w => w ? { stand: w.stand, letzteSitzung: w.letzteSitzung, notizen: w.notizen, fragen: w.fragen.map(f => ({ id: f.id, text: f.text, status: f.status, antwort: f.antwort })) } : null)(workspaceLesen(x.id)),
+      return json(res, 200, { id: x.id, titel: x.title, ordner: hwIntern.ordnerName(x.title) || `Projekt ${x.id}`, anleitung: anleitung(x), pruefkatalog: katalogFuer(x), anfrage: anfrageText(x), arbeitsstand: (w => w ? { stand: w.stand, letzteSitzung: w.letzteSitzung, notizen: w.notizen, fragen: w.fragen.map(f => ({ id: f.id, text: f.text, status: f.status, antwort: f.antwort })) } : null)(workspaceLesen(x.id)),
         stand: st ? { id: st.id, version: st.version, titel: st.title, einstieg: st.entry, veroeffentlicht: st.state === null, dateien: dateienVon(st.token) } : null });
     }
     mm = p.match(/^\/(\d+)\/datei\/(\d+)$/);
@@ -276,7 +288,7 @@ export function createBrueckeSoftware({ json, send, readJson, clean, publish, st
     mm = p.match(/^\/(\d+)\/anmerkungen$/);
     if (mm && m === "GET") {
       const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Projekt nicht gefunden" });
-      return json(res, 200, { stempel: anmerkungenStempel(x.id), text: anmerkungenText(x.id), anleitung: anleitung(x) });
+      return json(res, 200, { stempel: anmerkungenStempel(x.id), text: anmerkungenText(x.id), anleitung: anleitung(x), pruefkatalog: katalogFuer(x) });
     }
     // Prüfbericht aus pruefbericht.json (Claude prüft die Website selbst in allen Größen)
     mm = p.match(/^\/(\d+)\/pruefbericht$/);

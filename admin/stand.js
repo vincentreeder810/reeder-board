@@ -295,11 +295,43 @@
     const geloest = (b.funde || []).filter(f => f.status === "behoben").length, hinweise = (b.funde || []).filter(f => f.status === "offen").length;
     return `<p class="pb__kurz pb__kurz--ok">✓ Von Claude geprüft${b.zahlen?.pruefungen ? ` · ${n(b.zahlen.pruefungen)} Prüfungen` : ""}${b.geprueft?.length ? ` auf ${b.geprueft.length} Größen` : ""}${geloest ? ` · ${geloest} Problem${geloest === 1 ? "" : "e"} gelöst` : ""}${hinweise ? ` · ${hinweise} Hinweis${hinweise === 1 ? "" : "e"}` : ""}</p>`;
   }
+  /* Prüfstufe: klein (Endprüfung) · groß (Prüfkatalog) · XXL – vorbelegt aus dem Angebot, von Hand änderbar */
+  const STUFE = { klein: "Kleiner Prüfbericht", gross: "Großer Prüfbericht", xxl: "XXL-Prüfung" };
+  const QUELLE = { angebot: "aus dem Angebot", standard: "Standard", manuell: "von Hand festgelegt" };
+  function stufeWahl(r) {
+    const s = r?.pruefstufe || { stufe: "klein", quelle: "standard" }, auto = s.quelle !== "manuell";
+    return `<label class="pb__stufe"><span>Prüfstufe</span><select data-pruefstufe>
+        <option value="" ${auto ? "selected" : ""}>Automatisch${auto ? ` · ${STUFE[s.stufe]}` : ""}</option>
+        ${Object.entries(STUFE).map(([k, t]) => `<option value="${k}" ${!auto && s.stufe === k ? "selected" : ""}>${t}${k === "xxl" ? " (folgt)" : ""}</option>`).join("")}
+      </select><small>${auto ? QUELLE[s.quelle] : QUELLE.manuell}${s.stufe === "gross" ? " · Claude prüft jeden Punkt des Katalogs" : ""}</small></label>`;
+  }
+  function stufeBinden(box, p) {
+    box.querySelector("[data-pruefstufe]")?.addEventListener("change", async e => {
+      try { const r = await api(`/bruecke/projekt/${p.id}/pruefstufe`, { method: "POST", body: { stufe: e.target.value || null } });
+        toast(`Prüfstufe: ${STUFE[r.pruefstufe.stufe]}${r.pruefstufe.stufe !== "klein" ? " – der Katalog kommt beim nächsten Abgleich in den Projektordner" : ""}`); pruefbericht(p); }
+      catch (err) { toast(err.message); }
+    });
+  }
+  /* Großer Prüfbericht: Status je Katalogpunkt */
+  const KS = { ok: ["✓", "erfüllt"], teilweise: ["~", "teilweise"], nein: ["✕", "nicht erfüllt"], nichtRelevant: ["–", "nicht relevant"], fehlt: ["?", "nicht geprüft"] };
+  function katalogHtml(b, punkte) {
+    if (!(b.katalog || []).length) return "";
+    const st = new Map(b.katalog.map(k => [k.nr, k])), liste = (punkte?.length ? punkte : b.katalog.map(k => ({ nr: k.nr, titel: "", bereich: "", ko: false })))
+      .map(pt => ({ ...pt, ...(st.get(pt.nr) || { status: "fehlt", nachweis: "" }) }));
+    const anz = s => liste.filter(x => x.status === s).length;
+    const koOffen = liste.filter(x => x.ko && x.status !== "ok" && x.status !== "nichtRelevant");
+    const zeile = x => `<li class="pbk__z pbk__z--${x.status}"><span class="pbk__st" title="${KS[x.status][1]}">${KS[x.status][0]}</span><span class="pbk__nr">${esc(x.nr)}</span><span class="pbk__t"><b>${esc(x.titel || x.nr)}${x.ko ? ` <em>K.O.</em>` : ""}</b>${x.nachweis ? `<small>${esc(x.nachweis)}</small>` : ""}</span></li>`;
+    const bereiche = [...new Set(liste.map(x => x.bereich))];
+    return `<div class="pbk"><p class="pb__h">Großer Prüfbericht · ${liste.length} Prüfpunkte</p>
+      <div class="pbk__sum"><span class="pbk__c pbk__c--ok">✓ ${anz("ok")} erfüllt</span><span class="pbk__c pbk__c--teilweise">~ ${anz("teilweise")} teilweise</span><span class="pbk__c pbk__c--nein">✕ ${anz("nein")} nicht erfüllt</span><span class="pbk__c">– ${anz("nichtRelevant")} nicht relevant</span>${anz("fehlt") ? `<span class="pbk__c pbk__c--fehlt">? ${anz("fehlt")} nicht geprüft</span>` : ""}</div>
+      ${koOffen.length ? `<p class="pbk__ko">⚠ ${koOffen.length} K.O.-Punkt${koOffen.length === 1 ? "" : "e"} nicht oder nur teilweise erfüllt – vor dem Go-Live klären:</p><ul class="pbk__l">${koOffen.map(zeile).join("")}</ul>` : `<p class="pbk__ok">Alle K.O.-Punkte erfüllt.</p>`}
+      <details class="pbk__alle"><summary>Alle Prüfpunkte ansehen</summary>${bereiche.map(be => `<p class="pbk__be">${esc(be || "Prüfpunkte")}</p><ul class="pbk__l">${liste.filter(x => x.bereich === be).map(zeile).join("")}</ul>`).join("")}</details></div>`;
+  }
   async function pruefbericht(p) {
     const box = $("#pPruef"); if (!box || !p || !ME.owner || p.bereich === "hardware") return;
     const r = await api(`/bruecke/projekt/${p.id}/pruefbericht`).catch(() => null), b = r?.aktuell, g = r?.gesamt;
     box.hidden = false;
-    if (!b) { box.innerHTML = `<div class="pb__leer"><span class="pb__logo" aria-hidden="true">✓</span><div><b>Prüfbericht</b><p>Noch kein Bericht. Sag Claude, wenn er fertig ist: <b>„Prüfe die Website in allen Größen und schreib den Prüfbericht.“</b> Daraus entsteht am Ende auch der Prüfbericht als PDF für den Kunden.</p></div></div>`; return; }
+    if (!b) { box.innerHTML = `<div class="pb__leer"><span class="pb__logo" aria-hidden="true">✓</span><div><b>Prüfbericht</b><p>Noch kein Bericht. Sag Claude, wenn er fertig ist: <b>„Prüfe die Website in allen Größen und schreib den Prüfbericht.“</b> Daraus entsteht am Ende auch der Prüfbericht als PDF für den Kunden.</p></div></div>${stufeWahl(r)}`; stufeBinden(box, p); return; }
     const z = g?.zahlen || b.zahlen || {}, geloest = g ? g.behoben.length : (b.funde || []).filter(f => f.status === "behoben").length;
     const kachel = (wert, text, haupt) => `<div class="pb__t ${haupt ? "pb__t--haupt" : ""}"><b>${n(wert)}</b><small>${text}</small></div>`;
     const tokens = g?.tokens, kosten = [["Claude", g?.kosten ? { betrag: g.kosten, waehrung: "USD" } : b.kiKosten], ["KI im Board", r.pruefKosten != null ? { betrag: r.pruefKosten, waehrung: "USD" } : null]].filter(([, k]) => k);
@@ -309,8 +341,10 @@
     const auf = (() => { try { return sessionStorage.getItem("pb-auf") === "1"; } catch { return false; } })();
     box.innerHTML = `<div class="pb__kopf"><div class="pb__titel"><span class="pb__logo" aria-hidden="true">✓</span><div><b>Prüfbericht</b><small>Ganzes Projekt · ${g?.berichte || 1} Bericht${(g?.berichte || 1) === 1 ? "" : "e"} von Claude · zuletzt ${ago(b.created_at)}${b.version ? ` (Version ${b.version})` : ""}</small></div></div>
         <a class="btn btn--ghost btn--sm pb__pdf" href="/api/admin/bruecke/projekt/${p.id}/pruefbericht/pdf" target="_blank" rel="noopener">PDF ansehen</a></div>
+      ${stufeWahl(r)}
       <div class="pb__kacheln">${kachel(z.zeilenGeaendert, "Zeilen Code", true)}${kachel(z.aenderungen, "Änderungen")}${kachel(z.pruefungen, `Prüfungen${z.testlaeufe ? ` · ${n(z.testlaeufe)} Läufe` : ""}`)}${kachel(geloest, "Probleme gelöst")}</div>
       ${pbKurz(b)}
+      ${katalogHtml(b, r.katalogPunkte)}
       <details class="pb__auf" ${auf ? "open" : ""}><summary>Details zum letzten Bericht</summary><div class="pb__body">
         ${b.zusammenfassung ? `<p class="pb__text">${esc(b.zusammenfassung)}</p>` : ""}
         ${(b.aenderungen || []).length ? `<p class="pb__h">Umgesetzt</p><ul class="pb__u">${b.aenderungen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -319,7 +353,8 @@
         ${b.geprueft?.length ? `<div class="pb__chips">${b.geprueft.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
         ${tokens || kosten.length ? `<p class="pb__kosten">KI: ${[tokens ? `${n(tokens)} Tokens` : "", ...kosten.map(([l, k]) => `${l} ${geld(k)}`)].filter(Boolean).join(" · ")}</p>` : ""}
       </div></details>`;
-    box.querySelector("details").addEventListener("toggle", e => { try { sessionStorage.setItem("pb-auf", e.target.open ? "1" : "0"); } catch {} });
+    box.querySelector("details.pb__auf").addEventListener("toggle", e => { try { sessionStorage.setItem("pb-auf", e.target.open ? "1" : "0"); } catch {} });
+    stufeBinden(box, p);
   }
   /* ---------- Abschluss: Abnahme → Abgenommen → Endrechnung → Übergabe (Schritt 1 von 3) ---------- */
   let AB = null, UE = null;

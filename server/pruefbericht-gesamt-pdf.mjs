@@ -4,6 +4,7 @@
 import PDFDocument from "pdfkit";
 import path from "node:path";
 import { db } from "./db.mjs";
+import { katalogPunkte } from "./pruefstufe.mjs";
 
 const FONTS = path.resolve("assets/fonts");
 const mm = v => v * 72 / 25.4;
@@ -31,6 +32,7 @@ export function gesamtBericht(projectId) {
     geprueft: [...new Set(B.flatMap(b => b.geprueft || []))], seiten: [...new Set(B.flatMap(b => b.seiten || []))],
     aenderungsListe: aenderungen, behoben: alle.filter(f => f.status === "behoben"), offen: alle.filter(f => f.status === "offen"),
     tokens: tokens || null, kosten: kosten || null, zusammenfassung: B[B.length - 1].zusammenfassung || "",
+    katalog: [...B].reverse().find(b => (b.katalog || []).length)?.katalog || null,
   };
 }
 
@@ -114,6 +116,27 @@ export function renderGesamtPruefberichtPdf(d) {
       let x = L; const y = doc.y; doc.font("S").fontSize(8.5);
       for (const t of g.geprueft) { const w = doc.widthOfString(t) + 14; if (x + w > R) break; doc.roundedRect(x, y, w, 16, 8).fill(SOFT); doc.fillColor("#6d28d9").text(t, x + 7, y + 4.2, { lineBreak: false }); x += w + 6; }
       doc.y = y + 22;
+    }
+
+    // ---------- Großer Prüfbericht: jeder Prüfpunkt mit Status und Nachweis ----------
+    if (g.katalog?.length) {
+      const KST = { ok: ["erfüllt", OK], teilweise: ["teilweise", "#a16207"], nein: ["nicht erfüllt", "#be123c"], nichtRelevant: ["nicht relevant", MUTED] };
+      const st = new Map(g.katalog.map(k => [k.nr, k])), pkt = katalogPunkte();
+      const liste = (pkt.length ? pkt : g.katalog.map(k => ({ nr: k.nr, titel: k.nr, bereich: "", ko: false }))).filter(x => st.has(x.nr)).map(x => ({ ...x, ...st.get(x.nr) }));
+      const anz = s => liste.filter(x => x.status === s).length;
+      h2("Großer Prüfbericht", `${liste.length} Prüfpunkte nach unserem Prüfkatalog: ${anz("ok")} erfüllt · ${anz("teilweise")} teilweise · ${anz("nein")} nicht erfüllt · ${anz("nichtRelevant")} nicht relevant`, mm(30));
+      let bereich = null;
+      for (const x of liste) {
+        if (x.bereich !== bereich) { bereich = x.bereich; need(mm(14)); doc.moveDown(.4); p(bereich || "", { font: "S", size: 9.5, color: INK2 }); doc.y += 2; }
+        const titel = `${x.nr}  ${x.titel}${x.ko ? " (K.O.)" : ""}`, [lbl, col] = KST[x.status] || KST.teilweise;
+        doc.font("S").fontSize(8.8); const h1 = doc.heightOfString(titel, { width: W - mm(34) });
+        doc.font("R").fontSize(8.2); const h2b = x.nachweis ? doc.heightOfString(x.nachweis, { width: W - mm(34) }) + 2 : 0;
+        const h = Math.max(h1 + h2b, 12) + 5; need(h + 2); const y = doc.y;
+        doc.font("S").fontSize(8.8).fillColor(INK).text(titel, L, y, { width: W - mm(34) });
+        if (x.nachweis) doc.font("R").fontSize(8.2).fillColor(INK2).text(x.nachweis, L, y + h1 + 1, { width: W - mm(34) });
+        doc.font("S").fontSize(8.5).fillColor(col).text(lbl, R - mm(30), y, { width: mm(30), align: "right" });
+        doc.y = y + h; doc.moveTo(L, doc.y - 2).lineTo(R, doc.y - 2).lineWidth(.3).strokeColor(LINE).stroke();
+      }
     }
 
     // ---------- KI-Einsatz ----------
