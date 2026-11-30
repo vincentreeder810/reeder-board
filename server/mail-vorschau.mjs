@@ -35,7 +35,7 @@ function rendere(v, firma = null) {
 // HTML-Antwort für das <iframe sandbox>: keine Skripte, keine fremden Quellen
 const HTML_KOPF = {
   "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
-  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox allow-popups allow-popups-to-escape-sandbox",
+  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data: https: http:; sandbox allow-popups allow-popups-to-escape-sandbox",
 };
 
 /** vorlagen: nur für Tests – eigene Ladefunktion statt ./mail-vorlagen.mjs */
