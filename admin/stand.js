@@ -433,6 +433,19 @@
         if (mitRechnung) { const b = $("#pAbschluss [data-rechnung]"); if (b) b.click(); }
       } catch (err) { d.fail(err.message); k.disabled = false; } });
   }
+  /* Angaben für die Anleitung: nur was hier steht, kommt in die Anleitung – sonst schreibt Claude allgemein */
+  function angabenBlock() {
+    if (!UE?.anleitungen || !UE.gewaehlt.some(k => UE.anleitungen.includes(k))) return "";
+    const g = UE.angaben || {}, sw = UE.bereich === "software";
+    return `<div class="pue__ang"><div class="pue__k"><b>Angaben für die Anleitung</b><small>Nur diese Angaben stehen in der Anleitung. Leere Felder lässt Claude allgemein („Ihr Hosting-Anbieter“).</small></div>
+      <div class="pue__ang-f">
+        ${UE.bereich === "website" ? `<label>Website-Adresse<input data-ang="domain" value="${esc(g.domain)}" placeholder="www.kunde.de"></label>
+        <label>Anbieter (Hosting)<select data-ang="anbieter"><option value="">Weiß ich nicht – allgemein schreiben</option>${Object.entries(UE.anbieter || {}).map(([k, v]) => `<option value="${k}" ${g.anbieter === k ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="sonstiger" ${g.anbieter === "sonstiger" ? "selected" : ""}>Anderer Anbieter …</option></select></label>
+        <label ${g.anbieter === "sonstiger" ? "" : "hidden"} data-ang-name>Name des Anbieters<input data-ang="anbieterName" value="${esc(g.anbieterName)}" placeholder="z. B. Mittwald"></label>` : ""}
+        ${sw ? `<label>Plattform<input data-ang="plattform" value="${esc(g.plattform)}" placeholder="z. B. Windows 11, iPhone und Android"></label>` : ""}
+        <label>Ansprechpartner bei uns<input data-ang="ansprechpartner" value="${esc(g.ansprechpartner)}" placeholder="Name"></label>
+      </div></div>`;
+  }
   function ueBlock() {
     if (!UE) return "";
     const lab = k => UE.katalog.find(x => x.k === k)?.l || k;
@@ -442,6 +455,7 @@
       <details class="pue__wahl"><summary>Was der Kunde bekommt · ${UE.gewaehlt.length} ausgewählt</summary>
         <div class="pue__liste">${UE.katalog.map(x => `<label class="pue__o"><input type="checkbox" data-ue-format value="${esc(x.k)}" ${UE.gewaehlt.includes(x.k) ? "checked" : ""}><span><b>${esc(x.l)}</b>${x.h ? `<small>${esc(x.h)}</small>` : ""}</span></label>`).join("")}</div></details>
       ${UE.dateien.length ? `<ul class="pue__d">${UE.dateien.map(d => `<li><a href="${d.url}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small>${esc(d.file_name)} · ${groesse(d.bytes)}${d.format ? ` · ${esc(lab(d.format))}` : ""}</small></a><span class="pue__vis">${d.verborgen ? "für den Kunden noch verborgen" : "beim Kunden"}</span><button type="button" class="link link--leise" data-ue-weg="${d.id}" title="Datei entfernen">✕</button></li>`).join("")}</ul>` : ""}
+      ${angabenBlock()}
       <div class="pue__a"><button type="button" class="btn btn--${UE.dateien.length ? "ghost" : "grad"} btn--sm" data-ue="vorbereiten">${UE.dateien.length ? "Neu vorbereiten lassen" : "Übergabe vorbereiten (Claude)"}</button></div></div>`;
   }
   const datum = s => C.fmt(String(s).includes("T") ? s : String(s).replace(" ", "T") + (String(s).length > 10 ? "Z" : "T12:00:00Z"), { day: "numeric", month: "long", year: "numeric" });
@@ -526,9 +540,14 @@
     } catch (err) { toast(err.message); }
   });
   document.addEventListener("change", async e => {
+    const an = e.target.closest("#pAbschluss [data-ang]");
+    if (an) { const box = $("#pAbschluss"), angaben = {}; $$("[data-ang]", box).forEach(x => { angaben[x.dataset.ang] = x.value; });
+      const nm = $("[data-ang-name]", box); if (nm) nm.hidden = angaben.anbieter !== "sonstiger";
+      try { UE = await api(`/projects/${box.dataset.pid}/uebergabe`, { method: "POST", body: { angaben } }); toast("Angaben gespeichert"); } catch (err) { toast(err.message); } return; }
     const cb = e.target.closest("#pAbschluss [data-ue-format]");
     if (cb) { const box = $("#pAbschluss"), formate = $$("[data-ue-format]:checked", box).map(x => x.value);
-      try { UE = await api(`/projects/${box.dataset.pid}/uebergabe`, { method: "POST", body: { formate } }); const s = $(".pue__wahl summary", box); if (s) s.textContent = `Was der Kunde bekommt · ${UE.gewaehlt.length} ausgewählt`; } catch (err) { toast(err.message); } return; }
+      try { UE = await api(`/projects/${box.dataset.pid}/uebergabe`, { method: "POST", body: { formate } }); const s = $(".pue__wahl summary", box); if (s) s.textContent = `Was der Kunde bekommt · ${UE.gewaehlt.length} ausgewählt`;
+        const alt = $(".pue__ang", box), neu = angabenBlock(); if (alt && !neu) alt.remove(); else if (!alt && neu) $(".pue__a", box)?.insertAdjacentHTML("beforebegin", neu); } catch (err) { toast(err.message); } return; }
     const s = e.target.closest("#pAbschluss [data-ab=nach]"); if (!s) return;
     const box = $("#pAbschluss");
     try { await api(`/projects/${box.dataset.pid}/abschluss`, { method: "POST", body: { aktion: "uebergabe_nach", wert: s.value } }); toast("Gespeichert"); abschluss({ id: +box.dataset.pid, client_id: +box.dataset.cid, status: AB?.status || "aktiv" }); }

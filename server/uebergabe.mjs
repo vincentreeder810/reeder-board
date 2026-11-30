@@ -9,7 +9,7 @@ import { db, chatPosten } from "./db.mjs";
 import { sendMail } from "./mail.mjs";
 import { vorlage } from "./mail-vorlagen.mjs";
 import { firmaVonProjekt, firmaDaten } from "./firmen.mjs";
-import { renderAnleitungPdf, anleitungSaeubern, ANLEITUNG_FORMAT } from "./anleitung-pdf.mjs";
+import { renderAnleitungPdf, anleitungSaeubern, angabenZeilen, ANLEITUNG_FORMAT, ANBIETER } from "./anleitung-pdf.mjs";
 import { versandMerken, erinnerungVormerken } from "./versand.mjs";
 import { abschlussStand } from "./abschluss.mjs";
 import { gesamtPruefberichtPdf } from "./bruecke-software.mjs";
@@ -59,31 +59,43 @@ db.exec(`CREATE TABLE IF NOT EXISTS uebergabe (project_id INTEGER PRIMARY KEY RE
 if (!db.prepare("PRAGMA table_info(uebergabe)").all().some(c => c.name === "gesendet_at")) db.exec("ALTER TABLE uebergabe ADD COLUMN gesendet_at TEXT");
 // Festgelegte Übergabe (JSON: Kanäle, Nachricht, Abschließen, wer, wann) – wird automatisch gesendet, sobald alles erfüllt ist
 if (!db.prepare("PRAGMA table_info(uebergabe)").all().some(c => c.name === "plan")) db.exec("ALTER TABLE uebergabe ADD COLUMN plan TEXT");
+// Angaben für die Anleitung (JSON) und Versionszähler der Anleitungen je Datei
+for (const c of ["angaben", "anl_versionen"]) if (!db.prepare("PRAGMA table_info(uebergabe)").all().some(x => x.name === c)) db.exec(`ALTER TABLE uebergabe ADD COLUMN ${c} TEXT`);
 { const dc = db.prepare("PRAGMA table_info(documents)").all().map(c => c.name);
   if (!dc.includes("verborgen")) db.exec("ALTER TABLE documents ADD COLUMN verborgen INTEGER NOT NULL DEFAULT 0");
   if (!dc.includes("format")) db.exec("ALTER TABLE documents ADD COLUMN format TEXT"); }
 
 /** Diese Formate sind Anleitungen für den Kunden: Claude liefert den Inhalt als JSON, das Board gestaltet das PDF */
 const ANLEITUNGEN = ["hosting_anleitung", "installation", "handbuch", "bauanleitung"];
-const anleitungsTeil = (pr, liste) => {
+/** Angaben für die Anleitung: gespeicherte Werte, sonst Vorschläge (Ansprechpartner = wer im Board arbeitet) */
+function angabenVon(pr, user) {
+  let g = {}; try { g = JSON.parse(zeile(pr.id)?.angaben || "{}") || {}; } catch {}
+  return { domain: g.domain || "", anbieter: g.anbieter || "", anbieterName: g.anbieterName || "", plattform: g.plattform || "", ansprechpartner: g.ansprechpartner ?? (user?.name || "") };
+}
+const anleitungsTeil = (pr, liste, g) => {
   const a = liste.filter(x => ANLEITUNGEN.includes(x.k)); if (!a.length) return "";
-  const web = a.some(x => x.k === "hosting_anleitung");
+  const web = a.some(x => x.k === "hosting_anleitung"), zeilen = angabenZeilen(g);
+  const anb = g.anbieter === "sonstiger" ? g.anbieterName : ANBIETER[g.anbieter] || "";
   return `
 
-**Anleitungen (${a.map(x => x.l.replace(/ \(PDF\)$/, "")).join(", ")})** schreibst du nicht als PDF, sondern als Inhalt in eine JSON-Datei \`uebergabe/<kurzer-name>.anleitung.json\`. Das Board setzt daraus beim Hochladen ein PDF im Reeder-Design (Titelseite mit Logo, nummerierte Schritte, Hinweis-Kästen, Hilfe-Seite). In \`uebergabe.json\` trägst du die JSON-Datei mit dem passenden Schlüssel ein (z. B. \`"format": "${a[0].k}"\`).
-Aufbau (Felder mit „optional“ dürfen fehlen):
+**Anleitungen (${a.map(x => x.l.replace(/ \(PDF\)$/, "")).join(", ")})** schreibst du nicht als PDF, sondern als Inhalt in eine JSON-Datei \`uebergabe/<kurzer-name>.anleitung.json\`. Das Board setzt daraus beim Hochladen ein fertig gestaltetes Dokument im Reeder-Design: Titelseite, „Auf einen Blick“ mit den Projektdaten, Inhaltsverzeichnis, nummerierte Kapitel und Schritte, Anhang. Um Gestaltung, Projektdaten, Kontakt und Seitenzahlen kümmerst du dich nicht. In \`uebergabe.json\` trägst du die JSON-Datei mit dem passenden Schlüssel ein (z. B. \`"format": "${a[0].k}"\`).
+
+Angaben aus dem Board für dieses Projekt (nur diese Angaben gelten – nichts dazuerfinden):
+${zeilen.length ? zeilen.map(([k, v]) => `- ${k}: ${v}`).join("\n") : "- (keine Angaben eingetragen)"}
+
+Aufbau der JSON-Datei (Felder mit „optional“ dürfen fehlen):
 \`\`\`json
 ${ANLEITUNG_FORMAT}
 \`\`\`
-So schreibst du die Anleitung – der Kunde ist Laie:
+So schreibst du – der Kunde ist Laie:
 - Sie-Form, kurze Sätze, keine Fachwörter ohne Erklärung. Unvermeidliche Begriffe erklärst du unter „begriffe“.
-- Genau eine Handlung pro Schritt („tun“), beginnend mit dem Verb. Knöpfe und Menüs heißen genau so wie auf dem Bildschirm und stehen in „…“.
-- Nach jedem wichtigen Schritt „ergebnis“: Woran merkt der Kunde, dass es geklappt hat?
-- 2–6 Abschnitte, je höchstens 8 Schritte. Vorher „brauchen“: alles, was der Kunde bereitlegen muss.
-- „probleme“: die 3–5 häufigsten Stolpersteine mit Lösung. Zum Schluss „fertig“: was der Kunde jetzt hat.
-- Bildschirmfotos nur, wenn du echte hast (als data:image/png;base64, je höchstens 400 KB). Keine erfundenen Bilder.
-- Keine Zugangsdaten, Passwörter oder Schlüssel in der Anleitung.${web ? `
-- Website online bringen: Frag mich vor dem Schreiben, bei welchem Anbieter der Kunde seine Domain und seinen Webspace hat (bei unseren Kunden meist IONOS), und beschreibe genau diesen Weg mit den aktuellen Menünamen des Anbieters. Prüf die Schritte an den echten Dateien in \`uebergabe/\` (z. B. dass index.html ganz oben im ZIP liegt).` : ""}
+- Je Kapitel ein Satz „ziel“. Genau eine Handlung pro Schritt („tun“), beginnend mit dem Verb. Knöpfe und Menüs heißen genau so wie auf dem Bildschirm und stehen in „…“.
+- Nach wichtigen Schritten „ergebnis“: Woran merkt der Kunde, dass es geklappt hat?
+- 2–6 Kapitel, je höchstens 8 Schritte. „brauchen“: alles, was der Kunde vorher bereitlegt. „probleme“: die 3–5 häufigsten Stolpersteine mit Lösung.
+- Bildschirmfotos nur, wenn du echte hast (data:image/png;base64, je höchstens 400 KB, mit „bildtext“). Keine erfundenen Bilder.
+- Keine Zugangsdaten, Passwörter oder Schlüssel in der Anleitung.
+- Nenne nur Anbieter, Adressen, Programme und Menünamen, die oben angegeben oder im Projektordner belegt sind. ${anb ? `Der Anbieter ist ${anb}: Beschreibe genau dessen Weg mit den aktuellen Menünamen.` : "Es ist kein Anbieter angegeben: Schreib allgemein („Melden Sie sich bei Ihrem Hosting-Anbieter an – dem Unternehmen, bei dem Ihre Domain liegt“) und nenne keinen bestimmten Anbieter. Frag mich vorher, ob ich den Anbieter im Board noch eintragen will."}${web ? `
+- Prüf die Schritte an den echten Dateien in \`uebergabe/\` (z. B. dass index.html ganz oben im ZIP liegt) und nimm den echten Dateinamen.` : ""}
 - Prüf die JSON-Datei vor dem Ablegen (gültiges JSON, alle Pflichtfelder). Lehnt das Board sie ab, steht der Grund in \`uebergabe-ergebnis.json\`.`;
 };
 const bereichVon = pr => ["website", "hardware"].includes(pr.bereich) ? pr.bereich : (pr.kind && /website/i.test(pr.kind) ? "website" : pr.bereich === "hardware" ? "hardware" : "software");
@@ -97,7 +109,7 @@ const dateien = pid => db.prepare("SELECT id, title, file_name, bytes, format, v
   .map(d => ({ ...d, verborgen: !!d.verborgen, url: `/api/admin/documents/${d.id}/file` }));
 
 /** Auftrag an Claude (wird in der Claude-App als erste Nachricht geöffnet) */
-function auftragText(pr, formate) {
+function auftragText(pr, formate, user) {
   const kat = KATALOG[bereichVon(pr)], liste = kat.filter(x => formate.includes(x.k) && !["pruefbericht_pdf"].includes(x.k));
   return `Bitte bereite die Übergabe an den Kunden für „${pr.title}“ vor. Gewünscht sind diese Dateien:
 ${liste.map(x => `- ${x.l} (Schlüssel: ${x.k})${x.h ? ` – ${x.h}` : ""}`).join("\n")}
@@ -108,7 +120,7 @@ So gehst du vor:
 3. Schreibe danach \`uebergabe.json\` in den Projektordner:
 { "dateien": [ { "datei": "uebergabe/name.zip", "format": "Schlüssel aus der Liste", "titel": "Kurzer Titel für den Kunden" } ], "hinweis": "Ein Satz für mich: was fehlt oder zu beachten ist" }
 4. Die Brücke lädt die Dateien in wenigen Sekunden ins Board und schreibt das Ergebnis in \`uebergabe-ergebnis.json\`. Lies es und sag mir, was angekommen ist. Der Kunde sieht noch nichts – erst wenn ich die Übergabe im Board sende.
-Einzelne Datei höchstens 45 MB; größere teilst du auf oder sagst es mir.${anleitungsTeil(pr, liste)}${formate.includes("pruefbericht_pdf") ? "\nDen Prüfbericht als PDF erzeugt das Board selbst aus deinen Prüfberichten – den brauchst du nicht zu machen." : ""}`;
+Einzelne Datei höchstens 45 MB; größere teilst du auf oder sagst es mir.${anleitungsTeil(pr, liste, angabenVon(pr, user))}${formate.includes("pruefbericht_pdf") ? "\nDen Prüfbericht als PDF erzeugt das Board selbst aus deinen Prüfberichten – den brauchst du nicht zu machen." : ""}`;
 }
 
 const groesse = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
@@ -181,20 +193,23 @@ export function createUebergabe({ json, readJson, clean, logEvent, SITE_URL }) {
   async function admin(req, res, p, m, user) {
     const mm = p.match(/^\/projects\/(\d+)\/uebergabe(\/vorbereiten|\/senden|\/festlegen|\/datei\/(\d+))?$/); if (!mm) return null;
     const pr = db.prepare("SELECT * FROM projects WHERE id = ?").get(+mm[1]); if (!pr) return json(res, 404, { error: "Projekt nicht gefunden" });
-    const out = () => { const z = zeile(pr.id); return { bereich: bereichVon(pr), katalog: KATALOG[bereichVon(pr)], gewaehlt: gewaehlt(pr), dateien: dateien(pr.id), angefordert_at: z?.angefordert_at || null, fertig_at: z?.fertig_at || null, hinweis: z?.hinweis || "", plan: (() => { try { return JSON.parse(z?.plan || "null"); } catch { return null; } })(), wartet: wartet(pr) }; };
+    const out = () => { const z = zeile(pr.id); return { bereich: bereichVon(pr), katalog: KATALOG[bereichVon(pr)], gewaehlt: gewaehlt(pr), dateien: dateien(pr.id), angefordert_at: z?.angefordert_at || null, fertig_at: z?.fertig_at || null, hinweis: z?.hinweis || "", plan: (() => { try { return JSON.parse(z?.plan || "null"); } catch { return null; } })(), wartet: wartet(pr), angaben: angabenVon(pr, user), anbieter: ANBIETER, anleitungen: ANLEITUNGEN }; };
     if (!mm[2] && m === "GET") return json(res, 200, out());
     if (!isOwner(user)) return json(res, 403, { error: "Das entscheidet der Inhaber." });
     if (!mm[2] && m === "POST") {
       const d = await readJson(req), kat = KATALOG[bereichVon(pr)];
-      const l = (Array.isArray(d.formate) ? d.formate : []).map(String).filter(k => kat.some(x => x.k === k));
-      db.prepare("INSERT INTO uebergabe(project_id, formate) VALUES(?, ?) ON CONFLICT(project_id) DO UPDATE SET formate = excluded.formate").run(pr.id, JSON.stringify(l));
+      if (Array.isArray(d.formate)) { const l = d.formate.map(String).filter(k => kat.some(x => x.k === k));
+        db.prepare("INSERT INTO uebergabe(project_id, formate) VALUES(?, ?) ON CONFLICT(project_id) DO UPDATE SET formate = excluded.formate").run(pr.id, JSON.stringify(l)); }
+      if (d.angaben && typeof d.angaben === "object") { const g = d.angaben;
+        const sauber = { domain: clean(g.domain, 120), anbieter: ANBIETER[g.anbieter] || g.anbieter === "sonstiger" ? String(g.anbieter) : "", anbieterName: clean(g.anbieterName, 60), plattform: clean(g.plattform, 80), ansprechpartner: clean(g.ansprechpartner, 120) };
+        db.prepare("INSERT INTO uebergabe(project_id, angaben) VALUES(?, ?) ON CONFLICT(project_id) DO UPDATE SET angaben = excluded.angaben").run(pr.id, JSON.stringify(sauber)); }
       return json(res, 200, out());
     }
     if (mm[2] === "/vorbereiten" && m === "POST") {
       const l = gewaehlt(pr); if (!l.length) return json(res, 400, { error: "Bitte mindestens eine Datei auswählen." });
       if (!brueckeEingerichtet()) return json(res, 400, { error: "Dafür braucht es die Brücke auf deinem Rechner (Einstellungen → Livegang → „Brücke zu Claude“)." });
       if (!brueckeVerbunden()) return json(res, 400, { error: "Die Brücke auf deinem Rechner ist gerade nicht verbunden. Bitte „Bruecke im Hintergrund starten“ ausführen." });
-      brueckeAuftrag(pr.id, bereichVon(pr) === "hardware" ? "app" : "sw-app", auftragText(pr, l));
+      brueckeAuftrag(pr.id, bereichVon(pr) === "hardware" ? "app" : "sw-app", auftragText(pr, l, user));
       db.prepare("INSERT INTO uebergabe(project_id, formate, angefordert_at) VALUES(?, ?, datetime('now')) ON CONFLICT(project_id) DO UPDATE SET angefordert_at = datetime('now'), fertig_at = NULL").run(pr.id, JSON.stringify(l));
       return json(res, 200, out());
     }
@@ -242,8 +257,14 @@ export function createUebergabe({ json, readJson, clean, logEvent, SITE_URL }) {
     if (/\.anleitung\.json$/i.test(name)) {
       let a; try { a = anleitungSaeubern(buf.toString("utf8")); } catch (e) { return json(res, 400, { error: `Anleitung ${name}: ${e.message}` }); }
       const c = db.prepare("SELECT company, name FROM clients WHERE id = ?").get(pr.client_id) || {};
-      const pdf = await renderAnleitungPdf({ firma: firmaDaten(firmaVonProjekt(pr.id)), kunde: c.company || c.name || "", projekt: pr.title, a });
       const pdfName = name.replace(/\.anleitung\.json$/i, ".pdf");
+      let vers = {}; try { vers = JSON.parse(zeile(pr.id)?.anl_versionen || "{}") || {}; } catch {}
+      const n = (vers[pdfName] || 0) + 1; vers[pdfName] = n;
+      db.prepare("INSERT INTO uebergabe(project_id, anl_versionen) VALUES(?, ?) ON CONFLICT(project_id) DO UPDATE SET anl_versionen = excluded.anl_versionen").run(pr.id, JSON.stringify(vers));
+      const kuerzel = { hosting_anleitung: "W", installation: "I", handbuch: "B", bauanleitung: "M" }[format] || "A";
+      const andere = dateien(pr.id).filter(x => !/\.pdf$/i.test(x.file_name) || x.format !== format).filter(x => x.file_name !== pdfName).map(x => x.file_name).slice(0, 8);
+      const pdf = await renderAnleitungPdf({ firma: firmaDaten(firmaVonProjekt(pr.id)), kunde: c.company || c.name || "", projekt: pr.title, art: format, a,
+        dokNr: `AN-${new Date().getFullYear()}-${String(pr.id).padStart(3, "0")}-${kuerzel}`, version: `${n}.0`, angaben: angabenVon(pr, null), dateien: andere });
       for (const alt of db.prepare("SELECT id, file_token FROM documents WHERE project_id = ? AND kind = 'Übergabe' AND file_name = ?").all(pr.id, pdfName)) {
         await rm(path.join(DOC_DIR, alt.file_token), { force: true }); db.prepare("DELETE FROM documents WHERE id = ?").run(alt.id);
       }
