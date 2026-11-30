@@ -117,7 +117,8 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
     model: p.model, status: p.status, offer_net: p.offer_net, vat_rate: p.vat_rate, anfrage_art: p.anfrage_art || null,
     // Liegt ein versendetes Angebot beim Kunden? Dann ist das Projekt „Angebot offen“.
     offerOpen: db.prepare("SELECT id, number, gross FROM invoices WHERE project_id = ? AND kind = 'angebot' AND locked = 1 AND status = 'versendet' ORDER BY id DESC LIMIT 1").get(p.id) || null,
-    offer_gross: p.offer_net == null ? null : Math.round(p.offer_net * (1 + p.vat_rate / 100)), conditions: p.conditions, created_at: p.created_at, updated_at: p.updated_at });
+    offer_gross: p.offer_net == null ? null : Math.round(p.offer_net * (1 + p.vat_rate / 100)), conditions: p.conditions, created_at: p.created_at, updated_at: p.updated_at,
+    abgeschlossen_at: p.status === "abgeschlossen" ? (p.abgeschlossen_at || p.updated_at || null) : null });
   const apptOut = a => ({ id: a.id, project_id: a.project_id, project: a.project_title || null, title: a.title, start: a.start, minutes: a.minutes, kind: a.kind, summary: a.summary, next_steps: a.next_steps, video_url: a.video_url || null });
   const docOut = (d, base) => ({ id: d.id, project_id: d.project_id, project: d.project_title || null, kind: d.kind, title: d.title, amount_gross: d.amount_gross, doc_date: d.doc_date,
     file_name: d.file_name, bytes: d.bytes, mime: d.mime, url: `${base}/documents/${d.id}/file`, created_at: d.created_at });
@@ -419,6 +420,7 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
         const nf = d.notify !== false;
         if (next.phase !== pr.phase) logEvent(pr.client_id, pr.id, "phase", `Neue Phase: ${next.phase}`, "", nf);
         if (next.status !== pr.status) logEvent(pr.client_id, pr.id, "status", next.status === "aktiv" ? "Projekt wieder aufgenommen" : `Projekt ${next.status}`, "", nf);
+        if (next.status !== pr.status) try { db.prepare("UPDATE projects SET abgeschlossen_at = CASE WHEN ? = 'abgeschlossen' THEN datetime('now') ELSE NULL END WHERE id = ?").run(next.status, pr.id); } catch {}
         if (next.offer_net !== pr.offer_net && next.offer_net != null) logEvent(pr.client_id, pr.id, "angebot", pr.offer_net == null ? "Kostenvoranschlag erstellt" : "Kostenvoranschlag angepasst", `${(next.offer_net / 100).toLocaleString("de-DE")} € netto`, nf);
         if (Array.isArray(d.payments)) {
           const before = new Map(db.prepare("SELECT * FROM payments WHERE project_id = ?").all(pr.id).map(x => [x.id, x]));

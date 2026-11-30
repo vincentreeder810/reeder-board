@@ -6,7 +6,7 @@ import { db } from "./db.mjs";
 import { isOwner } from "./access.mjs";
 
 { const pc = db.prepare("PRAGMA table_info(projects)").all().map(c => c.name);
-  for (const [c, t] of [["abgenommen_at", "TEXT"], ["abgenommen_von", "TEXT"], ["uebergabe_nach", "TEXT NOT NULL DEFAULT 'zahlung'"]]) if (!pc.includes(c)) db.exec(`ALTER TABLE projects ADD COLUMN ${c} ${t}`); }
+  for (const [c, t] of [["abgenommen_at", "TEXT"], ["abgenommen_von", "TEXT"], ["uebergabe_nach", "TEXT NOT NULL DEFAULT 'zahlung'"], ["abgeschlossen_at", "TEXT"]]) if (!pc.includes(c)) db.exec(`ALTER TABLE projects ADD COLUMN ${c} ${t}`); }
 
 /** Stand des Abschlusses (auch für „Übergabe senden“) */
 export function abschlussStand(pr) {
@@ -26,7 +26,8 @@ export function abschlussStand(pr) {
       endzahlung: letzte ? { id: letzte.id, label: letzte.label, status: letzte.status, netto: letzte.amount_net, paid_at: letzte.paid_at } : null,
       offeneVorher: zahlungen.slice(0, -1).filter(p => p.status !== "bezahlt").length,
       endrechnung: end ? { ...end, locked: !!end.locked, versandt } : null,
-      uebergabe_nach: nach,
+      uebergabe_nach: nach, bezahlt, versandt, bezahlt_am: end?.paid_at || letzte?.paid_at || null,
+      abgeschlossen_at: pr.status === "abgeschlossen" ? (pr.abgeschlossen_at || pr.updated_at || null) : null,
       uebergabeBereit: !!pr.abgenommen_at && (nach === "zahlung" ? bezahlt : versandt || bezahlt),
       uebergeben_at: db.prepare("SELECT gesendet_at FROM uebergabe WHERE project_id = ?").get(pr.id)?.gesendet_at || null,
     };

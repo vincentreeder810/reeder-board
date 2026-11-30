@@ -8,7 +8,8 @@ import { randomBytes } from "node:crypto";
 import { db, chatPosten } from "./db.mjs";
 import { sendMail } from "./mail.mjs";
 import { vorlage } from "./mail-vorlagen.mjs";
-import { firmaVonProjekt } from "./firmen.mjs";
+import { firmaVonProjekt, firmaDaten } from "./firmen.mjs";
+import { renderAnleitungPdf, anleitungSaeubern, ANLEITUNG_FORMAT } from "./anleitung-pdf.mjs";
 import { versandMerken, erinnerungVormerken } from "./versand.mjs";
 import { abschlussStand } from "./abschluss.mjs";
 import { gesamtPruefberichtPdf } from "./bruecke-software.mjs";
@@ -33,6 +34,7 @@ export const KATALOG = {
   software: [
     { k: "installer", l: "Installationspaket", h: "z. B. .exe/.msi, .dmg oder .apk – je nach Plattform", an: true },
     { k: "quellcode", l: "Quellcode (ZIP)", an: true },
+    { k: "installation", l: "Installationsanleitung (PDF)", h: "Schritt für Schritt, auch für Laien verständlich", an: true },
     { k: "handbuch", l: "Bedienungsanleitung (PDF)", an: true },
     { k: "technik", l: "Technische Dokumentation (PDF)", h: "Aufbau, Betrieb, Updates" },
     { k: "pruefbericht_pdf", l: "Letzter Prüf- bzw. Testbericht (PDF)", an: true },
@@ -61,6 +63,29 @@ if (!db.prepare("PRAGMA table_info(uebergabe)").all().some(c => c.name === "plan
   if (!dc.includes("verborgen")) db.exec("ALTER TABLE documents ADD COLUMN verborgen INTEGER NOT NULL DEFAULT 0");
   if (!dc.includes("format")) db.exec("ALTER TABLE documents ADD COLUMN format TEXT"); }
 
+/** Diese Formate sind Anleitungen für den Kunden: Claude liefert den Inhalt als JSON, das Board gestaltet das PDF */
+const ANLEITUNGEN = ["hosting_anleitung", "installation", "handbuch", "bauanleitung"];
+const anleitungsTeil = (pr, liste) => {
+  const a = liste.filter(x => ANLEITUNGEN.includes(x.k)); if (!a.length) return "";
+  const web = a.some(x => x.k === "hosting_anleitung");
+  return `
+
+**Anleitungen (${a.map(x => x.l.replace(/ \(PDF\)$/, "")).join(", ")})** schreibst du nicht als PDF, sondern als Inhalt in eine JSON-Datei \`uebergabe/<kurzer-name>.anleitung.json\`. Das Board setzt daraus beim Hochladen ein PDF im Reeder-Design (Titelseite mit Logo, nummerierte Schritte, Hinweis-Kästen, Hilfe-Seite). In \`uebergabe.json\` trägst du die JSON-Datei mit dem passenden Schlüssel ein (z. B. \`"format": "${a[0].k}"\`).
+Aufbau (Felder mit „optional“ dürfen fehlen):
+\`\`\`json
+${ANLEITUNG_FORMAT}
+\`\`\`
+So schreibst du die Anleitung – der Kunde ist Laie:
+- Sie-Form, kurze Sätze, keine Fachwörter ohne Erklärung. Unvermeidliche Begriffe erklärst du unter „begriffe“.
+- Genau eine Handlung pro Schritt („tun“), beginnend mit dem Verb. Knöpfe und Menüs heißen genau so wie auf dem Bildschirm und stehen in „…“.
+- Nach jedem wichtigen Schritt „ergebnis“: Woran merkt der Kunde, dass es geklappt hat?
+- 2–6 Abschnitte, je höchstens 8 Schritte. Vorher „brauchen“: alles, was der Kunde bereitlegen muss.
+- „probleme“: die 3–5 häufigsten Stolpersteine mit Lösung. Zum Schluss „fertig“: was der Kunde jetzt hat.
+- Bildschirmfotos nur, wenn du echte hast (als data:image/png;base64, je höchstens 400 KB). Keine erfundenen Bilder.
+- Keine Zugangsdaten, Passwörter oder Schlüssel in der Anleitung.${web ? `
+- Website online bringen: Frag mich vor dem Schreiben, bei welchem Anbieter der Kunde seine Domain und seinen Webspace hat (bei unseren Kunden meist IONOS), und beschreibe genau diesen Weg mit den aktuellen Menünamen des Anbieters. Prüf die Schritte an den echten Dateien in \`uebergabe/\` (z. B. dass index.html ganz oben im ZIP liegt).` : ""}
+- Prüf die JSON-Datei vor dem Ablegen (gültiges JSON, alle Pflichtfelder). Lehnt das Board sie ab, steht der Grund in \`uebergabe-ergebnis.json\`.`;
+};
 const bereichVon = pr => ["website", "hardware"].includes(pr.bereich) ? pr.bereich : (pr.kind && /website/i.test(pr.kind) ? "website" : pr.bereich === "hardware" ? "hardware" : "software");
 function zeile(pid) { return db.prepare("SELECT * FROM uebergabe WHERE project_id = ?").get(pid) || null; }
 function gewaehlt(pr) {
@@ -83,7 +108,7 @@ So gehst du vor:
 3. Schreibe danach \`uebergabe.json\` in den Projektordner:
 { "dateien": [ { "datei": "uebergabe/name.zip", "format": "Schlüssel aus der Liste", "titel": "Kurzer Titel für den Kunden" } ], "hinweis": "Ein Satz für mich: was fehlt oder zu beachten ist" }
 4. Die Brücke lädt die Dateien in wenigen Sekunden ins Board und schreibt das Ergebnis in \`uebergabe-ergebnis.json\`. Lies es und sag mir, was angekommen ist. Der Kunde sieht noch nichts – erst wenn ich die Übergabe im Board sende.
-Einzelne Datei höchstens 45 MB; größere teilst du auf oder sagst es mir.${formate.includes("pruefbericht_pdf") ? "\nDen Prüfbericht als PDF erzeugt das Board selbst aus deinen Prüfberichten – den brauchst du nicht zu machen." : ""}`;
+Einzelne Datei höchstens 45 MB; größere teilst du auf oder sagst es mir.${anleitungsTeil(pr, liste)}${formate.includes("pruefbericht_pdf") ? "\nDen Prüfbericht als PDF erzeugt das Board selbst aus deinen Prüfberichten – den brauchst du nicht zu machen." : ""}`;
 }
 
 const groesse = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
@@ -122,7 +147,7 @@ export function createUebergabe({ json, readJson, clean, logEvent, SITE_URL }) {
       versandMerken({ clientId: pr.client_id, projectId: pr.id, art: "uebergabe", refId: pr.id, kanal: "chat", von: user.name });
     }
     db.prepare("INSERT INTO uebergabe(project_id, gesendet_at) VALUES(?, datetime('now')) ON CONFLICT(project_id) DO UPDATE SET gesendet_at = datetime('now')").run(pr.id);
-    if (d.abschliessen !== false) db.prepare("UPDATE projects SET status = 'abgeschlossen', updated_at = datetime('now') WHERE id = ?").run(pr.id);
+    if (d.abschliessen !== false) db.prepare("UPDATE projects SET status = 'abgeschlossen', abgeschlossen_at = COALESCE(CASE WHEN status = 'abgeschlossen' THEN abgeschlossen_at END, datetime('now')), updated_at = datetime('now') WHERE id = ?").run(pr.id);
     logEvent?.(pr.client_id, pr.id, "projekt", d.auto ? "Projekt abgeschlossen – Übergabe automatisch gesendet" : "Projekt abgeschlossen – Übergabe", liste.join(" · ").slice(0, 500), false);
     return { ok: true, mailed, dateien: docs.length, abgeschlossen: d.abschliessen !== false };
   }
@@ -213,6 +238,20 @@ export function createUebergabe({ json, readJson, clean, logEvent, SITE_URL }) {
     if (!buf.length) return json(res, 400, { error: "Leere Datei" });
     if (buf.length > MAX) return json(res, 400, { error: "Größer als 45 MB" });
     const format = clean(d.format, 40), titel = clean(d.titel, 160) || name;
+    // Anleitung als Inhalt (JSON) → PDF im Reeder-Design
+    if (/\.anleitung\.json$/i.test(name)) {
+      let a; try { a = anleitungSaeubern(buf.toString("utf8")); } catch (e) { return json(res, 400, { error: `Anleitung ${name}: ${e.message}` }); }
+      const c = db.prepare("SELECT company, name FROM clients WHERE id = ?").get(pr.client_id) || {};
+      const pdf = await renderAnleitungPdf({ firma: firmaDaten(firmaVonProjekt(pr.id)), kunde: c.company || c.name || "", projekt: pr.title, a });
+      const pdfName = name.replace(/\.anleitung\.json$/i, ".pdf");
+      for (const alt of db.prepare("SELECT id, file_token FROM documents WHERE project_id = ? AND kind = 'Übergabe' AND file_name = ?").all(pr.id, pdfName)) {
+        await rm(path.join(DOC_DIR, alt.file_token), { force: true }); db.prepare("DELETE FROM documents WHERE id = ?").run(alt.id);
+      }
+      const tk = randomBytes(24).toString("hex"); await mkdir(DOC_DIR, { recursive: true }); await writeFile(path.join(DOC_DIR, tk), pdf);
+      const ra = db.prepare("INSERT INTO documents(client_id, project_id, kind, title, file_token, file_name, mime, bytes, verborgen, format) VALUES(?, ?, 'Übergabe', ?, ?, ?, 'application/pdf', ?, 1, ?)")
+        .run(pr.client_id, pr.id, clean(d.titel, 160) || a.titel, tk, pdfName, pdf.length, format || null);
+      return json(res, 201, { ok: true, id: Number(ra.lastInsertRowid), pdf: pdfName, seiten: null });
+    }
     // Gleiche Datei erneut hochgeladen → alte ersetzen
     for (const alt of db.prepare("SELECT id, file_token FROM documents WHERE project_id = ? AND kind = 'Übergabe' AND file_name = ?").all(pr.id, name)) {
       await rm(path.join(DOC_DIR, alt.file_token), { force: true }); db.prepare("DELETE FROM documents WHERE id = ?").run(alt.id);

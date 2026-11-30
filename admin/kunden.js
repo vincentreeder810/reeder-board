@@ -441,10 +441,12 @@
     p.docs = docs;
     const haupt = hauptSchritt(p);
     const hw = p.bereich === "hardware", web = !hw && (p.kind === "Website" || p.anfrage_art === "website"), W = web ? "Website" : p.kind === "App" ? "App" : "Anwendung";
-    const statusPill = p.status === "aktiv" ? `<span class="pill pill--aktiv">aktiv</span>` : `<span class="pill">${esc(p.status)}</span>`;
+    const zu = p.status === "abgeschlossen";
+    const statusPill = p.status === "aktiv" ? `<span class="pill pill--aktiv">aktiv</span>` : zu ? `<span class="pill pill--zu">✓ abgeschlossen</span>` : `<span class="pill">${esc(p.status)}</span>`;
     host.innerHTML = `
       <a class="back" href="#projekte">← Alle Projekte</a>
-      <div class="card phead">
+      <div class="card phead ${zu ? "phead--zu" : ""}">
+      ${zu ? `<div class="pzu"><span class="pzu__i" aria-hidden="true">✓</span><div><b>Projekt abgeschlossen${p.abgeschlossen_at ? ` am ${day(p.abgeschlossen_at)}` : ""}</b><small>Der Kunde sieht es im Portal als abgeschlossen. Neue Stände sind gesperrt.</small></div>${ME.owner ? `<button class="btn btn--ghost btn--sm" data-act="wiederOeffnen">Wieder öffnen</button>` : ""}</div>` : ""}
         <div class="khead__top">
           <div class="khead__id"><p class="kicker">${esc(p.kind || "Projekt")}${p.model ? " · " + esc(p.model) : ""}</p><h1>${esc(p.title)} ${statusPill}</h1>
             <p>für <a href="#kunden/${current.id}">${esc(current.company)}</a>${current.name ? " · " + esc(current.name) : ""} · seit ${day(p.created_at)}</p></div>
@@ -452,9 +454,9 @@
             ${haupt ? `<button class="btn btn--grad btn--sm" data-act="pHaupt" title="${esc(haupt.hint || "")}">${esc(haupt.l)}</button>` : ""}
             ${AKT.knopf("pKopf")}</div></div>
         <div class="pweb">${hw ? hwKopf(p) : liveV ? `<button class="btn btn--grad btn--sm" data-web="0">Aktuelle ${W} ansehen</button><a class="btn btn--ghost btn--sm" href="${esc(liveV.url)}" target="_blank" rel="noopener" title="Die ${W} ohne Board in einem neuen Tab öffnen – so, wie der Kunde sie sieht">↗ Neuer Tab</a><button class="btn btn--ghost btn--sm" data-web="1">Mit Anmerkungen${openAnns.length ? ` (${openAnns.length})` : ""}</button>` : p.prototypes.length ? `<button class="btn btn--ghost btn--sm" data-web="1">${W} ansehen</button>` : `<span class="pweb__leer">Noch keine ${W} hochgeladen</span>`}${ME.owner && p.bereich !== "hardware" ? `<button class="btn btn--ghost btn--sm" data-br="claude">Mit Claude arbeiten</button><button class="btn btn--ghost btn--sm" data-br="ordner" title="Projektordner auf deinem Rechner öffnen">Ordner öffnen</button>` : ""}${liveV ? `<span class="pweb__st">Beim Kunden: <b>Version ${liveV.version}</b> · online ${ago(liveV.created_at)}</span><button class="btn btn--ghost btn--sm" data-erneut data-art="stand" data-ref="${liveV.id}" data-url="/projects/${p.id}/stand/erneut" data-titel="Aktuellen Stand erneut schicken (Version ${liveV.version})" title="Wenn der Kunde sagt, er hat nichts bekommen">↻ Erneut schicken</button>` : ""}</div>
-        <div class="pphase" role="list" ${hw ? "hidden" : ""}>${PHASES.map((ph, k) => `<button type="button" data-act="setPhase" data-ph="${esc(ph)}" class="${k < p.phaseIndex ? "done" : k === p.phaseIndex ? "now" : ""}" title="Phase auf „${esc(ph)}“ setzen"><i></i><span>${esc(ph)}</span></button>`).join("")}</div>
+        <div class="pphase ${zu ? "pphase--zu" : ""}" role="list" ${hw ? "hidden" : ""}>${PHASES.map((ph, k) => `<button type="button" data-act="setPhase" data-ph="${esc(ph)}" class="${zu || k < p.phaseIndex ? "done" : k === p.phaseIndex ? "now" : ""}" title="Phase auf „${esc(ph)}“ setzen" ${zu ? "disabled" : ""}><i></i><span>${esc(ph)}</span></button>`).join("")}${zu ? `<span class="pphase__ende"><i></i><span>✓ Abgeschlossen</span></span>` : ""}</div>
       </div>
-      <div class="pgrid">
+      <div class="pgrid ${zu ? "pgrid--zu" : ""}">
         <div class="stack p-main">
           <div class="card pfrei" id="pFrei" hidden></div>
           ${hw ? `<div class="card hwkarte" id="pHw"></div>` : ""}
@@ -559,7 +561,7 @@
     const kunde = { t: "Kunde", items: [nachrichtProjekt(), { l: "Termin vereinbaren", fn: () => scheduleDialog(current.id, { project_id: p.id }) }, fragen ? { l: "Fragen senden", hint: "im Arbeitsbereich unten", fn: fragen } : null] };
     const projektG = { t: "Projekt", items: [{ l: "Bearbeiten", fn: a("editProject") }] };
     if (!ME.owner) return [kunde, projektG];
-    projektG.items.push(p.status === "anfrage" ? { l: "Als Auftrag übernehmen", fn: a("resume") } : p.status === "aktiv" ? { l: "Projekt pausieren", fn: a("pause") } : { l: "Projekt fortsetzen", fn: a("resume") },
+    projektG.items.push(p.status === "anfrage" ? { l: "Als Auftrag übernehmen", fn: a("resume") } : p.status === "aktiv" ? { l: "Projekt pausieren", fn: a("pause") } : p.status === "abgeschlossen" ? { l: "Wieder öffnen", hint: "steht danach wieder unter „Aktiv“", fn: a("wiederOeffnen") } : { l: "Projekt fortsetzen", fn: a("resume") },
       p.status === "aktiv" && !p.offer_net ? { l: "Zurück zur Anfrage", fn: a("zurAnfrage") } : null,
       p.status !== "abgeschlossen" ? { l: "Abschließen", hint: "steht danach unter „Abgeschlossen“", fn: a("finish") } : null);
     return [
@@ -1069,6 +1071,7 @@ Danach kann sich die Person mit derselben E-Mail-Adresse ganz neu anmelden.`, { 
     resume: async () => { if (project.status === "anfrage" && !(await UI.confirm("Das Projekt gilt dann als beauftragt und steht unter „Alle aktiven“. Normalerweise passiert das von selbst, wenn der Kunde das Angebot annimmt.", { title: "Ohne Angebot als Auftrag übernehmen?", ok: "Als Auftrag übernehmen" }))) return; return setProject({ status: "aktiv", notify: false }, "Projekt wieder aufgenommen"); },
     zurAnfrage: () => setProject({ status: "anfrage", notify: false }, "Wieder als Anfrage geführt"),
     finish: () => setProject({ status: "abgeschlossen", notify: true }, "Projekt abgeschlossen"),
+    wiederOeffnen: async () => { if (!(await UI.confirm("Das Projekt steht dann wieder unter „Aktiv“. Übergabe, Rechnungen und Dateien bleiben, wie sie sind.", { title: "Projekt wieder öffnen?", ok: "Wieder öffnen" }))) return; return setProject({ status: "aktiv", notify: false }, "Projekt wieder geöffnet"); },
     async deleteProject() { if (!(await UI.confirm("Zahlungsplan und Verlauf werden entfernt; Termine, Dokumente und Prototypen bleiben beim Kunden erhalten.", { title: `Projekt „${project.title}“ löschen?`, ok: "Löschen", danger: true }))) return; await api(`/projects/${project.id}`, { method: "DELETE", body: {} }); project = null; toast("Projekt gelöscht"); location.hash = "#projekte"; },
     addPay: a => (a.closest("form") || document).querySelector("#payRows").insertAdjacentHTML("beforeend", payRow({})),
     delPay: a => a.closest(".payrow").remove(),

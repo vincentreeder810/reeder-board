@@ -387,31 +387,45 @@
         <span class="pab__ws">${punkt(w.abgenommen, "Abgenommen")}${w.ohnePlan ? punkt(true, "Kein Zahlungsplan") : punkt(w.rechnung, w.nach === "rechnung" ? "Endrechnung verschickt" : "Endrechnung bezahlt")}${punkt(w.dateien, "Dateien da")}</span>
         <span class="pab__wie">Per ${[pl.chat ? "Chat" : "", pl.mail ? "Mail" : ""].filter(Boolean).join(" und ") || "– (nur freischalten)"}${pl.abschliessen ? " · Projekt wird danach abgeschlossen" : ""}</span>`;
     }
-    return AB.uebergabeBereit ? "Bereit – Dateien, Prüfbericht und Rechnung können raus." : `Leg fest, was der Kunde bekommt und wann. Die Übergabe geht dann von selbst raus (${nachText(AB.uebergabe_nach)}).`;
+    if (AB.uebergabeBereit || (AB.abgenommen_at && !AB.endzahlung)) return `${AB.bezahlt ? "Endrechnung bezahlt ✓ – " : ""}Bereit: Dateien, Prüfbericht${AB.endrechnung ? " und Rechnung" : ""} können sofort raus.`;
+    if (AB.bezahlt) return "Endrechnung bezahlt ✓ – die Übergabe geht raus, sobald das Projekt als abgenommen eingetragen ist.";
+    return `Leg fest, was der Kunde bekommt und wann. Die Übergabe geht dann von selbst raus (${nachText(AB.uebergabe_nach)}).`;
   }
   function ueAkt() {
     if (AB.uebergeben_at) return `<button class="btn btn--ghost btn--sm" data-ue="senden">Erneut senden</button>`;
     const jetzt = `<button class="btn btn--ghost btn--sm" data-ue="senden" ${UE?.dateien.length ? "" : "disabled title=\"Erst die Übergabe-Dateien vorbereiten\""}>Jetzt senden</button>`;
     if (UE?.plan) return `<button class="btn btn--ghost btn--sm" data-ue="festlegen">Ändern</button>${jetzt}<button class="link link--leise" data-ue="aufheben">aufheben</button>`;
+    const sofort = (AB.uebergabeBereit || (AB.abgenommen_at && !AB.endzahlung)) && UE?.dateien.length;
+    if (sofort) return `<button class="btn btn--grad btn--sm" data-ue="festlegen">Jetzt übergeben</button>`;
     return `<button class="btn btn--grad btn--sm" data-ue="festlegen">Übergabe festlegen</button>${jetzt}`;
   }
   function uebergabeFestlegen(pid, neu) {
     const pl = UE?.plan, z = AB.endzahlung, e = AB.endrechnung;
-    const d = modal(`<h2 class="span2">Übergabe festlegen</h2>
-      <p class="hint span2" style="margin:0">Wird gespeichert und geht automatisch an den Kunden, sobald das Projekt abgenommen ist, die Endrechnung passt und die Dateien da sind. Bis dahin sieht der Kunde nichts.</p>
+    const rechnungOk = !z || AB.bezahlt || (AB.uebergabe_nach === "rechnung" && e?.versandt);
+    const sofort = !!(AB.abgenommen_at && rechnungOk && UE?.dateien.length);
+    const wannHtml = AB.bezahlt ? `<p class="span2 pab__okbox">✓ Endrechnung bezahlt${AB.bezahlt_am ? ` am ${datum(AB.bezahlt_am)}` : ""}. ${sofort ? "Die Übergabe geht beim Klick auf „Jetzt übergeben“ sofort an den Kunden." : AB.abgenommen_at ? "Die Übergabe geht raus, sobald die Dateien da sind." : "Die Übergabe geht raus, sobald du das Projekt als abgenommen einträgst."}</p><input type="hidden" name="nach" value="${esc(AB.uebergabe_nach)}">`
+      : !z ? `<p class="span2 pab__okbox">Kein Zahlungsplan – es wird auf keine Rechnung gewartet.${sofort ? " Die Übergabe geht sofort an den Kunden." : ""}</p><input type="hidden" name="nach" value="${esc(AB.uebergabe_nach)}">`
+      : `<label class="span2">Wann senden?<select name="nach"><option value="zahlung" ${AB.uebergabe_nach === "zahlung" ? "selected" : ""}>Nach Zahlungseingang der Endrechnung</option><option value="rechnung" ${AB.uebergabe_nach === "rechnung" ? "selected" : ""}>Sobald die Endrechnung verschickt ist</option></select></label>`;
+    const d = modal(`<h2 class="span2">${sofort ? "Übergabe an den Kunden" : "Übergabe festlegen"}</h2>
+      <p class="hint span2" style="margin:0">${sofort ? "Alles erledigt: abgenommen, Rechnung in Ordnung, Dateien da. Wähle, was der Kunde bekommt – die Übergabe geht dann sofort raus." : "Wird gespeichert und geht automatisch an den Kunden, sobald das Projekt abgenommen ist, die Endrechnung passt und die Dateien da sind. Bis dahin sieht der Kunde nichts."}</p>
       <div class="span2 pue__liste pue__liste--modal"><b>Was der Kunde bekommt</b>${UE.katalog.map(x => `<label class="pue__o"><input type="checkbox" name="fmt" value="${esc(x.k)}" ${UE.gewaehlt.includes(x.k) ? "checked" : ""}><span><b>${esc(x.l)}</b>${x.h ? `<small>${esc(x.h)}</small>` : ""}</span></label>`).join("")}</div>
-      <label class="span2">Wann senden?<select name="nach"><option value="zahlung" ${AB.uebergabe_nach === "zahlung" ? "selected" : ""}>Nach Zahlungseingang der Endrechnung</option><option value="rechnung" ${AB.uebergabe_nach === "rechnung" ? "selected" : ""}>Sobald die Endrechnung verschickt ist</option></select></label>
+      ${wannHtml}
       <label class="span2">Persönliche Nachricht (optional, steht in Mail und Chat)<textarea name="nachricht" rows="3" placeholder="z. B. Vielen Dank für das Vertrauen – bei Fragen sind wir gern weiter für Sie da.">${esc(pl?.nachricht || "")}</textarea></label>
       ${KANAL.html({ modus: "haken", titel: "Dem Kunden schicken", mailText: "Abschluss-Mail, Endrechnung als PDF im Anhang", hinweis: "Die Dateien selbst liegen im Kundenportal unter Dokumente → Übergabe." })}
       <label class="check span2"><input type="checkbox" name="abschliessen" ${pl?.abschliessen === false ? "" : "checked"}> Projekt danach auf „Abgeschlossen“ setzen</label>
-      ${z && !e ? `<label class="check span2"><input type="checkbox" name="rechnung" checked> Danach gleich die Endrechnung erstellen (${esc(z.label)})</label>` : ""}
-      <div class="span2" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn--ghost" data-close>Abbrechen</button><button class="btn btn--grad">Festlegen</button></div>`);
+      ${z && !e && !AB.bezahlt ? `<label class="check span2"><input type="checkbox" name="rechnung" checked> Danach gleich die Endrechnung erstellen (${esc(z.label)})</label>` : ""}
+      <div class="span2" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn--ghost" data-close>Abbrechen</button><button class="btn btn--grad">${sofort ? "Jetzt übergeben" : "Festlegen"}</button></div>`);
     if (pl) { const f = d.f; const setze = (n, v) => { const x = f.querySelector(`[name="${n}"]`); if (x && x.type === "checkbox") x.checked = v; }; setze("k_chat", pl.chat); setze("k_mail", pl.mail); }
     d.f.addEventListener("submit", async ev => { ev.preventDefault(); const k = d.f.querySelector("button:not([data-close])"), w = KANAL.werte(d.f); k.disabled = true;
       const formate = [...d.f.querySelectorAll("[name=fmt]:checked")].map(x => x.value);
       if (!formate.length) { d.fail("Bitte mindestens eine Datei auswählen."); k.disabled = false; return; }
       try {
         await api(`/projects/${pid}/uebergabe`, { method: "POST", body: { formate } });
+        if (sofort) {   // Alles erfüllt: direkt senden statt vormerken
+          const r = await api(`/projects/${pid}/uebergabe/senden`, { method: "POST", body: { chat: w.chat, mail: w.mail, erinnern: w.erinnern, nachricht: d.f.nachricht.value, abschliessen: d.f.abschliessen.checked } });
+          d.close(); toast(`Übergabe gesendet · ${r.dateien} Datei${r.dateien === 1 ? "" : "en"} freigeschaltet${w.mail ? (r.mailed === false ? " · Mail im Postausgang" : " · Mail ist raus") : ""}${r.abgeschlossen ? " · Projekt abgeschlossen" : ""}`);
+          return window.KUNDEN?.openProjectPage(+pid, true);
+        }
         await api(`/projects/${pid}/uebergabe/festlegen`, { method: "POST", body: { nach: d.f.nach.value, chat: w.chat, mail: w.mail, erinnern: w.erinnern, nachricht: d.f.nachricht.value, abschliessen: d.f.abschliessen.checked } });
         const mitRechnung = d.f.rechnung?.checked;
         d.close(); toast(`Übergabe festgelegt – geht automatisch raus, ${nachText(d.f.nach.value)}.`);
@@ -430,6 +444,7 @@
       ${UE.dateien.length ? `<ul class="pue__d">${UE.dateien.map(d => `<li><a href="${d.url}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small>${esc(d.file_name)} · ${groesse(d.bytes)}${d.format ? ` · ${esc(lab(d.format))}` : ""}</small></a><span class="pue__vis">${d.verborgen ? "für den Kunden noch verborgen" : "beim Kunden"}</span><button type="button" class="link link--leise" data-ue-weg="${d.id}" title="Datei entfernen">✕</button></li>`).join("")}</ul>` : ""}
       <div class="pue__a"><button type="button" class="btn btn--${UE.dateien.length ? "ghost" : "grad"} btn--sm" data-ue="vorbereiten">${UE.dateien.length ? "Neu vorbereiten lassen" : "Übergabe vorbereiten (Claude)"}</button></div></div>`;
   }
+  const datum = s => C.fmt(String(s).includes("T") ? s : String(s).replace(" ", "T") + (String(s).length > 10 ? "Z" : "T12:00:00Z"), { day: "numeric", month: "long", year: "numeric" });
   const euroN = c => (Number(c || 0) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const tagZeit = s => C.fmt(String(s).includes("T") ? s : String(s).replace(" ", "T") + "Z", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   async function abschluss(p) {
@@ -438,12 +453,21 @@
     AB = await api(`/projects/${p.id}/abschluss`).catch(() => null); if (!AB) return;
     UE = await api(`/projects/${p.id}/uebergabe`).catch(() => null);
     box.hidden = false; box.dataset.pid = p.id; box.dataset.cid = p.client_id;
+    box.classList.toggle("pab--zu", AB.status === "abgeschlossen");
+    if (AB.status === "abgeschlossen") {
+      const chip = (ok, t) => `<span class="pab__zc ${ok ? "pab__zc--ok" : ""}">${ok ? "✓" : "–"} ${t}</span>`;
+      box.innerHTML = `<div class="pab__zu"><span class="pab__zi" aria-hidden="true">✓</span>
+        <div class="pab__zm"><b>Projekt abgeschlossen${AB.abgeschlossen_at ? ` am ${datum(AB.abgeschlossen_at)}` : ""}</b>
+          <span class="pab__zcs">${chip(!!AB.abgenommen_at, "Abgenommen")}${AB.endzahlung ? chip(AB.bezahlt, AB.bezahlt ? "Endrechnung bezahlt" : "Endrechnung noch offen") : ""}${chip(!!AB.uebergeben_at, AB.uebergeben_at ? `Übergeben am ${datum(AB.uebergeben_at)}` : "Keine Übergabe gesendet")}</span></div>
+        <div class="pab__za">${UE?.dateien?.length ? `<button class="btn btn--ghost btn--sm" data-ue="senden">${AB.uebergeben_at ? "Übergabe erneut senden" : "Übergabe senden"}</button>` : ""}<button class="btn btn--ghost btn--sm" data-ab="wiederoeffnen">Wieder öffnen</button></div></div>`;
+      return;
+    }
     const sw = AB.bereich === "software", jetzt = Date.now();
     const abn = AB.abnahme[0], inst = AB.installation[0];
     const terminText = t => t ? `${Date.parse(t.start) > jetzt ? "geplant" : "war"} am ${tagZeit(t.start)} Uhr` : "";
     const e = AB.endrechnung, z = AB.endzahlung;
     // Stand je Schritt: fertig / dran / später
-    const s1 = abn && Date.parse(abn.start) <= jetzt ? "ok" : "dran";
+    const s1 = (abn && Date.parse(abn.start) <= jetzt) || AB.abgenommen_at ? "ok" : "dran";
     const s2 = AB.abgenommen_at ? "ok" : (abn ? "dran" : "spaeter");
     const s3 = !z ? (AB.abgenommen_at ? "dran" : "spaeter") : (z.status === "bezahlt" ? "ok" : e?.versandt ? "warte" : AB.abgenommen_at ? "dran" : "spaeter");
     const s4 = AB.uebergabeBereit ? "dran" : "spaeter";
@@ -461,8 +485,8 @@
     box.innerHTML = `<details class="pab__auf" ${offen ? "open" : ""}><summary class="pab__sum"><span><b>Abschluss</b><small>${fertig ? `${fertig} von 3 erledigt` : "Abnahme, Endrechnung und Übergabe an den Kunden"}</small></span><svg class="pb__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
       <ol class="pab__l">
         ${schritt(s1, sw ? "Abnahme- oder Installationstermin" : "Abnahmetermin",
-          abn ? terminText(abn) : inst ? `Installation ${terminText(inst)}` : "Mit dem Kunden gemeinsam durchgehen und abnehmen.",
-          `<button class="btn btn--${abn ? "ghost" : "grad"} btn--sm" data-ab="termin" data-typ="abnahme">${abn ? "Neuer Termin" : "Abnahmetermin vereinbaren"}</button>${sw ? `<button class="btn btn--ghost btn--sm" data-ab="termin" data-typ="installation">Installation</button>` : ""}`)}
+          abn ? terminText(abn) : inst ? `Installation ${terminText(inst)}` : AB.abgenommen_at ? "Ohne eigenen Termin abgenommen." : "Mit dem Kunden gemeinsam durchgehen und abnehmen.",
+          AB.abgenommen_at && !abn && !inst ? "" : `<button class="btn btn--${abn ? "ghost" : "grad"} btn--sm" data-ab="termin" data-typ="abnahme">${abn ? "Neuer Termin" : "Abnahmetermin vereinbaren"}</button>${sw ? `<button class="btn btn--ghost btn--sm" data-ab="termin" data-typ="installation">Installation</button>` : ""}`)}
         ${schritt(s2, "Abgenommen", AB.abgenommen_at ? `am ${tagZeit(AB.abgenommen_at)} Uhr · eingetragen von ${esc(AB.abgenommen_von || "")}` : "Trag ein, wenn der Kunde das Ergebnis abgenommen hat.",
           AB.abgenommen_at ? `<button class="link link--leise" data-ab="zurueck">zurücknehmen</button>` : `<button class="btn btn--${s2 === "dran" ? "grad" : "ghost"} btn--sm" data-ab="abgenommen">Als abgenommen eintragen</button>`)}
         ${schritt(s3, "Endrechnung", endText, endAkt)}
@@ -490,6 +514,10 @@
       if (b.dataset.ab === "abgenommen") {
         if (!(await UI.confirm("Der Kunde sieht im Kundenportal, dass das Projekt abgenommen ist. Danach folgt die Endrechnung.", { title: "Projekt als abgenommen eintragen?", ok: "Abgenommen" }))) return;
         await api(`/projects/${pid}/abschluss`, { method: "POST", body: { aktion: "abgenommen" } }); toast("Als abgenommen eingetragen"); return neu();
+      }
+      if (b.dataset.ab === "wiederoeffnen") {
+        if (!(await UI.confirm("Das Projekt steht dann wieder unter „Aktiv“. Übergabe, Rechnungen und Dateien bleiben, wie sie sind.", { title: "Projekt wieder öffnen?", ok: "Wieder öffnen" }))) return;
+        await api(`/projects/${pid}`, { method: "PATCH", body: { status: "aktiv", notify: false } }); toast("Projekt wieder geöffnet"); return window.KUNDEN?.openProjectPage(pid, true);
       }
       if (b.dataset.ab === "zurueck") {
         if (!(await UI.confirm("Die Abnahme wird wieder entfernt.", { title: "Abnahme zurücknehmen?", ok: "Zurücknehmen" }))) return;
