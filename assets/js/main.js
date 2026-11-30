@@ -37,7 +37,11 @@ $("#burger")?.addEventListener("click", () => {
   $("#burger").setAttribute("aria-expanded", open);
 });
 // Handy-Menü: nach dem Antippen eines Links schließen (wichtig bei Sprüngen innerhalb derselben Seite); immer nur eine Gruppe offen
-$$(".nav__mobile a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("is-open"); $("#burger")?.setAttribute("aria-expanded", false); }));
+const menuZu = () => { nav.classList.remove("is-open"); $("#burger")?.setAttribute("aria-expanded", false); };
+$$(".nav__mobile a").forEach(a => a.addEventListener("click", menuZu));
+// Escape und Tippen außerhalb des Menüs schließen es ebenfalls
+addEventListener("keydown", e => { if (e.key === "Escape" && nav?.classList.contains("is-open")) { menuZu(); $("#burger")?.focus(); } });
+document.addEventListener("click", e => { if (nav?.classList.contains("is-open") && !nav.contains(e.target)) menuZu(); });
 $$(".mnav").forEach(d => d.addEventListener("toggle", () => { if (d.open) $$(".mnav").forEach(x => { if (x !== d) x.open = false; }); }));
 // Aufklapper am Desktop: nach einem Klick auf einen Unterpunkt wieder schließen, auch wenn die Maus noch darüber steht
 $$(".nav__drop a").forEach(a => a.addEventListener("click", () => { const it = a.closest(".nav__item"); it.classList.add("is-zu"); a.blur(); it.addEventListener("mouseleave", () => it.classList.remove("is-zu"), { once: true }); }));
