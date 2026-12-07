@@ -90,6 +90,16 @@ Der Inhaber entwickelt seine Ideen am liebsten im Gespräch und spricht seine Na
 - Auf dem Handy zuerst prüfen: gut lesbar, nichts ragt seitlich heraus, Schaltflächen gut zu treffen. Bilder klein halten.
 - Keine Zugangsdaten, Schlüssel oder persönlichen Daten in die Dateien schreiben.
 
+## Vorschau ohne Anmeldung (Apps und Web-Apps mit Login)
+
+Inhaber und Kunde schauen sich jeden Stand im Board bzw. Kundenportal an. Hat die App eine Anmeldung, sollen sie dort **nicht** erst ein Konto anlegen oder sich anmelden müssen.
+
+- Das Board setzt in jeder Vorschau vor dem ersten Skript \`window.REEDER_VORSCHAU = true\` (und \`<html data-reeder-vorschau="1">\`). In der Fassung, die der Kunde am Ende bekommt, gibt es das nicht.
+- Ist \`window.REEDER_VORSCHAU\` gesetzt, überspringt die App Anmeldung und Registrierung und startet direkt angemeldet mit einem Vorschau-Konto und glaubwürdigen Beispieldaten (deutlich als Beispiel erkennbar, keine echten Personen).
+- Hat die App mehrere Rollen (z. B. Inhaberin und Angestellte), zeig in der Vorschau oben einen kleinen, dezenten Umschalter „Ansicht als: …“, der sofort die Rolle wechselt. Abmelden führt in der Vorschau zurück zur Startansicht der Rolle, nicht zum Login.
+- Die echte Anmeldung bleibt vollständig im Code und funktioniert ohne das Kennzeichen ganz normal. Keine Hintertür über URL-Parameter oder versteckte Knöpfe.
+- Gilt für jedes Projekt mit Anmeldung, auch für bereits laufende: Bau es beim nächsten Stand ein, wenn es noch fehlt, und sag es dem Inhaber.
+
 ## Anmerkungen aus dem Board (anmerkungen.md)
 
 Kunde und Inhaber pinnen im Board Anmerkungen direkt an die Website. Alle offenen stehen in \`anmerkungen.md\` – mit Seite, Stelle, Text und, wenn vorhanden, dem genauen Änderungswunsch. Die Datei ist immer aktuell; lies sie zu Beginn jeder Sitzung und wenn der Inhaber von „den Anmerkungen“ spricht. Er muss sie dir nicht diktieren.
