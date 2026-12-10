@@ -8,9 +8,11 @@ import { firmaDaten } from "./firmen.mjs";   // firmen.mjs importiert nur db.mjs
   const oc = db.prepare("PRAGMA table_info(outbox)").all().map(c => c.name);
   if (!oc.includes("html")) db.exec("ALTER TABLE outbox ADD COLUMN html TEXT");
   if (!oc.includes("art")) db.exec("ALTER TABLE outbox ADD COLUMN art TEXT");
+  if (!oc.includes("anhaenge")) db.exec("ALTER TABLE outbox ADD COLUMN anhaenge TEXT");   // Namen der Anhänge (JSON), Inhalt wird nicht gespeichert
 }
-const protokoll = (to, subject, text, html, status, error = null, art = null) =>
-  db.prepare("INSERT INTO outbox(to_addr, subject, body, html, status, error, art) VALUES(?, ?, ?, ?, ?, ?, ?)").run(to, subject, text, html, status, error, art);
+const protokoll = (to, subject, text, html, status, error = null, art = null, anhaenge = null) =>
+  db.prepare("INSERT INTO outbox(to_addr, subject, body, html, status, error, art, anhaenge) VALUES(?, ?, ?, ?, ?, ?, ?, ?)").run(to, subject, text, html, status, error, art, anhaenge);
+const anhangNamen = a => Array.isArray(a) && a.length ? JSON.stringify(a.map(x => x?.filename || "Anhang")) : null;
 
 let transporter = null, smtpReady = false, smtpHost = null;
 // SMTP-Zugang: zuerst aus den Einstellungen im Admin-Board, sonst aus der .env
@@ -65,14 +67,31 @@ export async function sendMail({ to, subject, text, html, knopf, attachments, ar
   if (!fassung) { try { fassung = mailHtml({ subject, text, knopf, firma: f, an }); } catch (e) { console.warn("E-Mail: HTML-Fassung nicht erzeugt –", e.message); } }
   text = ohneSternchen(text);   // Klartext ohne **Markierungen**
   if (an !== "team") text = `${text.replace(/\s+$/, "")}\n\n—\n${NICHT_ANTWORTEN}`;   // Kundenmails: gleiche Zeile wie im HTML-Fuß
-  if (!smtpReady) { protokoll(to, subject, text, fassung, "nicht versendet – SMTP nicht eingerichtet", null, art || null); return false; }
+  const anh = anhangNamen(attachments);
+  if (!smtpReady) { protokoll(to, subject, text, fassung, "nicht versendet – SMTP nicht eingerichtet", null, art || null, anh); return false; }
   try {
     await transporter.sendMail({ from: von, to, subject, text, ...(fassung ? { html: fassung } : {}), attachments });
-    protokoll(to, subject, text, fassung, "versendet", null, art || null);
+    protokoll(to, subject, text, fassung, "versendet", null, art || null, anh);
     return true;
   } catch (e) {
-    protokoll(to, subject, text, fassung, "fehlgeschlagen", String(e.message || e), art || null);
+    protokoll(to, subject, text, fassung, "fehlgeschlagen", String(e.message || e), art || null, anh);
     return false;
+  }
+}
+
+/** Eine Mail aus dem Postausgang genau so noch einmal senden (Betreff, Text, gestaltete Fassung). Anhänge sind nicht gespeichert
+ *  und gehen nicht mit – sie liegen im Kundenportal. Wird als neuer Eintrag protokolliert. */
+export async function erneutSenden(id) {
+  const row = db.prepare("SELECT * FROM outbox WHERE id = ?").get(id); if (!row) return { ok: false, fehler: "Diese Mail gibt es nicht (mehr)." };
+  const cfg = getSetting("mail", DEFAULT_MAIL), von = `"${String(cfg.fromName).replace(/["\r\n]/g, "")}" <${cfg.fromAddress}>`;
+  if (!smtpReady) { protokoll(row.to_addr, row.subject, row.body, row.html, "nicht versendet – SMTP nicht eingerichtet (erneut)", null, row.art); return { ok: false, status: "nicht versendet", fehler: "Der Mailversand ist nicht eingerichtet – die Mail liegt im Postausgang." }; }
+  try {
+    await transporter.sendMail({ from: von, to: row.to_addr, subject: row.subject, text: row.body, ...(row.html ? { html: row.html } : {}) });
+    protokoll(row.to_addr, row.subject, row.body, row.html, "versendet (erneut)", null, row.art);
+    return { ok: true, status: "versendet (erneut)" };
+  } catch (e) {
+    protokoll(row.to_addr, row.subject, row.body, row.html, "fehlgeschlagen (erneut)", String(e.message || e), row.art);
+    return { ok: false, status: "fehlgeschlagen", fehler: String(e.message || e) };
   }
 }
 

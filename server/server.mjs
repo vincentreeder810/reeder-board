@@ -38,6 +38,7 @@ import { createVersand, erinnerungenStarten } from "./versand.mjs";
 import { createAbschluss } from "./abschluss.mjs";
 import { createUebergabe } from "./uebergabe.mjs";
 import { createMitglieder } from "./mitglieder.mjs";
+import { createKundenmails } from "./kundenmails.mjs";
 import { createNeuigkeiten, wer, anzahlProjekte } from "./neuigkeiten.mjs";
 import { createMailVorschau } from "./mail-vorschau.mjs";
 // Cookie-Name je Instanz (Demo-Board läuft parallel auf demselben localhost)
@@ -127,6 +128,7 @@ portal.extend(workspace.portal);   // Rückfragen im Kundenportal beantworten
 const versand = createVersand({ json, readJson, SITE_URL });   // Versandprotokoll, erneut schicken
 const abschluss = createAbschluss({ json, readJson, logEvent: portal.logEvent });   // Abnahme, Endrechnung, Übergabe
 const neuigkeiten = createNeuigkeiten({ json, readJson });   // Neues je Projekt seit dem letzten Besuch
+const kundenmails = createKundenmails({ json });   // Mails an den Kunden je Kunde, erneut senden
 const mitglieder = createMitglieder({ json, readJson, clean, isEmail, logEvent: (...a) => portal.logEvent(...a), portalUrl: `${SITE_URL}/portal/` });   // weitere Personen beim Kunden
 const uebergabe = createUebergabe({ json, readJson, clean, logEvent: portal.logEvent, SITE_URL });                         // Übergabe-Dateien (über Claude und die Brücke)
 erinnerungenStarten(SITE_URL);                                  // E-Mail nur, wenn eine Chat-Karte ungelesen bleibt
@@ -491,6 +493,7 @@ async function adminApi(req, res, url) {
   if (p.startsWith("/contracts")) { const r = await contracts.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/(arbeitsplatz|tasks|timer|time|zeiten)(\/|$)|^\/projects\/\d+\/(tasks|time)$|^\/annotations\/\d+\/task$|^\/appointments\/\d+\/tasks$/.test(p)) { const r = await work.api(req, res, url, p, m, user); if (r !== null) return; }
   // Vorschau aller Mail-Vorlagen und der HTML-Fassung versendeter Mails (Einstellungen → E-Mail, Postausgang)
+  if (/^\/clients\/\d+\/mails$/.test(p) || /^\/postausgang\/\d+\/erneut$/.test(p)) { const r = await kundenmails.admin(req, res, p, m, user); if (r !== null) return; }
   if (p.startsWith("/mail-vorlagen") || p.startsWith("/postausgang/")) { const r = await mailVorschau.admin(req, res, p, m, user); if (r !== null) return; }
   if (p.startsWith("/covered")) { if (!owner) return json(res, 403, { error: "Nur für Inhaber." }); const r = await covered.api(req, res, p, m); if (r !== null) return; }
   if (p === "/vorab" || /^\/vorab\/(\d+\/neu|kunde\/\d+)$/.test(p)) { if (!owner) return json(res, 403, { error: "Nur für Inhaber." }); const r = await vorab.admin(req, res, p, m); if (r !== null) return; }

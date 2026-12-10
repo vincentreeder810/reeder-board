@@ -204,8 +204,38 @@
   window.addEventListener("hashchange", () => { if (location.hash.startsWith("#software")) vereinbarungenAlle(); });
   if (location.hash.startsWith("#software")) setTimeout(vereinbarungenAlle, 700);
 
+  /* ---------- Cockpit: Mini-Kalender (Monat, Punkte an Tagen mit Terminen, Klick zeigt den Tag) ---------- */
+  const MK = { monat: null, tag: null, daten: null };
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  async function miniKalender(verschieben = 0) {
+    const box = $("#ckKal"); if (!box) return;
+    const heute = new Date(); if (!MK.monat) MK.monat = new Date(heute.getFullYear(), heute.getMonth(), 1);
+    if (verschieben) { MK.monat = new Date(MK.monat.getFullYear(), MK.monat.getMonth() + verschieben, 1); MK.tag = null; }
+    const m = MK.monat, start = new Date(m.getFullYear(), m.getMonth(), 1), ende = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+    if (!verschieben || !MK.daten || MK.daten.key !== ymd(start)) {
+      const r = await api(`/kalender?from=${ymd(start)}&to=${ymd(ende)}`).catch(() => ({ events: [] }));
+      MK.daten = { key: ymd(start), events: r.events || [] };
+    }
+    const proTag = {}; for (const ev of MK.daten.events) (proTag[ymd(new Date(ev.start))] ||= []).push(ev);
+    if (!MK.tag) MK.tag = m.getMonth() === heute.getMonth() && m.getFullYear() === heute.getFullYear() ? ymd(heute) : null;
+    const versatz = (start.getDay() + 6) % 7, tage = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    let zellen = ""; for (let i = 0; i < versatz; i++) zellen += `<span></span>`;
+    for (let t = 1; t <= tage; t++) { const k = ymd(new Date(m.getFullYear(), m.getMonth(), t)), n = (proTag[k] || []).length;
+      zellen += `<button type="button" data-mk-tag="${k}" class="${k === ymd(heute) ? "heute" : ""} ${k === MK.tag ? "on" : ""} ${n ? "hat" : ""}" title="${n ? `${n} Termin${n === 1 ? "" : "e"}` : ""}">${t}${n ? `<i>${n > 3 ? "•••" : "•".repeat(n)}</i>` : ""}</button>`; }
+    const tagListe = MK.tag ? (proTag[MK.tag] || []) : [];
+    box.innerHTML = `<div class="mkal__kopf"><button type="button" class="mkal__nav" data-mk="-1" aria-label="Voriger Monat">‹</button><b>${C.fmt(start.toISOString(), { month: "long", year: "numeric" })}</b><button type="button" class="mkal__nav" data-mk="1" aria-label="Nächster Monat">›</button><a class="link link--leise" href="#termine">Kalender öffnen</a></div>
+      <div class="mkal__wt">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(w => `<span>${w}</span>`).join("")}</div>
+      <div class="mkal__grid">${zellen}</div>
+      ${MK.tag ? `<div class="mkal__tag"><small>${C.fmt(MK.tag + "T12:00:00Z", { weekday: "long", day: "numeric", month: "long" })}</small>${tagListe.length ? tagListe.map(ev => `<a class="mkal__ev ${ev.tentative ? "mkal__ev--frei" : ""}" href="${ev.client?.id ? `#kunden/${ev.client.id}/termine` : "#termine"}"><b>${C.fmt(ev.start, { hour: "2-digit", minute: "2-digit" })}</b><span>${esc(ev.title)}${ev.client?.company ? ` · ${esc(ev.client.company)}` : ""}</span></a>`).join("") : `<p>Keine Termine.</p>`}</div>` : ""}`;
+  }
+  document.addEventListener("click", e => {
+    const n = e.target.closest("#ckKal [data-mk]"); if (n) return miniKalender(+n.dataset.mk);
+    const t = e.target.closest("#ckKal [data-mk-tag]"); if (t) { MK.tag = t.dataset.mkTag; return miniKalender(0.0001 * 0); }
+  });
+
   /* ---------- Cockpit ---------- */
   async function cockpit() {
+    miniKalender().catch(() => {});
     const o = await api("/cockpit");
     const h = new Date().getHours();
     $("#hello").textContent = `${h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend"}, ${o.name}.`;
@@ -419,6 +449,7 @@
     modal(`<h2>Auftrag starten · ${esc(c.company)}</h2>
       <ol class="steps3"><li><b>Kunde</b><span>${esc(c.name)} bekommt Zugang zum Kundenportal</span></li><li><b>Projekt</b><span>wird angelegt – mit Auftragswert</span></li><li><b>Team</b><span>wer setzt es um?</span></li></ol>
       <label>Projekttitel<input name="title" required maxlength="160" placeholder="z. B. ${esc((L.kinds || "Web-App").split(/,\s*/)[0])} für ${esc(c.company)}"></label>
+      <div class="field"><span>Bereich</span>${DD.html("so-bereich", [{ v: "software", l: "Software – digitale Lösung" }, { v: "hardware", l: "Hardware – physisches Produkt" }], /hardware/i.test(L.kinds || "") ? "hardware" : "software", { field: "bereich" })}</div>
       <div class="two"><label>Art<input name="kind" value="${esc((L.kinds || "").split(/,\s*/)[0] || "")}" placeholder="z. B. Web-App"></label>
         <div class="field"><span>Modell</span>${DD.html("so-model", [{ v: "", l: "– noch offen –" }, ...MODELS.map(m => ({ v: m, l: m }))], "", { field: "model" })}</div></div>
       <div class="two"><label>Auftragswert netto (€)<input name="offer_net" inputmode="decimal" placeholder="${L.budget ? esc(L.budget) : "z. B. 24.000"}"></label>
@@ -429,7 +460,7 @@
         const ids = $$(".asg input:checked", f).map(i => +i.value);
         if (!ids.length && !(await UI.confirm("Das Projekt erscheint dann unter „Nicht zugewiesen“, bis jemand zugewiesen ist.", { title: "Ohne Team starten?", ok: "Ohne Team starten" }))) throw new Error("Bitte wählen Sie, wer das Projekt umsetzt.");
         const r = await api(`/clients/${c.id}/stage`, { method: "PATCH", body: { stage: "mandant", sendInvite: f.invite.checked } });
-        const p = await api(`/clients/${c.id}/projects`, { method: "POST", body: { title: f.title.value, kind: f.kind.value, model: f.model.value, phase: f.phase.value, description: "", notify: false } });
+        const p = await api(`/clients/${c.id}/projects`, { method: "POST", body: { title: f.title.value, bereich: f.bereich.value, kind: f.kind.value, model: f.model.value, phase: f.phase.value, description: "", notify: false } });
         if (f.offer_net.value.trim()) await api(`/projects/${p.id}`, { method: "PATCH", body: { offer_net: f.offer_net.value.trim(), notify: false } });
         if (ids.length) await api(`/projects/${p.id}/members`, { method: "PUT", body: { user_ids: ids } });
         window.updateBadges?.(); location.hash = `#projekte/${p.id}`;

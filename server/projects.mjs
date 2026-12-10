@@ -295,7 +295,7 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
         const d = await readJson(req), title = clean(d.title, 160);
         if (!title) return json(res, 400, { error: "Bitte einen Projektnamen angeben." });
         const r = db.prepare("INSERT INTO projects(client_id, title, kind, description, model, phase, bereich) VALUES(?,?,?,?,?,?,?)")
-          .run(c.id, title, clean(d.kind, 80), clean(d.description, 4000), clean(d.model, 80), pick(d.phase, PHASES, PHASES[0]), d.bereich === "hardware" ? "hardware" : "software");
+          .run(c.id, title, clean(d.kind, 80), clean(d.description, 4000), clean(d.model, 80), pick(d.phase, PHASES, PHASES[0]), d.bereich === "hardware" || (!d.bereich && /hardware/i.test(String(d.kind || ""))) ? "hardware" : "software");
         logEvent(c.id, r.lastInsertRowid, "projekt", "Projekt gestartet", title, d.notify !== false);
         return json(res, 201, projectOut(db.prepare("SELECT * FROM projects WHERE id = ?").get(r.lastInsertRowid)));
       }
@@ -412,7 +412,7 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
       if (m === "GET") return json(res, 200, strip({ ...projectDetail(pr, base, true), members: members(pr.id) }));
       if (m === "PATCH") {
         const d = await readJson(req);
-        if (dev) for (const k of ["offer_net", "vat_rate", "conditions", "payments", "status"]) delete d[k];   // Entwickler ändern keine Finanzen/Status
+        if (dev) for (const k of ["offer_net", "vat_rate", "conditions", "payments", "status", "bereich"]) delete d[k];   // Entwickler ändern keine Finanzen/Status
         const next = { title: clean(d.title, 160) || pr.title, kind: d.kind !== undefined ? clean(d.kind, 80) : pr.kind, description: d.description !== undefined ? clean(d.description, 4000) : pr.description,
           phase: pick(d.phase, PHASES, pr.phase), model: d.model !== undefined ? clean(d.model, 80) : pr.model, status: pick(d.status, STATUSES, pr.status),
           offer_net: d.offer_net !== undefined ? cents(d.offer_net) : pr.offer_net, vat_rate: d.vat_rate !== undefined ? Math.min(30, Math.max(0, +d.vat_rate || 0)) : pr.vat_rate,
@@ -420,6 +420,10 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
         db.prepare("UPDATE projects SET title=?, kind=?, description=?, phase=?, model=?, status=?, offer_net=?, vat_rate=?, conditions=?, updated_at=datetime('now') WHERE id=?")
           .run(next.title, next.kind, next.description, next.phase, next.model, next.status, next.offer_net, next.vat_rate, next.conditions, pr.id);
         const nf = d.notify !== false;
+        if ((d.bereich === "hardware" || d.bereich === "software") && d.bereich !== (pr.bereich || "software")) {
+          db.prepare("UPDATE projects SET bereich = ? WHERE id = ?").run(d.bereich, pr.id);
+          logEvent(pr.client_id, pr.id, "projekt", d.bereich === "hardware" ? "Als Hardware-Projekt geführt" : "Als Software-Projekt geführt", "", false);
+        }
         if (next.phase !== pr.phase) logEvent(pr.client_id, pr.id, "phase", `Neue Phase: ${next.phase}`, "", nf);
         if (next.status !== pr.status) logEvent(pr.client_id, pr.id, "status", next.status === "aktiv" ? "Projekt wieder aufgenommen" : `Projekt ${next.status}`, "", nf);
         if (next.status !== pr.status) try { db.prepare("UPDATE projects SET abgeschlossen_at = CASE WHEN ? = 'abgeschlossen' THEN datetime('now') ELSE NULL END WHERE id = ?").run(next.status, pr.id); } catch {}

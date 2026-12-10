@@ -458,6 +458,7 @@
         <div class="pweb">${hw ? hwKopf(p) : liveV ? `<button class="btn btn--grad btn--sm" data-web="0">Aktuelle ${W} ansehen</button><a class="btn btn--ghost btn--sm" href="${esc(liveV.url)}" target="_blank" rel="noopener" title="Die ${W} ohne Board in einem neuen Tab öffnen – so, wie der Kunde sie sieht">↗ Neuer Tab</a><button class="btn btn--ghost btn--sm" data-web="1">Mit Anmerkungen${openAnns.length ? ` (${openAnns.length})` : ""}</button>` : p.prototypes.length ? `<button class="btn btn--ghost btn--sm" data-web="1">${W} ansehen</button>` : `<span class="pweb__leer">Noch keine ${W} hochgeladen</span>`}${ME.owner && p.bereich !== "hardware" ? `<button class="btn btn--ghost btn--sm" data-br="claude">Mit Claude arbeiten</button><button class="btn btn--ghost btn--sm" data-br="ordner" title="Projektordner auf deinem Rechner öffnen">Ordner öffnen</button>` : ""}${liveV ? `<span class="pweb__st">Beim Kunden: <b>Version ${liveV.version}</b> · online ${ago(liveV.created_at)}</span><button class="btn btn--ghost btn--sm" data-erneut data-art="stand" data-ref="${liveV.id}" data-url="/projects/${p.id}/stand/erneut" data-titel="Aktuellen Stand erneut schicken (Version ${liveV.version})" title="Wenn der Kunde sagt, er hat nichts bekommen">↻ Erneut schicken</button>` : ""}</div>
         <div class="pphase ${zu ? "pphase--zu" : ""}" role="list" ${hw ? "hidden" : ""}>${PHASES.map((ph, k) => `<button type="button" data-act="setPhase" data-ph="${esc(ph)}" class="${zu || k < p.phaseIndex ? "done" : k === p.phaseIndex ? "now" : ""}" title="Phase auf „${esc(ph)}“ setzen" ${zu ? "disabled" : ""}><i></i><span>${esc(ph)}</span></button>`).join("")}${zu ? `<span class="pphase__ende"><i></i><span>✓ Abgeschlossen</span></span>` : ""}</div>
       </div>
+      ${ME.owner && /hardware/i.test(p.kind || "") !== hw ? `<div class="card pbereich"><b>Art „${esc(p.kind || "–")}“, aber als ${hw ? "Hardware" : "Software"}-Projekt geführt.</b><span>Davon hängt ab, welche Seite, welcher Projektordner und welche Anleitung Claude bekommt.</span><button class="btn btn--grad btn--sm" data-act="setBereich" data-bereich="${hw ? "software" : "hardware"}">Als ${hw ? "Software" : "Hardware"}-Projekt führen</button></div>` : ""}
       <div class="pgrid ${zu ? "pgrid--zu" : ""}">
         <div class="stack p-main">
           <div class="card pneuk" id="pNeu" hidden></div>
@@ -477,6 +478,7 @@
                 <div class="acts"><button class="btn btn--sm" data-act="jump" data-id="${a.id}">Zur Stelle</button><button class="btn btn--ghost btn--sm" data-act="toggleAnn" data-id="${a.id}" data-s="erledigt">Wieder öffnen</button></div></div>`).join("")}</div>`, "erledigte")}
           </div>
           <div class="card ws" id="pWs" hidden></div>
+          <div class="card" id="pMails" hidden></div>
           <div class="card pchat" id="pChat" hidden></div>
           <div class="card" id="pTasks"></div>
           <details class="card pklapp" ${p.appointments.some(a => new Date(a.start) > new Date()) ? "open" : ""}><summary><h2>Termine</h2><span>${p.appointments.length || "keine"}</span></summary>
@@ -526,6 +528,7 @@
     window.CHATS?.projektKarte(p, current).catch(() => {});   // Karte „Nachrichten“: Chat dieses Projekts
     window.kuerzungPruefen?.();
     window.STAND?.personen?.($("#pPersonen"), p.client_id);
+    mailsKarte(p);
     neuigkeitenKarte(p);
     window.STAND?.projectCard(p).then(async () => { window.STAND.workspace(p); window.STAND.freigabe(p); window.STAND.pruefbericht?.(p); window.STAND.abschluss?.(p); await window.AUFTRAG?.load(p); if ($("#pAuftrag .auf--kand, #pAuftrag .auf__ic--wait")) { $("#pVers").open = true; $("#pWege").open = true; } });
     // Prüfstrecke nur zeigen, wo sie laufen kann (auf dem Online-Server gibt es keinen Browser dafür)
@@ -650,6 +653,33 @@
     const u = e.target.closest("#pNeu [data-neu=ungelesen]");
     if (u) { try { await api(`/projects/${$("#pNeu").dataset.pid}/gesehen`, { method: "POST", body: { ungelesen: true } }); toast("Als ungelesen markiert"); u.remove(); window.updateBadges?.(); } catch (err) { toast(err.message); } }
   });
+  /* Mails an den Kunden: was wann an wen rausging – für „Ich habe keine Mail bekommen“ */
+  async function mailsKarte(p, alle = false) {
+    const box = $("#pMails"); if (!box) return;
+    let d; try { d = await api(`/clients/${p.client_id}/mails`); } catch { box.hidden = true; return; }
+    if (project?.id !== p.id) return;
+    box.hidden = false; box.dataset.pid = p.id;
+    const zuProjekt = m => p.title && String(m.betreff).includes(p.title);
+    const st = m => /^versendet/.test(m.status) ? `<span class="pml__st pml__st--ok" title="${esc(m.status)}">✓ versendet</span>` : /^nicht versendet/.test(m.status) ? `<span class="pml__st pml__st--warn" title="${esc(m.status)}">nur im Postausgang</span>` : `<span class="pml__st pml__st--err" title="${esc(m.fehler || m.status)}">fehlgeschlagen</span>`;
+    const wann = s => C.fmt(String(s).includes("T") ? s : String(s).replace(" ", "T") + "Z", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const zeige = alle ? d.mails : d.mails.slice(0, 6);
+    box.innerHTML = `<div class="chead" style="margin-bottom:6px"><h2 style="font-size:18px">Mails an den Kunden${d.mails.length ? ` <em class="pcount">${d.mails.length}</em>` : ""}</h2></div>
+      <p class="pml__hint">Alles, was das Board an ${d.adressen.map(esc).join(", ") || "den Kunden"} geschickt hat – neueste zuerst.</p>
+      ${d.mails.length ? `<ul class="pml">${zeige.map(m => `<li class="${zuProjekt(m) ? "pml--hier" : ""}"><div class="pml__m"><b>${esc(m.betreff)}</b>
+          <small>${wann(m.at)} · an ${esc(m.an)}${m.artName ? ` · ${esc(m.artName)}` : ""}${m.anhaenge.length ? ` · Anhang: ${esc(m.anhaenge.join(", "))}` : ""}</small></div>
+        ${st(m)}<span class="pml__a">${m.html ? `<a class="link link--leise" href="/api/admin/postausgang/${m.id}/html" target="_blank" rel="noopener">Ansehen</a>` : ""}${ME.owner ? `<button class="link link--leise" data-mail-erneut="${m.id}" data-anhang="${m.anhaenge.length}">Erneut senden</button>` : ""}</span></li>`).join("")}</ul>
+        ${!alle && d.mails.length > 6 ? `<button class="link" data-mails-alle>Alle ${d.mails.length} Mails anzeigen</button>` : ""}` : `<p class="hint" style="margin:0">An diesen Kunden ist noch keine Mail rausgegangen.</p>`}`;
+  }
+  document.addEventListener("click", async e => {
+    if (e.target.closest("#pMails [data-mails-alle]")) return project && mailsKarte(project, true);
+    const b = e.target.closest("#pMails [data-mail-erneut]"); if (!b) return;
+    const anh = +b.dataset.anhang;
+    if (!(await UI.confirm(`Die Mail geht genau so noch einmal an den Kunden.${anh ? " Anhänge gehen nicht mit – sie liegen im Kundenportal." : ""}`, { title: "Mail erneut senden?", ok: "Erneut senden" }))) return;
+    b.disabled = true;
+    try { await api(`/postausgang/${b.dataset.mailErneut}/erneut`, { method: "POST", body: {} }); toast("Mail erneut gesendet"); }
+    catch (err) { toast(err.message); }
+    if (project) mailsKarte(project);
+  });
   const setProject = async (body, msg) => { await api(`/projects/${project.id}`, { method: "PATCH", body }); toast(msg); openProjectPage(project.id, true); };
 
   const payRow = x => `<div class="payrow" data-id="${x.id || ""}">
@@ -710,6 +740,7 @@
     const p = project;
     const f = dialog(`<h2 class="span2">Projekt bearbeiten</h2>
       <label class="span2">Titel<input name="title" value="${esc(p.title)}" required></label>
+      <label>Bereich<select name="bereich"><option value="software" ${p.bereich !== "hardware" ? "selected" : ""}>Software – digitale Lösung</option><option value="hardware" ${p.bereich === "hardware" ? "selected" : ""}>Hardware – physisches Produkt</option></select></label>
       <label>Art<input name="kind" value="${esc(p.kind || "")}" placeholder="z. B. Web-App"></label>
       <div class="field"><span>Modell</span>${DD.html("f-model", (MODELS.includes(p.model || "") ? MODELS : [...MODELS, p.model]).map(m => ({ v: m, l: m || "– kein Modell –" })), p.model || "", { field: "model" })}</div>
       <label class="span2">Beschreibung (sieht der Kunde)<textarea name="description" rows="3">${esc(p.description || "")}</textarea></label>
@@ -721,7 +752,7 @@
         <button type="button" class="link" data-act="addPay">+ Position hinzufügen</button></div>` : ""}
       <label class="check span2 notify"><input type="checkbox" name="notify" checked> Kunden per E-Mail informieren <small>(mehrere Änderungen werden zu einer Mail gebündelt)</small></label>`,
       async f => {
-        const body = { title: f.title.value, kind: f.kind.value, model: f.model.value, description: f.description.value, notify: f.notify.checked };
+        const body = { title: f.title.value, ...(f.bereich ? { bereich: f.bereich.value } : {}), kind: f.kind.value, model: f.model.value, description: f.description.value, notify: f.notify.checked };
         if (ME.owner) Object.assign(body, { offer_net: f.offer_net.value.trim(), vat_rate: f.vat_rate.value.replace(",", "."), conditions: f.conditions.value,
           payments: $$("#payRows .payrow", f).map(r => ({ id: +r.dataset.id || undefined, label: $("[data-f=label]", r).value, amount_net: $("[data-f=amount_net]", r).value, due: $("[data-f=due]", r).value, due_on: $("[data-f=due_on]", r).value, status: $("[data-f=status]", r).value })).filter(x => x.label.trim() || x.amount_net.trim()) });
         await api(`/projects/${project.id}`, { method: "PATCH", body });
@@ -1095,6 +1126,9 @@ Danach kann sich die Person mit derselben E-Mail-Adresse ganz neu anmelden.`, { 
     editProject: () => editProjectDialog(),
     pHaupt: () => hauptSchritt(project)?.fn?.(),
     assign: () => window.BOARD.assign(project, () => openProjectPage(project.id, true)),
+    setBereich: async a => { const neu = a.dataset.bereich;
+      if (!(await UI.confirm(neu === "hardware" ? "Das Projekt bekommt die Hardware-Seite (Anforderungen, Varianten, 3D-Modell, Stückliste). Claude arbeitet künftig in einem Hardware-Ordner mit passender Anleitung. Ein vorhandener Software-Ordner bleibt auf deinem Rechner liegen." : "Das Projekt bekommt die Software-Seite (Stände, Anmerkungen, Freigabe). Das Hardware-Konzept bleibt gespeichert.", { title: neu === "hardware" ? "Als Hardware-Projekt führen?" : "Als Software-Projekt führen?", ok: "Umstellen" }))) return;
+      return setProject({ bereich: neu, notify: false }, neu === "hardware" ? "Jetzt ein Hardware-Projekt" : "Jetzt ein Software-Projekt"); },
     setPhase: a => a.dataset.ph === project.phase ? null : setProject({ phase: a.dataset.ph, notify: true }, `Phase „${a.dataset.ph}“ – der Kunde sieht es im Portal.`),
     pause: () => setProject({ status: "pausiert", notify: false }, "Projekt pausiert"),
     resume: async () => { if (project.status === "anfrage" && !(await UI.confirm("Das Projekt gilt dann als beauftragt und steht unter „Alle aktiven“. Normalerweise passiert das von selbst, wenn der Kunde das Angebot annimmt.", { title: "Ohne Angebot als Auftrag übernehmen?", ok: "Als Auftrag übernehmen" }))) return; return setProject({ status: "aktiv", notify: false }, "Projekt wieder aufgenommen"); },
