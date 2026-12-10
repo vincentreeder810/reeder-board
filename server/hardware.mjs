@@ -42,7 +42,7 @@ const PHASEN = [
   { id: "analyse", name: "Analyse & Varianten" },
   { id: "module", name: "Modulkonzept" },
   { id: "detail", name: "Ausarbeitung & 3D" },
-  { id: "beschaffung", name: "Stückliste & Bauanleitung" },
+  { id: "beschaffung", name: "Bau & Montage" },
   { id: "pruefung", name: "Konzept & Prüfplan" },
 ];
 const leeresKonzept = () => ({
@@ -135,7 +135,7 @@ Heißt das Projekt noch wie der Anfang der Idee (ein halber Satz) oder „Neues 
 
 - Oberfläche und Inhalte sind deutsch. Der Nutzer ist kein Techniker: Entscheidungen verständlich begründen.
 - Das Board schreibt selbst in \`projekt.json\` (Status, Entscheidungen, Prüfliste). Deshalb die Datei gezielt bearbeiten und nie aus einem alten Stand neu schreiben. Gültiges JSON hinterlassen.
-- Schritt für Schritt arbeiten, nicht alles auf einmal: 1 Anforderungen (\`steckbrief\` → \`anforderungen\`), 2 Varianten (\`entscheidungen\`), 3 Module (\`module\`), 4 3D-Modell (\`ebenen\`, \`bauteile\`), 5 Einkauf & Bau (\`stueckliste\`, \`anleitung\`), 6 Prüfung (\`pruefung\`).
+- Schritt für Schritt arbeiten, nicht alles auf einmal: 1 Anforderungen (\`steckbrief\` → \`anforderungen\`), 2 Varianten (\`entscheidungen\`), 3 Module (\`module\`), 4 3D-Modell (\`ebenen\`, \`bauteile\`), 5 Bau & Montage (\`stueckliste\`, \`anleitung\`, \`verbindungen\`, \`leitungen\`), 6 Prüfung (\`pruefung\`).
 - Erst analysieren, dann bauen: vergleichbare Produkte recherchieren, Physik nachrechnen, Schätzungen als solche kennzeichnen. Entscheidungen zwischen Varianten trifft der Nutzer im Board; nur \`optionen\` und eine Empfehlung liefern.
 - Offene Punkte ehrlich in \`module[].offenePunkte\` und \`konzept.risiken\` festhalten.
 
@@ -148,14 +148,116 @@ Heißt das Projekt noch wie der Anfang der Idee (ein halber Satz) oder „Neues 
 - \`module\`: \`[{id, name, funktion, status: "geplant"|"in Arbeit"|"ausgearbeitet"|"geprüft", farbe, huelle: {position, masse: {breite, hoehe, tiefe}}, schnittstellen[], offenePunkte[]}]\`.
 - \`konzept\`: \`{funktionsprinzip, eckdaten: [{label, wert}], risiken[], offeneFragen[]}\`.
 - \`ebenen\`: \`[{id, name, farbe, explosion: [x, y, z]}]\` – zum Ein- und Ausblenden im 3D-Modell.
-- \`bauteile\`: \`[{id, name, ebene, modul, form, masse, position, rotation, farbe, deckkraft, material, beschreibung}]\`. Maße in Millimetern, x = Breite, y = Höhe (Boden bei 0), z = Tiefe.
+- \`bauteile\`: \`[{id, name, ebene, modul, gruppe, form, masse, position, rotation, farbe, deckkraft, material, beschreibung, funktion, gewicht, gewichtLeer, etikett, fertigung, wand}]\`. Maße in Millimetern, x = Breite, y = Höhe (Boden bei 0), z = Tiefe.
   - \`quader\`: masse.breite/hoehe/tiefe, position = Mittelpunkt. \`zylinder\`: masse.durchmesser/hoehe, steht senkrecht, mit rotation (Grad) kippen. \`kugel\`: masse.durchmesser.
   - \`rohr\`: masse.durchmesser, masse.biegeradius, \`pfad\` als Punktliste in absoluten Koordinaten. Beide Enden müssen an einem Bauteil oder Rohrende anschließen (Toleranz 12 mm); kein Rohr durch massive Bauteile.
   - \`deckkraft\` unter 1 = durchsichtig (Gehäuse ca. 0,15). \`bestand: true\` für Teile, die der Kunde schon hat.
+  - **Baugruppen (\`gruppe\`), immer setzen:** Besteht ein Ding aus mehreren Bauteilen (Gitter aus Stäben, Rahmen aus Profilen, Kühlrippen, Schraubenkranz, Kabelbaum, Speichen), bekommen alle diese Teile denselben Wert in \`gruppe\`, z. B. \`"gruppe": "Gitter Schaftschulter"\`. Der Name beschreibt das Ding, nicht das Einzelteil, und gilt innerhalb des Moduls. In der Ansicht leuchtet beim Zeigen und beim ersten Klick die ganze Gruppe auf; erst ein zweiter Klick wählt das einzelne Teil. Einzelstücke (ein Gehäuse, ein Motor) brauchen keine Gruppe. Neue Teile für ein bestehendes Ding bekommen dessen Gruppe. Einzelteile trotzdem eindeutig benennen („Stab 07 diagonal“).
+  - Was als ein Stück gefertigt wird (gedruckter Schaft, gegossenes Gehäuse), ist **ein** Bauteil mit passender Form (\`loft\`, \`drehkoerper\`, \`extrusion\`), kein Stapel aus Scheiben oder Klötzen. Nur wenn das wirklich nicht geht, die Teile wenigstens zu einer Gruppe zusammenfassen.
   - Bauteile eines Moduls müssen in dessen \`huelle\` liegen. Lange Rohrverläufe mit einem Skript in \`ergebnisse/\` erzeugen.
+
 - \`stueckliste\`: \`[{id, modul, bezeichnung, menge, einheit, einzelpreis (Euro netto, Schätzung), bezugsquelle, notiz, bauteile[]}]\`.
-- \`anleitung\`: \`[{modul, titel, text, bauteile[], werkzeug[], dauerMin}]\`.
+- \`anleitung\`: \`[{modul, titel, text, bauteile[], verbindungen[], werkzeug[], dauerMin}]\`.
 - \`pruefung\`: \`[{id, text, status: "offen"|"ok"|"problem", notiz}]\` – was nur am echten Aufbau messbar ist.
+
+### Innenleben, Gewicht und Schwerpunkt
+
+Das Board hat den Ansichtsmodus „Innenleben“: Die Hülle wird glasig, alle Teile innen sind nach Funktion gefärbt und beschriftet. Damit das funktioniert, beim Modellieren gleich mitpflegen:
+
+- \`profil\` (oberste Ebene): \`"geraet"\` (Standard), \`"fluggeraet"\` (Schwerpunkt ist Pflicht) oder \`"implantat"\` (Montage heißt OP-Ablauf, Instrumente zählen nicht zum Produkt).
+- \`funktion\` am Bauteil: \`huelle\`, \`struktur\`, \`antrieb\`, \`energie\` (Akku, Tank, Kraftstoff), \`elektronik\`, \`sensorik\`, \`leitung\`, \`bedienung\` (Schalter, Anzeigen, Griffe), \`instrument\` (nur Implantat: OP-Werkzeug). Teile mit \`deckkraft\` unter 0,25 gelten ohne Angabe als \`huelle\`.
+- \`gewicht\` in Gramm (geschätzt aus Volumen × Dichte oder aus dem Datenblatt). Bei Teilen, deren Gewicht sich im Betrieb ändert (Tank, Wassertank; ein Akku nicht), zusätzlich \`gewichtLeer\`. Mindestens 90 % der Teile brauchen ein Gewicht, sonst ist der Schwerpunkt ungenau.
+- \`etikett\`: kurzer Name für die Beschriftung im Innenleben („Tank 2 l“, „Flugsteuerung“). Je Baugruppe reicht ein Etikett an einem Teil.
+- \`schwerpunktZiel\` (oberste Ebene): \`{position, masse: {breite, hoehe, tiefe}, begruendung}\` – den Zielbereich schlägst du vor und begründest ihn (z. B. Drohne: über der Mitte der Rotoren, 25 % der Flügeltiefe; Gerät: niedrig und mittig gegen Kippen). Das Board zeigt den berechneten Schwerpunkt (voll und leer) und meldet einen Fehler, wenn er außerhalb liegt. Teile dann so platzieren, dass er stimmt – schwere, wechselnde Massen (Tank, Akku) nahe an den Zielbereich.
+
+### Verbindungen, Montage und Elektrik
+
+- \`verbindungen\` (oberste Ebene): \`[{id, art, von, an, position, richtung, weg, elektrisch[], notiz}]\`. \`art\`: \`steck\`, \`schnapp\`, \`clip\`, \`bajonett\`, \`schraube\`, \`einsatz\` (Gewindeeinsatz), \`magnet\`, \`loet\`, \`kleben\`, \`konus\` (z. B. Kopf auf Schaft), \`press\` (Presspassung), \`einteilig\`. \`von\` ist das Teil oder die Baugruppe, die beim Fügen bewegt wird, \`an\` das, woran es kommt (Bauteil-ID, Bauteilname oder Gruppenname). \`position\` ist die Fügestelle in mm, \`richtung\` die Bewegungsrichtung beim Fügen (z. B. \`[0, -1, 0]\` = von oben hineinstecken), \`weg\` der Fügeweg in mm. \`elektrisch\`: Signale, die beim Stecken mitverbunden werden („VBAT“, „GND“, „PWM1“).
+- Jede Baugruppe hängt an mindestens einer Verbindung. Das Board prüft, ob der Fügeweg frei ist (andere Teile im Weg, die laut Bauanleitung schon eingebaut sind).
+- \`anleitung[].verbindungen\`: IDs der Verbindungen, die in diesem Schritt gefügt werden. Die Reihenfolge der Schritte ist die Montagereihenfolge; das Board spielt sie in 3D ab (Teile fliegen entlang \`richtung\` ein). Bei Implantaten ist das der OP-Ablauf; Instrumente (\`funktion: "instrument"\`) erscheinen nur in ihrem Schritt.
+- \`leitungen\` (oberste Ebene): \`[{id, signal, von, an, art, ueber[], querschnitt, strom, pfad, farbe, notiz}]\`. \`von\`/\`an\` als \`"bauteilId:Pin"\` (Pin optional). \`art\`: \`kabel\` (Standard), \`leiterbahn\`, \`kontakt\` (Steckkontakt), \`loetstelle\`. \`ueber\`: IDs der Steckverbindungen, über die das Signal läuft (dann muss es dort unter \`elektrisch\` stehen). \`querschnitt\` in mm², \`strom\` in A (Faustregel für kurze Silikonkabel höchstens ca. 15 A/mm²). \`pfad\`: Verlauf als Punktliste in mm, damit das Kabel im Innenleben sichtbar ist.
+- Bei Bauweise mit Stecksystem keine losen Kabel zwischen Baugruppen: Signale laufen über Steckkontakte der Verbindung. Daraus erzeugt das Board Verbindungsliste und Lötliste.
+
+### Fertigung und Konstruktionsbausteine
+
+- \`fertigung\` am Bauteil: \`kaufteil\`, \`druck-fdm\`, \`druck-sla\`, \`druck-sls\`, \`druck-metall\`, \`cnc\`, \`guss\`, \`platine\`, \`kabel\`, \`zuschnitt\`. Kaufteile gehören in die Stückliste. Gedruckte Teile kann das Board als STL ausgeben (Seite „Bau & Montage“).
+- Fertige Bausteine für Halter und Steckverbindungen (position = Mittelpunkt der Grundfläche, \`rotation\` wie üblich):
+  - \`platinenhalter\`: Rahmen mit Nut für eine Platine. \`masse.breite\`, \`tiefe\` (Platinenmaß), \`platinendicke\` (Standard 1,6), \`wand\` (Standard 2), \`hoehe\`.
+    \`{"form": "platinenhalter", "masse": {"breite": 36, "tiefe": 36, "platinendicke": 1.6, "hoehe": 8}, "position": [0, 40, 0], "fertigung": "druck-fdm"}\`
+  - \`schnapphaken\`: Rasthaken. \`masse.laenge\` (federnde Länge), \`breite\`, \`dicke\`, \`haken\` (Hakenhöhe). Das Board prüft die Dehnung nach Faustregel.
+    \`{"form": "schnapphaken", "masse": {"laenge": 14, "breite": 6, "dicke": 1.4, "haken": 1}, "position": [20, 30, 0]}\`
+  - \`steckaufnahme\`: Buchse mit Führung für ein Steckmodul. \`masse.breite\`, \`tiefe\`, \`hoehe\`, \`wand\`.
+  - \`gewindeeinsatz\`: Einschmelzmutter. \`masse.durchmesser\` (Gewinde, z. B. 3 für M3), \`hoehe\`.
+  - \`konsole\`: Stützdreieck bzw. Winkel als Auflage an gewölbten Wänden. Rechter Winkel im Nullpunkt, Auflagefläche oben (y = 0, x von 0 bis \`masse.breite\`), Schenkel nach unten (\`masse.hoehe\`), Länge \`masse.tiefe\` entlang z. Mit \`rotation\` an die Wand drehen.
+    \`{"form": "konsole", "masse": {"breite": 18, "hoehe": 14, "tiefe": 40}, "position": [-30, 22, 300], "rotation": [0, 0, 0], "fertigung": "druck-fdm"}\`
+
+### Konstruktion im Detail: nichts schwebt, nichts entspringt aus dem Nichts
+
+Ab Schritt 4 wird so gebaut, dass man es nachbauen könnte. Das Board prüft vieles davon an der echten Geometrie.
+
+- **Echte Wandstärken.** Hüllen und Gehäuse sind Schalen, keine Vollkörper: Feld \`wand\` am Bauteil (bei quader, zylinder, kugel, kegel, drehkoerper, loft, fluegel, extrusion). Einheitlich als Zahl oder je Seite in Bauteilachsen (oben/unten = ±y, rechts/links = ±x, vorne/hinten = ±z), zwischen den Seiten weich übergeblendet. Mit kurzer \`begruendung\`. Dicken überlegen statt einheitlich wählen: Der Boden trägt Tank, Akku und Landestöße und wird dicker, das Dach dünner (Gewicht); Lastpunkte, Schraubstellen und Kanten eher dicker. FDM-Richtwerte: 1,2–2 mm Haut, 2,5–4 mm tragende Böden.
+  \`"wand": {"standard": 1.6, "unten": 3, "oben": 1.2, "begruendung": "Boden trägt Tank und Akku, Dach nur Deckel"}\`
+- **Jedes schwere Teil hat einen Halter, der modelliert wird**: Spant, Bodenplatte, Tankmulde, Akkuschacht mit Klettband, Platinenhalter (Platine sichtbar in der Nut oder auf Abstandsbolzen), Sensorhalter, Motorspant. Halter berühren sowohl das Teil als auch die Schale oder einen Spant. Das Board meldet „Teile ohne Halt“, wenn ein Teil über Berührungen nicht mit dem tragenden Hauptteil verbunden ist (Toleranz 1 mm).
+- **Flache Teile in runden Rümpfen**: nicht den ganzen Boden abflachen, sondern an den Auflagepunkten \`konsole\`n oder Leisten auf die Rundung setzen, die genau bis an die Schale reichen. Eine Kerbe oder Aussparung für die Montage (Werkzeug, Kabel) als eigenes Teil oder in der Anleitung beschreiben.
+- **Echte Referenzteile.** Kaufteile (Akku, Motor, Regler, Servo, Sensor, Flugsteuerung, Stecker) im Internet recherchieren: konkretes Produkt mit Hersteller, Maßen und Gewicht laut Datenblatt, Link als \`datenblatt\` in der Stücklistenposition (\`hersteller\`, \`artikel\`, \`abmessungen\`, \`gewicht\`, \`datenblatt\`). Das Modell nimmt diese Maße. Dann prüfen, ob es passt; passt es nicht, eine Lösung vorschlagen (zwei kleinere Packs nebeneinander, Akku liegend statt stehend, anderer Hersteller) und als \`entscheidung\` oder \`offenePunkte\` festhalten. Referenzbilder höchstens herunterladen, wenn der Nutzer es erlaubt; sie liegen dann in \`dateien/\` und werden mit \`bild\` verknüpft (nur intern).
+- **Leitungen im Detail** (\`leitungen\`): \`pfad\` entlang von Wänden und Spanten statt quer durch den Raum, \`befestigungen\` mit \`position\`, \`art\` (\`kabelbinder\`, \`clip\`, \`klebesockel\`, \`schelle\`, \`tuelle\`, \`kanal\`) und \`an\` (woran). Etwa alle 100–150 mm eine Befestigung; wo ein Kabel durch eine Wand oder einen Spant geht, eine \`tuelle\` an dieser Stelle (das Board meldet Durchgänge ohne Tülle). \`stecker\` je Ende (z. B. \`{"von": "XT60 Buchse", "an": "XT60 Stecker"}\`); ein Ende ohne Stecker heißt gelötet und steht in der Lötliste. Schaltpläne bleiben bei der Verbindungsliste.
+- **Schläuche** (Kraftstoff, Luft, Wasser): \`medium\`, Außendurchmesser \`durchmesser\`, an beiden Enden ein Anschluss in \`stecker\` (z. B. „Schlauchtülle 4 mm + Schlauchschelle“, „Tanknippel mit Filzpendel“), Befestigung mit \`schelle\` oder \`clip\`.
+  \`{"id": "S1", "signal": "Kraftstoff Tank → Vergaser", "medium": "kraftstoff", "von": "tank", "an": "motor", "durchmesser": 4, "stecker": {"von": "Tanknippel + Schelle", "an": "Vergasernippel + Schelle"}, "pfad": [[0, 70, 250], [0, 60, 420], [0, 80, 600]], "befestigungen": [{"position": [0, 60, 420], "art": "clip", "an": "spant_2"}]}\`
+- **Montage**: Die Halter kommen in der Anleitung vor den Teilen, die sie tragen; jeder Schritt nennt Werkzeug, Schrauben/Kleber und wie Kabel befestigt werden.
+
+### Weitere Formen für glatte, gekrümmte Körper
+
+Organische Formen (Rümpfe, Gehäuse, Griffe, Flügel, Propeller) mit \`drehkoerper\`, \`loft\` oder \`fluegel\` bauen, **nicht aus vielen Klötzen**. Das Board glättet Profile und Querschnitte selbst; es reichen wenige Stützpunkte. Bei diesen Formen ist \`position\` der Nullpunkt der Profil- bzw. Umrisskoordinaten (nicht der Mittelpunkt), \`rotation\` dreht um diesen Punkt.
+
+- \`quader\` mit gerundeten Kanten: zusätzlich \`masse.rundung\` (Kantenradius in mm).
+  \`{"form": "quader", "masse": {"breite": 120, "hoehe": 40, "tiefe": 80, "rundung": 6}, "position": [0, 20, 0]}\`
+- \`kegel\` (Kegelstumpf, steht senkrecht wie der Zylinder, position = Mittelpunkt): \`masse.durchmesserUnten\`, \`durchmesserOben\` (0 = Spitze), \`hoehe\`.
+  \`{"form": "kegel", "masse": {"durchmesserUnten": 40, "durchmesserOben": 12, "hoehe": 30}, "position": [0, 15, 0]}\`
+- \`torus\` (Ring, liegt waagerecht, position = Mittelpunkt): \`masse.durchmesser\` = Durchmesser der Ringmitte, \`masse.dicke\` = Stärke (z. B. O-Ring, Griff).
+  \`{"form": "torus", "masse": {"durchmesser": 60, "dicke": 4}, "position": [0, 50, 0]}\`
+- \`drehkoerper\` (Rotationskörper um die lokale z-Achse): \`profil\` als \`[[radius, z], …]\` in mm, von einem Ende zum anderen. Offene Enden schließt das Board mit einer ebenen Stirnfläche, Radius 0 ergibt eine Spitze. Ein dritter Wert \`"ecke"\` hält an diesem Punkt eine scharfe Kante, sonst wird geglättet. Für Rümpfe, Nasen, Spinner, Flaschen, Griffe.
+  \`{"form": "drehkoerper", "profil": [[0, 0], [18, 12], [30, 45], [32, 120], [26, 220], [8, 300], [0, 310]], "position": [0, 80, -150]}\`
+- \`loft\` (Körper aus Querschnitten entlang der lokalen z-Achse): \`schnitte: [{z, breite, hoehe, rundung, versatzY, versatzX}]\`. \`rundung\` 0 = Rechteck … 1 = Ellipse (Standard), dazwischen abgerundete Rechtecke. \`versatzY\` hebt den Schnitt an (z. B. eine nach oben gezogene Nase). Breite und Höhe 0 ergeben eine Spitze. Für Rümpfe mit nicht kreisrundem Querschnitt, Gehäuse, Gondeln, Verkleidungen.
+  \`{"form": "loft", "schnitte": [{"z": 0, "breite": 0, "hoehe": 0}, {"z": 60, "breite": 70, "hoehe": 60, "rundung": 0.8}, {"z": 400, "breite": 90, "hoehe": 80, "rundung": 0.6}, {"z": 700, "breite": 30, "hoehe": 30, "versatzY": 15}], "position": [0, 100, -350]}\`
+- \`fluegel\` (Tragfläche, Leitwerk, Propeller- oder Rotorblatt): Spannweite entlang +x ab der Wurzel bei x = 0, Vorderkante vorn (+z), Oberseite oben (+y).
+  - \`masse.spannweite\` (Länge eines Flügels von Wurzel bis Spitze), \`tiefeWurzel\`, \`tiefeSpitze\` (Profiltiefe in mm).
+  - \`profil\`: NACA-4-Ziffern-Kennung als Text, z. B. \`"0012"\` (symmetrisch, 12 % dick, für Leitwerke) oder \`"2412"\` (gewölbt, für Tragflächen). Ohne Angabe \`"0012"\`.
+  - optional \`pfeilung\` (Vorderkante nach hinten), \`vstellung\` (Spitze nach oben), \`anstellung\` (Einstellwinkel an der Wurzel), \`verwindung\` (Änderung bis zur Spitze), alles in Grad; \`spitze: "rund"\` oder \`"gerade"\` (Standard).
+  - \`symmetrisch: true\` erzeugt linke und rechte Seite zusammen (Gesamtspannweite = 2 × spannweite). Seitenleitwerk: \`rotation: [0, 0, 90]\` stellt die Spannweite senkrecht.
+  - Propeller und Rotoren: \`blaetter\` (Anzahl) verteilt die Blätter um die lokale z-Achse (Drehachse = Flugrichtung), \`masse.nabe\` ist der Abstand der Blattwurzel von der Achse. Dann ist \`anstellung\` der Blattwinkel zur Drehebene an der Wurzel und \`verwindung\` die Änderung bis zur Spitze (z. B. 35 und -22). \`gegenlaeufig: true\` für den anderen Drehsinn. Nabe und Spinner extra als \`drehkoerper\`.
+  \`{"form": "fluegel", "masse": {"spannweite": 900, "tiefeWurzel": 220, "tiefeSpitze": 130}, "profil": "2412", "pfeilung": 3, "vstellung": 4, "anstellung": 2, "verwindung": -2, "spitze": "rund", "symmetrisch": true, "position": [0, 110, 80]}\`
+  \`{"form": "fluegel", "masse": {"spannweite": 160, "tiefeWurzel": 28, "tiefeSpitze": 14, "nabe": 12}, "profil": "4412", "blaetter": 2, "anstellung": 38, "verwindung": -24, "spitze": "rund", "position": [0, 100, 360]}\`
+- \`extrusion\` (ebener Umriss mit Dicke, für Halterungen, Rippen, Platten mit Ausschnitten): \`umriss\` als \`[[x, y], …]\` in der x-y-Ebene; ein dritter Wert rundet die Ecke mit diesem Radius ab, z. B. \`[40, 0, 8]\`. \`masse.tiefe\` ist die Dicke entlang z (mittig um den Nullpunkt), dazu \`masse.rundung\` oder \`masse.fase\` für die Kanten. \`loecher\`: Liste von Umrissen; ein einzelner Punkt \`[[x, y, d]]\` ist eine runde Bohrung mit Durchmesser d.
+  \`{"form": "extrusion", "umriss": [[-40, 0, 6], [40, 0, 6], [40, 30, 10], [10, 60, 10], [-10, 60, 10], [-40, 30, 10]], "loecher": [[[0, 35, 12]], [[-25, 12, 4]], [[25, 12, 4]]], "masse": {"tiefe": 6, "rundung": 1}, "position": [0, 40, 0]}\`
+- \`rohr\` zusätzlich: \`masse.durchmesserEnde\` (konisch bis zum letzten Pfadpunkt), \`kappen: true\` für geschlossene Enden.
+
+Fehlende oder ungültige Formangaben meldet die Prüfung; solche Teile zeigt das 3D-Modell als roten Platzhalter.
+
+### Oberflächen für die realistische Ansicht
+
+Das Board zeigt das Modell wahlweise realistisch (Materialien, Studiolicht, Schatten), technisch (Modulfarben, wahlweise mit Kanten) oder als Röntgenbild, und rendert auf Knopfdruck Produktfotos. Für die realistische Ansicht, den Foto-Render und die Bilder im Konzept-Dokument an jedem Bauteil \`oberflaeche\` setzen:
+- Metall: \`aluminium\`, \`aluminium-eloxiert\`, \`edelstahl\`, \`titan\` (gestrahlt oder 3D-gedruckt, körnig), \`titan-poliert\`, \`chrom\`, \`messing\`, \`kupfer\`
+- Kunststoff: \`kunststoff\`, \`polyethylen\` (milchig, durchscheinend), \`elastomer\` (Urethan, TPU, seidenmatt, leicht durchscheinend), \`silikon\`, \`gummi\`
+- Verbund und Faser: \`cfk\` (Kohlefaser-Struktur), \`gfk\`, \`faser\` (geflochten, Textil)
+- Keramik und Glas: \`keramik\`, \`zirkon-oxidiert\` (blauschwarz glänzend), \`glas\` (durchsichtig)
+- Lack und Holz: \`lack-matt\`, \`lack-glanz\`, \`holz\`
+Metalle, Keramik, Polyethylen, Silikon, Gummi, Glas und Holz bringen eine passende Farbe mit; sonst gilt \`farbe\` bzw. die Farbe der Ebene (bei Lack, Kunststoff, Elastomer, eloxiertem Aluminium, GFK und Faser also \`farbe\` setzen). Eine gesetzte \`farbe\` gilt immer vor der Farbe der Oberfläche.
+Fehlt \`oberflaeche\`, erkennt das Board sie aus dem Freitext \`material\` („Titan Ti-6Al-4V“ → titan, „Elastomer (Polycarbonat-Urethan)“ → elastomer, „AlMg3, eloxiert“ → aluminium-eloxiert). \`oberflaeche\` ausdrücklich setzen, wenn der Materialtext mehrdeutig ist oder die sichtbare Oberfläche eine andere ist als der Werkstoff (z. B. lackierter Stahl → \`lack-matt\`). Der Nutzer kann die Oberfläche auch selbst in der 3D-Ansicht wählen (Bauteil anklicken → Oberfläche → ändern); das Board schreibt sie dann in die \`projekt.json\`.
+\`{"id": "gehaeuse", "form": "quader", "masse": {"breite": 120, "hoehe": 40, "tiefe": 80, "rundung": 6}, "oberflaeche": "aluminium-eloxiert", "farbe": "#2f3640", "material": "AlMg3, schwarz eloxiert"}\`
+
+### Fertige 3D-Dateien und CAD-Skripte (Form \`netz\`)
+
+Wenn eine Form mit den Formen oben nicht sauber geht (Freiformflächen, Gussteile, Verrundungen zwischen Körpern, gekaufte Teile mit Herstellerdatei), das Teil als 3D-Datei in den Projektordner legen und mit \`netz\` einbinden:
+\`{"id": "rumpf", "name": "Rumpf", "form": "netz", "datei": "ergebnisse/rumpf-v1.glb", "position": [0, 0, 0], "oberflaeche": "gfk", "farbe": "#e9ecef"}\`
+- \`datei\`: Pfad relativ zum Projektordner (am besten unter \`ergebnisse/\`). Erlaubt sind \`.glb\` (empfohlen), \`.gltf\` mit eingebetteten Daten, \`.stl\` und \`.obj\`. Andere Ordner liest das Board nicht.
+- Einheiten: glb/gltf gelten als Meter (glTF-Festlegung) und werden in mm umgerechnet; STL und OBJ gelten als Millimeter. Weicht eine Datei davon ab: \`"masse": {"skalierung": 1000}\` (Faktor auf die Datei).
+- Ursprung und Achsen der Datei bleiben erhalten; \`position\` und \`rotation\` verschieben und drehen wie bei allen Teilen. Am einfachsten die Datei gleich in Board-Koordinaten erzeugen (x Breite, y oben, z Tiefe) und \`position\` [0, 0, 0] lassen.
+- Die Hüllbox für die Prüfung kommt aus der geladenen Datei. Fehlt die Datei oder ist sie nicht lesbar, meldet die Prüfung einen Fehler. Für den Test „Rohre durch Bauteile“ zählt ein \`netz\` nicht als massiv.
+- Eine geänderte Fassung unter neuem Namen speichern (\`rumpf-v2.glb\`) und \`datei\` umstellen; dann lädt die offene Seite sie sofort, und die alte Fassung bleibt zum Vergleich.
+- Erzeugen per Skript, z. B. mit CadQuery oder build123d (Python): Modell als Code in \`ergebnisse/cad/<teil>.py\` ablegen, daraus STL (in mm) oder glb exportieren. So bleibt das Teil parametrisch und lässt sich später für die Fertigung als STEP ausgeben. Vor dem Installieren von Paketen den Nutzer fragen.
+- Für alles, was sich gut aus den Formen oben bauen lässt, weiter diese nehmen: Sie bleiben in der \`projekt.json\` lesbar und änderbar.
+
+Das Board kann das gezeigte Modell selbst als glb speichern (Knopf „Als 3D-Datei (glb) speichern“ in der 3D-Ansicht), etwa für Blender oder zum Weitergeben.
 
 Das Board prüft das Modell automatisch (Seite „Prüfung“): offene Rohrenden, Rohre durch Bauteile, zu enge Bögen, Bauteile außerhalb des Modul-Bauraums, tote Verweise. Nach Änderungen am Modell den Nutzer bitten, dort nachzusehen.
 `;
@@ -273,7 +375,7 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       }
     }
 
-    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept)(?:\/([^/]+))?(?:\/(senden))?)?$/);
+    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept|netz)(?:\/([^/]+))?(?:\/(senden))?)?$/);
     if (!mm) return null;
     const id = +mm[1], x = zeile(id);
     if (!x || !canProject(user, id)) return json(res, 404, { error: "Projekt nicht gefunden" });
@@ -421,6 +523,22 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       return null;
     }
     if (mm[2] === "stand" && m === "GET") return json(res, 200, { geaendert: stand(id), dateien: dateiListe(id).length });
+
+    // 3D-Datei aus dem Projektordner für die Form "netz" (z. B. ergebnisse/rumpf.glb).
+    // Nur Dateien unterhalb des Projektordners und nur 3D-Formate; kein Zugriff auf andere Ordner.
+    if (mm[2] === "netz" && m === "GET" && !mm[3]) {
+      const rel = String(url.searchParams.get("datei") || "").split("\\").join("/");
+      const typ = { ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".stl": "model/stl", ".obj": "model/obj" }[path.extname(rel).toLowerCase()];
+      if (!rel || !typ || rel.includes("\u0000")) return json(res, 400, { error: "Nur .glb, .gltf, .stl oder .obj aus dem Projektordner." });
+      const basis = path.resolve(ordner(id)), ziel = path.resolve(basis, rel);
+      if (!ziel.startsWith(basis + path.sep)) return json(res, 400, { error: "Die Datei muss im Projektordner liegen." });
+      let echt;
+      try { echt = fs.realpathSync(ziel); } catch { return json(res, 404, { error: "Datei nicht gefunden" }); }
+      // Auch über Verknüpfungen nicht aus dem Projektordner heraus
+      if (!echt.startsWith(fs.realpathSync(basis) + path.sep) || !fs.statSync(echt).isFile()) return json(res, 404, { error: "Datei nicht gefunden" });
+      if (fs.statSync(echt).size > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." });
+      return send(res, 200, fs.readFileSync(echt), { "Content-Type": typ, "Cache-Control": "no-store" });
+    }
 
     if (mm[2] === "dateien") {
       if (!mm[3]) {

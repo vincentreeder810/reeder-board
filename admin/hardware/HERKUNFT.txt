@@ -1,0 +1,2 @@
+Studiolicht für den Foto-Render: „Studio Small 09“ von Poly Haven (polyhaven.com), Lizenz CC0.
+Wird beim Bauen nach Website R S GmbH/admin/hardware/ kopiert.
