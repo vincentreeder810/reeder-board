@@ -308,6 +308,9 @@ Regeln:
 - \`einbau\`: Lage der Platinenmitte im 3D-Modell (mm), Platine in der x/z-Ebene, Bauteile nach +y; dann erscheint sie als Teil \`platine_<id>\` im Modell (nicht selbst in \`bauteile\` eintragen). Im Übersichtsplan \`"teil": "platine_<id>"\` setzen.
 - Durchleitung im Übersichtsplan: ein Ausgang, der den Strom eines Eingangs nur weiterreicht (Akku → Motorregler), bekommt \`"durch": "<Eingang>"\` statt einer eigenen Spannung.
 - Erzeugen und prüfen (dauert etwa 10–30 s): im Projektordner \`& "$env:LOCALAPPDATA\\Programs\\KiCad\\10.0\\bin\\python.exe" "<Reeder Hardware GmbH>\\werkzeuge\\platine\\platine.py" . <id>\` (der Pfad zu Reeder Hardware GmbH ist der Ordner über \`Projekte\`). Das Werkzeug schreibt \`ergebnis\` (Bahnen, Befunde der KiCad-Prüfung, offene Verbindungen) und die Dateien unter \`dateien/platinen/<id>/\` (Gerber-ZIP, Stückliste und Bestückungsplan für JLCPCB, KiCad-Platine, 3D-Modell). \`ergebnis\` nie von Hand schreiben.
+- Dichte Platinen (Prozessor im 0,5-mm-Raster): \`"lagen": 4\`, Masse und 3,3 V als ganze Innenlagen (\`{"name": "GND", "flaeche": {"lagen": ["innen1"]}}\`, \`{"name": "3V3", "flaeche": {"lagen": ["innen2"]}}\`), feinere Standardregeln \`"regeln": {"breite": 0.2, "abstand": 0.15, "via": 0.5, "bohr": 0.25}\`. Entkopplungskondensatoren dürfen auf die Unterseite (\`"seite": "unten"\`, Koordinaten wie von oben gesehen). Berührt der Bestückungsdruck eines Bibliotheks-Footprints seine eigenen Pads, \`"druck": false\` am Bauteil.
+- Ersetzt die Platine ein vorhandenes Teil im Modell (Platzhalter, Kaufteil), \`einbau.ersetzt\` auf dessen Kennung setzen und im Übersichtsplan \`"teil"\` auf dieselbe Kennung: Die Platine übernimmt Kennung, Gruppe und Etikett, Stückliste, Bauanleitung und Kabel bleiben gültig, das Original bleibt in der Datei. Passt sie nicht in den alten Halter, den Halter anpassen.
+- Firmware für eine eigene Flugsteuerung (ArduPilot): \`"firmware": {"art": "ardupilot", "board": "Name", "prozessor": "U1", "symbol": "MCU_ST_STM32H7:STM32H743VITx", "hwdef": [Zeilen von hwdef.dat], "bootloader": [Zeilen von hwdef-bl.dat], "lies": "Bauanleitung als Markdown"}\`. Das Werkzeug prüft jede Pinzeile (\`PA5 SPI1_SCK SPI1\`): Gibt es den Pin, ist er auf der Platine verdrahtet, kann er die Funktion laut KiCad-Bibliothek; dann ZIP unter \`dateien/platinen/<id>/\`. Pinbelegung an einer bewährten ArduPilot-Boardbeschreibung ausrichten, Sonderfunktionen jedes Pins vorher in der Symbolbibliothek nachsehen (\`share/kicad/symbols\`, Feld \`alternate\`). Kennung (APJ_BOARD_ID), Sensorlage (ROTATION) und Kalibrierwerte als offen kennzeichnen, bis sie am echten Aufbau geprüft sind.
 - Danach \`ergebnis.befunde\` und \`ergebnis.offen\` lesen, Fehler beheben (Bauteile verschieben, Platine vergrößern, Fläche verbreitern) und neu erzeugen, bis die Prüfung fehlerfrei ist. Dem Nutzer die Befunde in einfachen Worten erklären.
 
 ### Aerodynamik besprechen
@@ -427,7 +430,13 @@ export const hardwareDateiOrdner = dateiOrdner;
 /** Einzelne Felder des Konzepts setzen (z. B. Name und Kurzbeschreibung aus der KI-Zusammenfassung) */
 export function hardwareKonzeptFelder(id, felder) { try { konzeptSchreiben(id, { ...konzeptLesen(id), ...felder }); } catch { /* Datei gerade nicht lesbar */ } }
 /** Für die Brücke zum Rechner des Inhabers (bruecke.mjs) */
-export const hwIntern = { ordnerName, ordner, konzeptDatei, konzeptLesen, konzeptSchreiben, stand, dateiListe, dateiOrdner, anleitung };
+/** Rückmeldung der Brücke nach dem Erzeugen einer Platine auf dem Rechner */
+function platineGemeldet(id, pid, { ok, fehler, sekunden }) {
+  const lauf = platinenLaeufe.get(`${id}:${pid}`) || { start: Date.now() - (sekunden || 0) * 1000, bruecke: true };
+  Object.assign(lauf, { laeuft: false, ok: !!ok, ende: Date.now(), ausgabe: String(fehler || "").slice(-4000) });
+  platinenLaeufe.set(`${id}:${pid}`, lauf);
+}
+export const hwIntern = { ordnerName, ordner, konzeptDatei, konzeptLesen, konzeptSchreiben, stand, dateiListe, dateiOrdner, anleitung, platineGemeldet };
 
 /** Kunde für eigene Produktideen ohne Auftraggeber */
 function internerKunde() {
@@ -691,7 +700,14 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       if (!/^[\w-]{1,40}$/.test(pid)) return json(res, 400, { error: "Ungültige Platinen-ID" });
       const schluessel = `${id}:${pid}`;
       if (mm[4] === "bauen" && m === "POST") {
-        if (!lokal(req)) return json(res, 409, { error: "Platinen erzeugt der Rechner mit KiCad. Im Online-Board geht das noch nicht; bitte im Board auf dem Rechner oder über Claude im Projekt." });
+        if (!lokal(req)) {
+          // Online: KiCad läuft auf dem Rechner des Inhabers – die Brücke erzeugt die Platine dort und meldet sich zurück
+          if (!brueckeVerbunden()) return json(res, 409, { error: "Platinen erzeugt der Rechner mit KiCad. Dafür muss die Brücke auf dem Rechner laufen." });
+          if (platinenLaeufe.get(schluessel)?.laeuft) return json(res, 409, { error: "Die Platine wird gerade erzeugt." });
+          platinenLaeufe.set(schluessel, { laeuft: true, start: Date.now(), ausgabe: "", ok: null, bruecke: true });
+          brueckeAuftrag(id, "platine", "", { pid });
+          return json(res, 202, { laeuft: true });
+        }
         const py = platinePython();
         if (!py) return json(res, 500, { error: "KiCad ist auf diesem Rechner nicht installiert." });
         const lauf = platinenLaeufe.get(schluessel);
@@ -710,7 +726,9 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
         const rel = url.searchParams.get("datei");
         if (!rel) {
           const lauf = platinenLaeufe.get(schluessel);
-          return json(res, 200, { moeglich: lokal(req) && !!platinePython(), laeuft: !!lauf?.laeuft, ok: lauf?.ok ?? null, sekunden: lauf ? Math.round(((lauf.ende || Date.now()) - lauf.start) / 1000) : 0, fehler: lauf && lauf.ok === false ? lauf.ausgabe.slice(-600) : "" });
+          // Meldet sich die Brücke nicht zurück (Rechner aus, Brücke beendet), gilt der Lauf nach 6 Minuten als gescheitert
+          if (lauf?.laeuft && lauf.bruecke && Date.now() - lauf.start > 6 * 60000) Object.assign(lauf, { laeuft: false, ok: false, ende: Date.now(), ausgabe: "Die Brücke hat sich nicht zurückgemeldet. Läuft sie auf dem Rechner?" });
+          return json(res, 200, { moeglich: lokal(req) ? !!platinePython() : brueckeVerbunden(), ueberBruecke: !lokal(req), laeuft: !!lauf?.laeuft, ok: lauf?.ok ?? null, sekunden: lauf ? Math.round(((lauf.ende || Date.now()) - lauf.start) / 1000) : 0, fehler: lauf && lauf.ok === false ? lauf.ausgabe.slice(-600) : "" });
         }
         // Download: nur Dateien dieser Platine unter dateien/platinen/<id>/
         const typ = { ".zip": "application/zip", ".csv": "text/csv; charset=utf-8", ".kicad_pcb": "application/octet-stream", ".kicad_pro": "application/json", ".glb": "model/gltf-binary" }[path.extname(rel).toLowerCase()];

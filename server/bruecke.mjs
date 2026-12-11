@@ -130,6 +130,26 @@ export function createBruecke({ json, send, readJson }) {
       try { const k = hwIntern.konzeptDatei(x.id), jetzt = new Date(); if (fs.existsSync(k)) fs.utimesSync(k, jetzt, jetzt); } catch { /* egal */ }
       return json(res, 201, { sha: createHash("sha256").update(buf).digest("hex"), stand: hwIntern.stand(x.id) });
     }
+    // Eigene Platine: Die Brücke hat sie auf dem Rechner mit KiCad erzeugt und schickt die Fertigungsdateien (dateien/platinen/<pid>/)
+    mm = p.match(/^\/projekt\/(\d+)\/platine\/([\w-]{1,40})\/(datei|fertig)$/);
+    if (mm && m === "POST") {
+      const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Hardware-Projekt nicht gefunden" });
+      const pid = mm[2];
+      if (mm[3] === "fertig") {
+        const d = await readJson(req, 64 * 1024);
+        hwIntern.platineGemeldet(x.id, pid, { ok: !!d.ok, fehler: String(d.fehler || ""), sekunden: Number(d.sekunden) || 0 });
+        return json(res, 200, { ok: true });
+      }
+      const d = await readJson(req, Math.ceil(60 * 1024 * 1024 * 1.4));
+      const name = path.basename(String(d.name || ""));
+      if (!/^[\w.\-]{1,120}$/.test(name) || ![".zip", ".csv", ".kicad_pcb", ".kicad_pro", ".glb"].includes(path.extname(name).toLowerCase())) return json(res, 400, { error: "Unerlaubter Dateiname" });
+      const buf = Buffer.from(String(d.data || ""), "base64");
+      if (!buf.length || buf.length > 60 * 1024 * 1024) return json(res, 400, { error: "Datei leer oder größer als 60 MB" });
+      const dir = path.join(hwIntern.ordner(x.id), "dateien", "platinen", pid), z = path.join(dir, name);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(z + ".tmp", buf); fs.renameSync(z + ".tmp", z);
+      return json(res, 201, { ok: true });
+    }
     return json(res, 404, { error: "Unbekannt" });
   }
   return { admin, publicRoute };
