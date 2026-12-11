@@ -17,6 +17,7 @@ import { renderKonzeptPdf } from "./konzept-pdf.mjs";
 import { isOwner, memberProjectIds, canProject, clientIdsFor } from "./access.mjs";
 import { spawn } from "node:child_process";
 import zlib from "node:zlib";
+import { fileURLToPath } from "node:url";
 
 /** Gepackte 3D-Dateien im Speicher (je Pfad, mit Prüfwert) */
 const netzGepackt = new Map();
@@ -27,6 +28,13 @@ import { brueckeAuftrag, brueckeVerbunden, brueckeEingerichtet } from "./bruecke
 //   2. Auf dem eigenen Rechner (DATA_DIR nicht gesetzt): "../Reeder Hardware GmbH/Projekte" neben dem Website-Ordner,
 //      damit jedes Projekt als normaler Ordner im Explorer zu finden ist.
 //   3. Sonst (Demo-Board, Testinstanz, Server im Internet): DATA_DIR/hardware – dort gibt es den Firmenordner nicht.
+// Platinen: Skript in Reeder Hardware GmbH/werkzeuge/platine, läuft mit dem Python von KiCad
+const PLATINE_SKRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "Reeder Hardware GmbH", "werkzeuge", "platine", "platine.py");
+const platinenLaeufe = new Map();
+function platinePython() {
+  const kandidaten = [process.env.KICAD_PYTHON, path.join(process.env.LOCALAPPDATA || "", "Programs", "KiCad", "10.0", "bin", "python.exe"), "C:\\Program Files\\KiCad\\10.0\\bin\\python.exe", "C:\\Program Files\\KiCad\\9.0\\bin\\python.exe"];
+  return kandidaten.find(k => k && fs.existsSync(k) && fs.existsSync(PLATINE_SKRIPT)) || null;
+}
 const ALT = path.join(path.resolve(process.env.DATA_DIR || "data"), "hardware");   // früherer Ablageort: <ID> als Ordnername
 const FIRMA = path.resolve("..", "Reeder Hardware GmbH");
 const PROJEKTE = process.env.HARDWARE_PROJEKTE_DIR ? path.resolve(process.env.HARDWARE_PROJEKTE_DIR)
@@ -258,6 +266,50 @@ Was sich zwangsweise mitbewegt (Kurbelwelle → Kolben und Pleuel → Nockenwell
 - Die Ablaufprüfung fährt den ganzen Zyklus ab (6°-Schritte, um Treffer fein nachgeprüft) und meldet: Teil stößt an (mit Winkel), Spalt kleiner als \`mindestspalt\`, Kurbeltrieb klemmt (Pleuel zu kurz). Teile, die sich in Ruhelage berühren, gelten als Partner (Lager, Zahneingriff); was in Ruhelage enger als der Mindestspalt sitzt, wird nur auf Durchdringung geprüft. Ein Befund ist ein Konstruktionsfehler: Steuerzeiten, Hub, Freigang (Ventiltaschen) oder Spiel ändern, nicht die Kopplung verbiegen.
 - Im Board dreht der Nutzer jede Achse an einem Knopf; gekoppelte Teile laufen mit, \`Entkoppeln\` bewegt ein Teil allein. Das ist nur Ansicht, in die Datei kommt nichts davon.
 
+### Elektronik (Schaltplan)
+
+Der Nutzer hat keine Elektronik-Vorkenntnisse: alles in einfachen Worten erklären, Fachbegriffe beim ersten Mal kurz übersetzen. Du entwirfst, die Prüfung im Board kontrolliert. Die Elektronik steht im Feld \`elektronik\` der projekt.json:
+
+\`\`\`json
+"elektronik": {
+  "bauteile": [
+    { "id": "akku", "name": "LiPo 6S 10000 mAh", "art": "akku", "teil": "akku", "kapazitaet": 10000, "zellen": 6, "herkunft": "kauf",
+      "pins": [ { "id": "+", "art": "quelle", "spannung": [19.8, 25.2], "strom": 250 }, { "id": "-", "art": "masse" } ] },
+    { "id": "gps", "name": "GPS M10", "art": "gps", "hersteller": "…", "artikel": "…", "datenblatt": "https://…",
+      "pins": [ { "id": "VCC", "art": "versorgung", "spannung": [4.5, 5.5], "strom": 0.05 }, { "id": "GND", "art": "masse" },
+                { "id": "TX", "art": "ausgang", "protokoll": "uart-tx", "pegel": 3.3 }, { "id": "RX", "art": "eingang", "protokoll": "uart-rx", "pegel": 3.3, "tolerant": 3.6 } ] }
+  ],
+  "netze": [ { "id": "GPS_RX", "name": "GPS → Flugsteuerung", "pins": ["gps:TX", "fc:RX1"], "leitungen": ["L12"] } ]
+}
+\`\`\`
+
+- Pin-Arten: \`quelle\` (gibt Spannung ab: Akku +, 5-V-Ausgang eines Reglers; \`spannung\` und höchster \`strom\`), \`versorgung\` (braucht Spannung; erlaubter Bereich [min, max] und Bedarf \`strom\`, Spitze \`stromSpitze\`), \`masse\`, \`ausgang\`/\`eingang\`/\`beides\` (Signale mit \`protokoll\`, Logikpegel \`pegel\`, höchste Eingangsspannung \`tolerant\`), \`last\` (Motorphasen u. Ä.). \`frei: true\` für absichtlich offene Anschlüsse.
+- Protokolle: pwm, dshot, uart-tx, uart-rx, i2c-sda, i2c-scl, spi-sck/mosi/miso/cs, can-h, can-l, usb-dp, usb-dm, analog, digital, video, phase.
+- Werte aus dem Datenblatt nehmen (Link in \`datenblatt\`), nie raten; Unsicheres in \`notiz\` vermerken. Pin-Namen wie auf dem Bauteil aufgedruckt.
+- Ein Netz ist alles, was elektrisch verbunden ist. Ein Anschluss steht in genau einem Netz. TX gehört an RX, SDA an SDA. Jedes Bauteil braucht Masse.
+- Regler (Bauteil mit \`versorgung\` und \`quelle\`, z. B. Flugsteuerung mit 5-V-Ausgang): Was am Ausgang hängt, rechnet das Board mit 85 % Wirkungsgrad auf den Eingang um.
+- \`teil\` verknüpft mit dem 3D-Modell; Kabel im Modell (\`leitungen\`, \`von\`/\`an\` als „Teil:Pin“) im Netz unter \`leitungen\` eintragen. \`querschnitt\` an der Leitung passend zum Strom wählen (höchstens etwa 15 A/mm² bei Silikonlitze).
+- Die Prüfung meldet: offene Anschlüsse, Kurzschluss Plus/Masse, Verbraucher ohne Quelle, zu hohe oder zu niedrige Spannung, Überlast, Ausgänge gegeneinander, TX an TX, falsche Protokolle, 5-V-Signal an 3,3-V-Eingang, fehlende gemeinsame Masse, Kabel ohne Netz, zu dünne Kabel. Danach die Befunde im Reiter „Elektronik“ bzw. auf der Seite „Prüfung“ lesen und beheben – nicht die Werte schönrechnen.
+- Erst mit Kaufmodulen (\`herkunft: "kauf"\`) beginnen. Eigene Platinen (\`herkunft: "platine"\`, einzelne Chips) erst, wenn der Nutzer das will; der Weg dahin (KiCad, Leiterbahnen, Fertigungsdaten) folgt in einer späteren Stufe.
+
+### Eigene Platine (elektronik.platinen)
+
+Eine eigene Platine ist im Übersichtsplan ein Bauteil mit \`"herkunft": "platine"\`; ihre Bestückung steht in \`elektronik.platinen\`. Du entwirfst sie (Bauteile, Werte, Lage), das Werkzeug macht daraus mit KiCad und Freerouting die echte Platine, prüft sie und schreibt die Fertigungsdateien.
+
+\`{"id": "pdb", "name": "Verteilerplatine", "bauteil": "pdb", "anschluesse": {"BAT+": "J1:1", "BAT-": "J1:2"}, "umriss": {"breite": 70, "hoehe": 57, "radius": 3}, "loecher": [{"position": [3.5, 3.5], "durchmesser": 3.2}], "lagen": 2, "kupfer": 70, "erwaermung": 20, "netze": [{"name": "VBAT", "strom": 45, "spannung": 25.2, "flaeche": {"punkte": [[21, 45], [69, 45], [69, 56], [21, 56]]}}, {"name": "GND", "flaeche": true}, {"name": "5V", "strom": 3}], "bauteile": [{"ref": "U2", "wert": "LMR33630ADDA", "footprint": "Package_SO:TI_SO-PowerPAD-8", "position": [12, 18], "rotation": 0, "pins": {"1": "GND", "2": "VBAT", "8": "SW5", "9": "GND"}, "hersteller": "Texas Instruments", "artikel": "LMR33630ADDAR", "lcsc": "C…", "aufgabe": "Spannungsregler 5 V"}], "einbau": {"position": [0, 245, 555], "rotation": [0, 0, 0], "ebene": "struktur", "modul": "rumpf"}}\`
+
+Regeln:
+- Koordinaten in mm, Ursprung links unten an der Platine, x nach rechts, y nach oben; \`position\` ist der Ursprung des Gehäuses (bei Steckerleisten Pin 1, sonst meist die Mitte), \`rotation\` in Grad gegen den Uhrzeigersinn.
+- \`footprint\` nur aus der KiCad-Standardbibliothek ("Bibliothek:Name", z. B. \`Resistor_SMD:R_0603_1608Metric\`). Bibliothek auf diesem Rechner: \`%LOCALAPPDATA%\\Programs\\KiCad\\10.0\\share\\kicad\\footprints\`. Pad-Nummern und Maße vorher nachsehen (Python von KiCad, \`pcbnew.FootprintLoad\`), nicht raten.
+- Pinbelegung und Beschaltung (Kondensatoren, Spannungsteiler, Spule) immer aus dem Datenblatt des Herstellers, mit Quelle in \`datenblatt\`; Werte aus Anwendungsbeispielen übernehmen und in \`aufgabe\` kurz begründen. \`lcsc\` nur mit echter Bestellnummer, sonst weglassen.
+- \`pins\` ordnet jede Pad-Nummer einem Netznamen zu; ungenutzte Pads weglassen. \`anschluesse\` verbindet jeden Anschluss des Übersichts-Bauteils mit einem Pad ("Ref:Pad").
+- Ströme über etwa 5 A nicht als Leiterbahn, sondern als Kupferfläche (\`netze[].flaeche\` mit Bereich); Masse als ganze Fläche (\`"flaeche": true\`). Das Werkzeug rechnet die nötige Breite (IPC-2221) und warnt, wenn der Bereich zu schmal ist.
+- Bauteile mit Abstand setzen (Sperrflächen dürfen sich nicht überlappen), zusammengehörige Teile nah beieinander (Regler, Eingangs-/Ausgangskondensatoren, Spule), Stecker an den Rand.
+- \`einbau\`: Lage der Platinenmitte im 3D-Modell (mm), Platine in der x/z-Ebene, Bauteile nach +y; dann erscheint sie als Teil \`platine_<id>\` im Modell (nicht selbst in \`bauteile\` eintragen). Im Übersichtsplan \`"teil": "platine_<id>"\` setzen.
+- Durchleitung im Übersichtsplan: ein Ausgang, der den Strom eines Eingangs nur weiterreicht (Akku → Motorregler), bekommt \`"durch": "<Eingang>"\` statt einer eigenen Spannung.
+- Erzeugen und prüfen (dauert etwa 10–30 s): im Projektordner \`& "$env:LOCALAPPDATA\\Programs\\KiCad\\10.0\\bin\\python.exe" "<Reeder Hardware GmbH>\\werkzeuge\\platine\\platine.py" . <id>\` (der Pfad zu Reeder Hardware GmbH ist der Ordner über \`Projekte\`). Das Werkzeug schreibt \`ergebnis\` (Bahnen, Befunde der KiCad-Prüfung, offene Verbindungen) und die Dateien unter \`dateien/platinen/<id>/\` (Gerber-ZIP, Stückliste und Bestückungsplan für JLCPCB, KiCad-Platine, 3D-Modell). \`ergebnis\` nie von Hand schreiben.
+- Danach \`ergebnis.befunde\` und \`ergebnis.offen\` lesen, Fehler beheben (Bauteile verschieben, Platine vergrößern, Fläche verbreitern) und neu erzeugen, bis die Prüfung fehlerfrei ist. Dem Nutzer die Befunde in einfachen Worten erklären.
+
 ### Aerodynamik besprechen
 
 Klickt der Nutzer im Reiter „Aerodynamik“ auf „Mit Claude besprechen“, steht das Ergebnis des 3D-Windkanals im Feld \`aerodynamik\` der projekt.json (Einstellungen mit Windrichtung, Gitter, cW/cA/cS mit Bezugsfläche, Druckbeiwert cp je Bauteil, Werte der Tragflächen) und Bilder des Wirbelfilms in \`dateien/\` („Aerodynamik Wirbelfilm …“, hell = starke Wirbel, grau = Modell, Strömung von links nach rechts; Draufsicht: oben = rechte Seite des Modells). Das Feld schreibt nur das Board; nicht von Hand ändern.
@@ -454,7 +506,7 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       }
     }
 
-    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept|netz)(?:\/([^/]+))?(?:\/(senden))?)?$/);
+    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept|netz|platine)(?:\/([^/]+))?(?:\/(senden|bauen))?)?$/);
     if (!mm) return null;
     const id = +mm[1], x = zeile(id);
     if (!x || !canProject(user, id)) return json(res, 404, { error: "Projekt nicht gefunden" });
@@ -631,6 +683,42 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
         return send(res, 200, z.daten, { ...kopf, "Content-Encoding": "gzip" });
       }
       return send(res, 200, fs.readFileSync(echt), kopf);
+    }
+
+    // Eigene Platine (elektronik.platinen): mit KiCad und Freerouting auf diesem Rechner erzeugen, Fertigungsdateien laden
+    if (mm[2] === "platine" && mm[3]) {
+      const pid = decodeURIComponent(mm[3]);
+      if (!/^[\w-]{1,40}$/.test(pid)) return json(res, 400, { error: "Ungültige Platinen-ID" });
+      const schluessel = `${id}:${pid}`;
+      if (mm[4] === "bauen" && m === "POST") {
+        if (!lokal(req)) return json(res, 409, { error: "Platinen erzeugt der Rechner mit KiCad. Im Online-Board geht das noch nicht; bitte im Board auf dem Rechner oder über Claude im Projekt." });
+        const py = platinePython();
+        if (!py) return json(res, 500, { error: "KiCad ist auf diesem Rechner nicht installiert." });
+        const lauf = platinenLaeufe.get(schluessel);
+        if (lauf?.laeuft) return json(res, 409, { error: "Die Platine wird gerade erzeugt." });
+        const neu = { laeuft: true, start: Date.now(), ausgabe: "", ok: null };
+        platinenLaeufe.set(schluessel, neu);
+        const kind = spawn(py, [PLATINE_SKRIPT, ordner(id), pid], { windowsHide: true });
+        const mit = d => { neu.ausgabe = (neu.ausgabe + d.toString()).slice(-4000); };
+        kind.stdout.on("data", mit);
+        kind.stderr.on("data", mit);
+        kind.on("error", e => { neu.laeuft = false; neu.ok = false; neu.ausgabe += String(e); });
+        kind.on("close", code => { neu.laeuft = false; neu.ok = code === 0; neu.ende = Date.now(); });
+        return json(res, 202, { laeuft: true });
+      }
+      if (!mm[4] && m === "GET") {
+        const rel = url.searchParams.get("datei");
+        if (!rel) {
+          const lauf = platinenLaeufe.get(schluessel);
+          return json(res, 200, { moeglich: lokal(req) && !!platinePython(), laeuft: !!lauf?.laeuft, ok: lauf?.ok ?? null, sekunden: lauf ? Math.round(((lauf.ende || Date.now()) - lauf.start) / 1000) : 0, fehler: lauf && lauf.ok === false ? lauf.ausgabe.slice(-600) : "" });
+        }
+        // Download: nur Dateien dieser Platine unter dateien/platinen/<id>/
+        const typ = { ".zip": "application/zip", ".csv": "text/csv; charset=utf-8", ".kicad_pcb": "application/octet-stream", ".kicad_pro": "application/json", ".glb": "model/gltf-binary" }[path.extname(rel).toLowerCase()];
+        const basis = path.resolve(ordner(id), "dateien", "platinen", pid), ziel = path.resolve(ordner(id), String(rel).split("\\").join("/"));
+        if (!typ || !ziel.startsWith(basis + path.sep) || !fs.existsSync(ziel) || !fs.statSync(ziel).isFile()) return json(res, 404, { error: "Datei nicht gefunden" });
+        return send(res, 200, fs.readFileSync(ziel), { "Content-Type": typ, "Content-Disposition": `attachment; filename="${path.basename(ziel).replace(/[^\w.\-]/g, "_")}"`, "Cache-Control": "no-store" });
+      }
+      return null;
     }
 
     if (mm[2] === "dateien") {
