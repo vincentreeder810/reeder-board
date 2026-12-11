@@ -232,6 +232,8 @@ Jedes Modul wird im Board in fünf Schritten ausgearbeitet; der Nutzer öffnet C
 
 Ein Modul steht erst auf „ausgearbeitet“, wenn keine Unterbaugruppe fehlt, kein Platzhalter übrig ist und die Prüfung beim Einpassen keine Fehler zeigt.
 
+**Begonnen eintragen**: Arbeitest du mit dem Nutzer wirklich an einem Modul (er hat es angesprochen, ihr klärt, entscheidet oder konstruiert gemeinsam daran), setze am Modul \`"werkstatt": {"begonnen": "JJJJ-MM-TT"}\` (heutiges Datum, ein vorhandenes Datum nicht ändern, übrige Felder in \`werkstatt\` behalten). Erst dann zeigt das Board das Modul als „in Arbeit“ und die eingetragenen Schritte als gemacht. Trägst du nur nebenbei etwas in ein anderes Modul ein (Vorschlag, offener Punkt, Abstimmung an der Schnittstelle), setze dort **kein** \`begonnen\` – das Modul bleibt „nicht begonnen“. Den Modul-\`status\` nicht von dir aus auf „in Arbeit“ stellen.
+
 ### Bewegliche Teile
 
 Alles, was sich am fertigen Produkt bewegt, bekommt beim Konstruieren gleich \`bewegung\` am Bauteil – Rotoren, Ruder, Klappen, Fahrwerk, Deckel, Schubladen:
