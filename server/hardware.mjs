@@ -239,6 +239,33 @@ Alles, was sich am fertigen Produkt bewegt, bekommt beim Konstruieren gleich \`b
 - Propeller (\`fluegel\` mit \`blaetter\`) erkennt das Board selbst (Drehachse = lokale z-Achse); \`bewegung\` nur eintragen, um \`drehzahl\` oder \`mit\` (Spinner) anzugeben.
 - Die Prüfung fährt jeden Bewegungsbereich ab und meldet, wo ein Teil anstößt. Was schon in der Ruhelage berührt (Scharnier, Lager), zählt nicht. Ein Anstoßen ist ein Konstruktionsfehler: Spalt vergrößern, Bereich begrenzen oder Ausschnitt vorsehen – nicht den Bereich kleinrechnen, nur damit die Prüfung schweigt.
 
+#### Gekoppelte Bewegungen (Motor, Getriebe, Gestänge)
+
+Was sich zwangsweise mitbewegt (Kurbelwelle → Kolben und Pleuel → Nockenwelle → Ventile, Motor → Getriebe → Propeller, Servo → Gestänge → Ruder), bekommt \`bewegung\` plus \`kopplung\` an sein antreibendes Teil. Nur der Antrieb (das Teil ohne \`kopplung\`) hat eine eigene Stellung; alles andere folgt ihm. Alle Lagen gelten für Stellung 0 des Antriebs, so wie modelliert.
+
+\`\`\`json
+"bewegung": { "art": "drehen", "achse": [0, 0, 1], "punkt": [0, 60, 0], "name": "Kurbelwelle", "zyklus": 720, "mindestspalt": 0.5 }
+"bewegung": { "art": "schieben", "achse": [0, 1, 0], "kopplung": { "an": "kw-welle", "art": "kurbeltrieb", "rolle": "kolben", "zapfen": [0, 75, 0], "bolzen": [0, 130, 0] } }
+"bewegung": { "art": "drehen", "achse": [0, 0, 1], "punkt": [0, 160, 0], "kopplung": { "an": "kw-welle", "art": "uebersetzung", "faktor": 0.5 } }
+"bewegung": { "art": "schieben", "achse": [0, -1, 0], "kopplung": { "an": "nockenwelle", "art": "nocken", "hub": 6, "offen": [170, 300] } }
+\`\`\`
+
+- \`uebersetzung\`: Stellung = \`faktor\` × Antrieb + \`versatz\` (Zahnräder, Riemen; negativ = Gegenlauf; drehen → schieben = mm je Grad, Zahnstange).
+- \`kurbeltrieb\`: \`rolle\` \`kolben\` (schiebt entlang \`zylinder\`, ohne Angabe von der Kurbelachse zum Bolzen) oder \`pleuel\`; \`zapfen\` = Mitte Kurbelzapfen, \`bolzen\` = Mitte Kolbenbolzen, beide bei Antrieb 0. Pleuellänge = deren Abstand, Hub = 2 × Kurbelradius.
+- \`nocken\`: hebt um \`hub\` (mm bzw. Grad), solange der Antrieb zwischen \`offen[0]\` und \`offen[1]\` Grad steht (weich, Kosinus). Beim Viertakter hängt der Nocken an der Nockenwelle (Faktor 0,5), die Winkel gelten für die Nockenwelle.
+- \`tabelle\`: \`punkte\` [[Antrieb, Stellung], …], dazwischen gerade (Servo → Klappe, Gestänge mit ungleichem Weg).
+- Am Antrieb: \`zyklus\` = ein voller Arbeitsablauf in Grad (Viertakter 720; ohne Angabe aus den Übersetzungen), \`mindestspalt\` in mm (Standard 0,5).
+- Die Ablaufprüfung fährt den ganzen Zyklus ab (6°-Schritte, um Treffer fein nachgeprüft) und meldet: Teil stößt an (mit Winkel), Spalt kleiner als \`mindestspalt\`, Kurbeltrieb klemmt (Pleuel zu kurz). Teile, die sich in Ruhelage berühren, gelten als Partner (Lager, Zahneingriff); was in Ruhelage enger als der Mindestspalt sitzt, wird nur auf Durchdringung geprüft. Ein Befund ist ein Konstruktionsfehler: Steuerzeiten, Hub, Freigang (Ventiltaschen) oder Spiel ändern, nicht die Kopplung verbiegen.
+- Im Board dreht der Nutzer jede Achse an einem Knopf; gekoppelte Teile laufen mit, \`Entkoppeln\` bewegt ein Teil allein. Das ist nur Ansicht, in die Datei kommt nichts davon.
+
+### Aerodynamik besprechen
+
+Klickt der Nutzer im Reiter „Aerodynamik“ auf „Mit Claude besprechen“, steht das Ergebnis des 3D-Windkanals im Feld \`aerodynamik\` der projekt.json (Einstellungen mit Windrichtung, Gitter, cW/cA/cS mit Bezugsfläche, Druckbeiwert cp je Bauteil, Werte der Tragflächen) und Bilder des Wirbelfilms in \`dateien/\` („Aerodynamik Wirbelfilm …“, hell = starke Wirbel, grau = Modell, Strömung von links nach rechts; Draufsicht: oben = rechte Seite des Modells). Das Feld schreibt nur das Board; nicht von Hand ändern.
+
+- cp: positiv = Staudruck (Luft prallt auf), negativ = Sog. Stark negatives cp hinten (\`cpHinten\`) heißt Ablösung und Druckwiderstand.
+- Die Reynoldszahl im Gitter ist weit kleiner als in echt; Beiwerte sind Vergleichswerte zwischen Varianten, keine absoluten Zahlen. Das ehrlich sagen.
+- Erst erklären, dann zwei bis vier konkrete Verbesserungen mit geschätzter Wirkung vorschlagen; das Modell erst nach Zustimmung ändern. Danach rechnet der Nutzer im Board neu.
+
 ### Befestigung im Detail: Schrauben, Bohrungen, Gewinde
 
 Jede lösbare oder tragende Verbindung wird so beschrieben, dass man sie ohne Rückfrage bauen kann: welche Schraube, welches Gewinde, welche Bohrung in welchem Teil, welches Zwischenteil, welches Moment. „An den Rumpf geschraubt“ im Text reicht nicht – das Board meldet das als „Verschraubungen nur im Text beschrieben“.
