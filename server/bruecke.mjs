@@ -99,6 +99,37 @@ export function createBruecke({ json, send, readJson }) {
       db.prepare("UPDATE projects SET updated_at = datetime('now') WHERE id = ?").run(x.id);
       return json(res, 200, { stand: hwIntern.stand(x.id), konzept: hwIntern.konzeptLesen(x.id) });
     }
+    // 3D-Dateien der Form „netz“ (z. B. ergebnisse/haube.glb): Das Online-Board liest sie aus dem Projektordner auf dem Server,
+    // Claude legt sie aber auf dem Rechner an. Die Brücke fragt nach dem Prüfwert und schickt nur, was fehlt oder sich geändert hat.
+    mm = p.match(/^\/projekt\/(\d+)\/netz(\/pruefen)?$/);
+    if (mm && m === "POST") {
+      const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Hardware-Projekt nicht gefunden" });
+      const basis = path.resolve(hwIntern.ordner(x.id));
+      const ziel = rel => {
+        const r = String(rel || "").split("\\").join("/");
+        if (!r || r.includes("\u0000") || ![".glb", ".gltf", ".stl", ".obj"].includes(path.extname(r).toLowerCase())) return null;
+        const z = path.resolve(basis, r);
+        return z.startsWith(basis + path.sep) ? z : null;
+      };
+      if (mm[2]) {
+        const d = await readJson(req, 256 * 1024), sha = {};
+        for (const rel of (Array.isArray(d.dateien) ? d.dateien : []).slice(0, 200)) {
+          const z = ziel(rel); if (!z) continue;
+          try { sha[rel] = fs.statSync(z).isFile() ? createHash("sha256").update(fs.readFileSync(z)).digest("hex") : null; } catch { sha[rel] = null; }
+        }
+        return json(res, 200, { sha });
+      }
+      const d = await readJson(req, Math.ceil(80 * 1024 * 1024 * 1.4)), z = ziel(d.datei);
+      if (!z) return json(res, 400, { error: "Nur .glb, .gltf, .stl oder .obj unterhalb des Projektordners." });
+      const buf = Buffer.from(String(d.data || ""), "base64");
+      if (!buf.length) return json(res, 400, { error: "Die Datei ist leer." });
+      if (buf.length > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." });
+      fs.mkdirSync(path.dirname(z), { recursive: true });
+      const tmp = z + ".tmp"; fs.writeFileSync(tmp, buf); fs.renameSync(tmp, z);
+      // Stand weiterzählen, damit offene Seiten neu laden und die Datei jetzt finden
+      try { const k = hwIntern.konzeptDatei(x.id), jetzt = new Date(); if (fs.existsSync(k)) fs.utimesSync(k, jetzt, jetzt); } catch { /* egal */ }
+      return json(res, 201, { sha: createHash("sha256").update(buf).digest("hex"), stand: hwIntern.stand(x.id) });
+    }
     return json(res, 404, { error: "Unbekannt" });
   }
   return { admin, publicRoute };
