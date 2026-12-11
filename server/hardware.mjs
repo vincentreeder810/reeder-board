@@ -220,6 +220,21 @@ Jedes Modul wird im Board in fünf Schritten ausgearbeitet; der Nutzer öffnet C
 
 Ein Modul steht erst auf „ausgearbeitet“, wenn keine Unterbaugruppe fehlt, kein Platzhalter übrig ist und die Prüfung beim Einpassen keine Fehler zeigt.
 
+### Bewegliche Teile
+
+Alles, was sich am fertigen Produkt bewegt, bekommt beim Konstruieren gleich \`bewegung\` am Bauteil – Rotoren, Ruder, Klappen, Fahrwerk, Deckel, Schubladen:
+
+\`\`\`json
+"bewegung": { "art": "schwenken", "achse": [1, 0, 0], "punkt": [0, 335, -540], "bereich": [-25, 25], "name": "Höhenruder", "mit": ["ruderhorn-hl"] }
+\`\`\`
+
+- \`art\`: \`drehen\` (endlos, Rotor/Lüfter, dazu \`drehzahl\` in U/min), \`schwenken\` (Winkelbereich in Grad), \`schieben\` (Weg in mm entlang der Achse).
+- \`achse\`: Richtung in Weltkoordinaten; \`punkt\`: ein Punkt auf der Achse, also das Scharnier bzw. die Wellenmitte (ohne Angabe die \`position\` des Teils – bei Rudern fast immer falsch, das Scharnier liegt an der Vorderkante).
+- \`bereich\`: von/bis, 0 ist die modellierte Stellung. Echte Ausschläge nehmen (Ruder typisch ±20–30°, Klappen 0–40°).
+- \`mit\`: Teile, die sich mitbewegen (id, Name oder Baugruppe), z. B. Ruderhorn, Schrauben am Ruder, Propellermutter.
+- Propeller (\`fluegel\` mit \`blaetter\`) erkennt das Board selbst (Drehachse = lokale z-Achse); \`bewegung\` nur eintragen, um \`drehzahl\` oder \`mit\` (Spinner) anzugeben.
+- Die Prüfung fährt jeden Bewegungsbereich ab und meldet, wo ein Teil anstößt. Was schon in der Ruhelage berührt (Scharnier, Lager), zählt nicht. Ein Anstoßen ist ein Konstruktionsfehler: Spalt vergrößern, Bereich begrenzen oder Ausschnitt vorsehen – nicht den Bereich kleinrechnen, nur damit die Prüfung schweigt.
+
 ### Befestigung im Detail: Schrauben, Bohrungen, Gewinde
 
 Jede lösbare oder tragende Verbindung wird so beschrieben, dass man sie ohne Rückfrage bauen kann: welche Schraube, welches Gewinde, welche Bohrung in welchem Teil, welches Zwischenteil, welches Moment. „An den Rumpf geschraubt“ im Text reicht nicht – das Board meldet das als „Verschraubungen nur im Text beschrieben“.
