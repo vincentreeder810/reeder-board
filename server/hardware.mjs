@@ -16,6 +16,10 @@ import { firmaVonProjekt } from "./firmen.mjs";
 import { renderKonzeptPdf } from "./konzept-pdf.mjs";
 import { isOwner, memberProjectIds, canProject, clientIdsFor } from "./access.mjs";
 import { spawn } from "node:child_process";
+import zlib from "node:zlib";
+
+/** Gepackte 3D-Dateien im Speicher (je Pfad, mit Prüfwert) */
+const netzGepackt = new Map();
 import { brueckeAuftrag, brueckeVerbunden, brueckeEingerichtet } from "./bruecke.mjs";
 
 // Wo die Projektordner liegen:
@@ -585,7 +589,21 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       // Auch über Verknüpfungen nicht aus dem Projektordner heraus
       if (!echt.startsWith(fs.realpathSync(basis) + path.sep) || !fs.statSync(echt).isFile()) return json(res, 404, { error: "Datei nicht gefunden" });
       if (fs.statSync(echt).size > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." });
-      return send(res, 200, fs.readFileSync(echt), { "Content-Type": typ, "Cache-Control": "no-store" });
+      // Große Dateien (Hauben als STL, 8 MB und mehr) nicht bei jedem Aufruf neu schicken: Prüfwert aus Größe und Zeit,
+      // der Browser fragt nach (304), und gepackt übertragen (STL schrumpft etwa auf die Hälfte).
+      const st = fs.statSync(echt), etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
+      const kopf = { "Content-Type": typ, "Cache-Control": "private, no-cache", ETag: etag, Vary: "Accept-Encoding" };
+      if (req.headers["if-none-match"] === etag) return send(res, 304, "", kopf);
+      if (/\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
+        let z = netzGepackt.get(echt);
+        if (!z || z.etag !== etag) {
+          z = { etag, daten: zlib.gzipSync(fs.readFileSync(echt), { level: 6 }) };
+          netzGepackt.set(echt, z);
+          if (netzGepackt.size > 12) netzGepackt.delete(netzGepackt.keys().next().value);
+        }
+        return send(res, 200, z.daten, { ...kopf, "Content-Encoding": "gzip" });
+      }
+      return send(res, 200, fs.readFileSync(echt), kopf);
     }
 
     if (mm[2] === "dateien") {
