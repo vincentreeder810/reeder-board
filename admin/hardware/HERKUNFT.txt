@@ -1,2 +1,8 @@
 Studiolicht für den Foto-Render: „Studio Small 09“ von Poly Haven (polyhaven.com), Lizenz CC0.
 Wird beim Bauen nach Website R S GmbH/admin/hardware/ kopiert.
+
+welt/ (Probeflug, geladen am 12.12.2026, alle frei nutzbar):
+- wiese (forrest_ground_01), waldboden (aerial_grass_rock), acker (aerial_mud_1), fels (aerial_rocks_02), sand (aerial_beach_01), asphalt (aerial_asphalt_01), beton (concrete_wall_003): Poly Haven, CC0
+- himmel-heiter (kloofendal_48d_partly_cloudy_puresky), himmel-bedeckt (kloofendal_overcast_puresky), je 2k: Poly Haven, CC0
+- fassade1–4 (Facade001, 005, 006, 003), schnee (Snow004): ambientCG, CC0
+- wasser-normal.jpg: three.js-Beispiele (waternormals.jpg), MIT
