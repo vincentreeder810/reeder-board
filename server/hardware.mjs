@@ -279,6 +279,21 @@ Was sich zwangsweise mitbewegt (Kurbelwelle → Kolben und Pleuel → Nockenwell
 - \`erwartet: "gesperrt"\` bzw. \`"frei"\` an einem Fügeschritt: Die Prüfung („Mechanik“) fährt ihn ab und meldet, ob er anstößt. So wird eine Raste geprüft: ein Ablauf ohne Taste (\`gesperrt\`), einer mit gehaltener Taste (\`frei\`). Ein gesperrter Schritt fährt in der Wiedergabe nur bis zum Anschlag.
 - Ganze Abläufe prüft das Board auf Anstoßen und Spalt (0,5 mm). Teile, die schon am Anfang eines Schritts ineinanderstecken (Passung), zählen nicht.
 
+### Fahrzeug und Startcheck (Simulator)
+
+Das Board prüft auf der Seite „Prüfung“ im „Startcheck“, ob ein Fahrzeug überhaupt fliegen, fahren oder schwimmen kann (bei \`profil: "fluggeraet"\` oder mit Feld \`fahrzeug\`). Es erkennt Bausteine selbst. Damit das klappt:
+- **Tragflächen:** Form \`fluegel\` ohne Blätter. Die größte ist der Hauptflügel, senkrechte sind Seitenleitwerke.
+- **Propeller und Rotoren:** \`fluegel\` mit \`blaetter\`. Drehachse senkrecht = Hub, sonst Vortrieb. Den Propeller mit \`kopplung\` an die Motorwelle hängen, dann ist der Motor eindeutig.
+- **Steuerflächen:** \`bewegung.art: "schwenken"\` mit sprechendem Namen (Querruder, Höhenruder, Seitenruder, Landeklappe, Elevon, V-Leitwerk). Jede Steuerfläche mit \`kopplung\` an ihren Servo hängen. Der Servo ist ein Bauteil mit eigener Bewegung und steht im Schaltplan als \`art: "servo"\` mit \`teil\` und \`drehmoment\` (Ncm).
+- **Fahrwerk:** Name mit Fahrwerk, Rad, Bein oder Kufe. Einziehbar = mit \`bewegung\` und Kopplung an einen Servo oder Motor.
+- **Rumpf:** die größte Hülle.
+- **Motoren** im Schaltplan mit \`teil\` und \`leistung\` (W), damit der Schub geschätzt werden kann.
+
+Feld \`fahrzeug\` (oberste Ebene, freiwillig): \`{ "art": "flugzeug" | "senkrechtstarter" | "multikopter" | "auto" | "boot" | "uboot", "vmax": 30, "bausteine": [{ "teil": "<ID, Name oder Baugruppe>", "art": "tragflaeche" | "steuerflaeche" | "propeller" | "rumpf" | "fahrwerk" | "keiner", "rolle": "quer", "schub": 25 }] }\`.
+- \`art\` nur eintragen, wenn die Erkennung falsch liegt. \`vmax\` in m/s, daraus wird die Ruderlast gerechnet.
+- \`bausteine\` korrigiert die Erkennung: \`"keiner"\` nimmt ein Teil heraus, \`schub\` in N am Propeller ersetzt die Schätzung.
+- Auto, Boot und U-Boot haben noch keine eigenen Bausteine (folgen in späteren Stufen).
+
 ### Elektronik (Schaltplan)
 
 Der Nutzer hat keine Elektronik-Vorkenntnisse: alles in einfachen Worten erklären, Fachbegriffe beim ersten Mal kurz übersetzen. Du entwirfst, die Prüfung im Board kontrolliert. Die Elektronik steht im Feld \`elektronik\` der projekt.json:
@@ -377,6 +392,10 @@ Organische Formen (Rümpfe, Gehäuse, Griffe, Flügel, Propeller) mit \`drehkoer
 - \`extrusion\` (ebener Umriss mit Dicke, für Halterungen, Rippen, Platten mit Ausschnitten): \`umriss\` als \`[[x, y], …]\` in der x-y-Ebene; ein dritter Wert rundet die Ecke mit diesem Radius ab, z. B. \`[40, 0, 8]\`. \`masse.tiefe\` ist die Dicke entlang z (mittig um den Nullpunkt), dazu \`masse.rundung\` oder \`masse.fase\` für die Kanten. \`loecher\`: Liste von Umrissen; ein einzelner Punkt \`[[x, y, d]]\` ist eine runde Bohrung mit Durchmesser d.
   \`{"form": "extrusion", "umriss": [[-40, 0, 6], [40, 0, 6], [40, 30, 10], [10, 60, 10], [-10, 60, 10], [-40, 30, 10]], "loecher": [[[0, 35, 12]], [[-25, 12, 4]], [[25, 12, 4]]], "masse": {"tiefe": 6, "rundung": 1}, "position": [0, 40, 0]}\`
 - \`rohr\` zusätzlich: \`masse.durchmesserEnde\` (konisch bis zum letzten Pfadpunkt), \`kappen: true\` für geschlossene Enden.
+- \`feder\` (Feder aus Runddraht; Federn nie mehr als STL-Datei erzeugen): \`art\` \`"druck"\` (Standard, angelegte flache Endwindungen), \`"zug"\` (Ösen an beiden Enden) oder \`"schenkel"\`. \`masse.drahtdurchmesser\`, \`aussendurchmesser\`, \`laenge\` (ungespannt, bei Druckfedern Pflicht, bei Zugfedern über die Ösen gemessen), \`windungen\` (federnde Windungen), \`endwindungen\` (angelegte je Ende, Standard 1). Achse = lokale y, \`position\` = Mitte der unteren Stirn, \`rotation\` wie üblich. Schenkelfeder zusätzlich \`schenkel: [[x, y, z], [x, y, z]]\` je Ende (unten, oben) als Vektor in Teilachsen (Länge und Richtung). Ohne \`gewicht\` rechnet das Board das Gewicht aus den Maßen (Federstahl 7,85 g/cm³), die Hüllbox kommt aus der Geometrie.
+  Optional \`zwischen: ["teilUnten", "teilOben"]\`: Dann folgt die Länge der Feder beim Bewegen (Regler, Abläufe, Vorführen) dem Abstand der beiden Teile, sie wird sichtbar zusammengedrückt bzw. gestreckt. Die Prüfung meldet eine Druckfeder, die auf Blocklänge ((windungen + 2 × endwindungen) × drahtdurchmesser) gedrückt würde, und Enden, die frei in der Luft stehen (Toleranz 1 mm; mit \`zwischen\` gegen das genannte Teil). Federn zählen beim Anstoßen nicht und gelten als Rückstellfeder einer Taste in derselben Baugruppe.
+  \`{"form": "feder", "art": "druck", "masse": {"drahtdurchmesser": 0.8, "aussendurchmesser": 9.5, "laenge": 14, "windungen": 5, "endwindungen": 1}, "position": [0, 4, 0], "zwischen": ["grundplatte", "stoessel"]}\`
+  Rohre fein genug: Das Board teilt Rohre nach Krümmung (Bögen nach Winkel), dünne Drähte und enge Bögen werden glatt gezeichnet; für eine Wendel reichen 16 Pfadpunkte je Windung.
 
 Fehlende oder ungültige Formangaben meldet die Prüfung; solche Teile zeigt das 3D-Modell als roten Platzhalter.
 
@@ -406,7 +425,7 @@ Wenn eine Form mit den Formen oben nicht sauber geht (Freiformflächen, Gussteil
 
 Das Board kann das gezeigte Modell selbst als glb speichern (Knopf „Als 3D-Datei (glb) speichern“ in der 3D-Ansicht), etwa für Blender oder zum Weitergeben.
 
-Das Board prüft das Modell automatisch (Seite „Prüfung“): offene Rohrenden, Rohre durch Bauteile, zu enge Bögen, Bauteile außerhalb des Modul-Bauraums, tote Verweise. Nach Änderungen am Modell den Nutzer bitten, dort nachzusehen.
+Das Board prüft das Modell automatisch (Kachel „Prüfung“ gleich nach „3D-Modell“): offene Rohrenden, Rohre durch Bauteile, zu enge Bögen, Bauteile außerhalb des Modul-Bauraums, tote Verweise. Nach Änderungen am Modell den Nutzer bitten, dort nachzusehen.
 `;
 function arbeitsordnerAnlegen(x) {
   for (const d of ["dateien", "notizen", "ergebnisse"]) fs.mkdirSync(path.join(ordner(x.id), d), { recursive: true });
