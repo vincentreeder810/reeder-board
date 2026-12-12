@@ -270,6 +270,15 @@ Was sich zwangsweise mitbewegt (Kurbelwelle → Kolben und Pleuel → Nockenwell
 - Die Ablaufprüfung fährt den ganzen Zyklus ab (6°-Schritte, um Treffer fein nachgeprüft) und meldet: Teil stößt an (mit Winkel), Spalt kleiner als \`mindestspalt\`, Kurbeltrieb klemmt (Pleuel zu kurz). Teile, die sich in Ruhelage berühren, gelten als Partner (Lager, Zahneingriff); was in Ruhelage enger als der Mindestspalt sitzt, wird nur auf Durchdringung geprüft. Ein Befund ist ein Konstruktionsfehler: Steuerzeiten, Hub, Freigang (Ventiltaschen) oder Spiel ändern, nicht die Kopplung verbiegen.
 - Im Board dreht der Nutzer jede Achse an einem Knopf; gekoppelte Teile laufen mit, \`Entkoppeln\` bewegt ein Teil allein. Das ist nur Ansicht, in die Datei kommt nichts davon.
 
+### Tasten und Abläufe (Mechanik)
+
+- Taste = Bauteil mit \`bewegung.art: "schieben"\` und \`funktion: "bedienung"\`, ohne Kopplung. Im Board hält der Nutzer sie im Modell gedrückt: sie fährt auf \`bereich[1]\`, Loslassen federt zurück; gekoppelte Teile und \`mit\` laufen mit.
+- Zu jedem Teil, das an einer Taste hängt (Kopplung), gehört eine Rückstellfeder in derselben Baugruppe (\`funktion: "bedienung"\`, Form \`torus\` oder Name mit „Feder“). Jedes bewegte Teil braucht in Ruhelage Berührung (≤ 1 mm) mit einem Lager oder einer Führung, die nicht mitläuft.
+- \`ablaeufe\` (oberste Ebene): \`[{ "id", "name", "schritte": [{ "bewegung": "<Bauteil-ID oder Bewegungsname>", "ziel": 8, "dauer": 0.4, "halten": true, "text": "Taste drücken" }] }]\`. Schritte laufen nacheinander. Eine Taste ohne \`halten\` federt nach ihrem Schritt zurück; mit \`halten\` bleibt sie gedrückt, bis ein späterer Schritt sie auf 0 setzt.
+- Fügebewegung als Schritt: \`{ "verbindung": "<Verbindungs-ID>", "ziel": 20 }\` bewegt das Teil „von“ (mit allem, was daran gefügt ist) um \`ziel\` mm gegen die Fügerichtung, also heraus. Andere Richtung mit \`richtung\` (z. B. erst 20 mm nach vorn, dann \`"richtung": [0, -1, 0], "ziel": 15\` nach unten). Teile, die nicht über Verbindungen daran hängen (z. B. die Raste am Ausleger), mit \`"teile": ["<Baugruppe>"]\` mitnehmen.
+- \`erwartet: "gesperrt"\` bzw. \`"frei"\` an einem Fügeschritt: Die Prüfung („Mechanik“) fährt ihn ab und meldet, ob er anstößt. So wird eine Raste geprüft: ein Ablauf ohne Taste (\`gesperrt\`), einer mit gehaltener Taste (\`frei\`). Ein gesperrter Schritt fährt in der Wiedergabe nur bis zum Anschlag.
+- Ganze Abläufe prüft das Board auf Anstoßen und Spalt (0,5 mm). Teile, die schon am Anfang eines Schritts ineinanderstecken (Passung), zählen nicht.
+
 ### Elektronik (Schaltplan)
 
 Der Nutzer hat keine Elektronik-Vorkenntnisse: alles in einfachen Worten erklären, Fachbegriffe beim ersten Mal kurz übersetzen. Du entwirfst, die Prüfung im Board kontrolliert. Die Elektronik steht im Feld \`elektronik\` der projekt.json:
