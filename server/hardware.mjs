@@ -247,6 +247,7 @@ Alles, was sich am fertigen Produkt bewegt, bekommt beim Konstruieren gleich \`b
 - \`achse\`: Richtung in Weltkoordinaten; \`punkt\`: ein Punkt auf der Achse, also das Scharnier bzw. die Wellenmitte (ohne Angabe die \`position\` des Teils – bei Rudern fast immer falsch, das Scharnier liegt an der Vorderkante).
 - \`bereich\`: von/bis, 0 ist die modellierte Stellung. Echte Ausschläge nehmen (Ruder typisch ±20–30°, Klappen 0–40°).
 - \`mit\`: Teile, die sich mitbewegen (id, Name oder Baugruppe), z. B. Ruderhorn, Schrauben am Ruder, Propellermutter.
+- Verschachtelt: Ein Teil mit eigener Bewegung darf im \`mit\` einer anderen stehen (Rotor oder Riegeltaste auf der abziehbaren Flügelhälfte). Es macht erst seine eigene Bewegung und fährt dann mit dem Träger; gekoppelte Teile fahren mit dem Träger ihres Antriebs, ausdrücklich eintragen schadet nicht. Kein Kreis (A im \`mit\` von B und B im \`mit\` von A). Die Prüfung rechnet dann auch mit ganz ausgefahrenem Träger.
 - Propeller (\`fluegel\` mit \`blaetter\`) erkennt das Board selbst (Drehachse = lokale z-Achse); \`bewegung\` nur eintragen, um \`drehzahl\` oder \`mit\` (Spinner) anzugeben.
 - Die Prüfung fährt jeden Bewegungsbereich ab und meldet, wo ein Teil anstößt. Was schon in der Ruhelage berührt (Scharnier, Lager), zählt nicht. Ein Anstoßen ist ein Konstruktionsfehler: Spalt vergrößern, Bereich begrenzen oder Ausschnitt vorsehen – nicht den Bereich kleinrechnen, nur damit die Prüfung schweigt.
 
