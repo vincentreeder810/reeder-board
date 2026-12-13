@@ -130,6 +130,14 @@ export function createBruecke({ json, send, readJson }) {
       try { const k = hwIntern.konzeptDatei(x.id), jetzt = new Date(); if (fs.existsSync(k)) fs.utimesSync(k, jetzt, jetzt); } catch { /* egal */ }
       return json(res, 201, { sha: createHash("sha256").update(buf).digest("hex"), stand: hwIntern.stand(x.id) });
     }
+    // Eigene Software: Die Brücke meldet, ob ein Programm aus dem Projektordner auf dem Rechner läuft
+    mm = p.match(/^\/projekt\/(\d+)\/software\/([\w-]{1,40})\/stand$/);
+    if (mm && m === "POST") {
+      const x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Hardware-Projekt nicht gefunden" });
+      const d = await readJson(req, 64 * 1024);
+      hwIntern.softwareGemeldet(x.id, mm[2], { laeuft: !!d.laeuft, fehler: String(d.fehler || ""), port: Number(d.port) || 0 });
+      return json(res, 200, { ok: true });
+    }
     // Eigene Platine: Die Brücke hat sie auf dem Rechner mit KiCad erzeugt und schickt die Fertigungsdateien (dateien/platinen/<pid>/)
     mm = p.match(/^\/projekt\/(\d+)\/platine\/([\w-]{1,40})\/(datei|fertig)$/);
     if (mm && m === "POST") {

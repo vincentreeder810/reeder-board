@@ -326,6 +326,15 @@ Der Nutzer hat keine Elektronik-Vorkenntnisse: alles in einfachen Worten erklär
 - Die Prüfung meldet: offene Anschlüsse, Kurzschluss Plus/Masse, Verbraucher ohne Quelle, zu hohe oder zu niedrige Spannung, Überlast, Ausgänge gegeneinander, TX an TX, falsche Protokolle, 5-V-Signal an 3,3-V-Eingang, fehlende gemeinsame Masse, Kabel ohne Netz, zu dünne Kabel. Danach die Befunde im Reiter „Elektronik“ bzw. auf der Seite „Prüfung“ lesen und beheben – nicht die Werte schönrechnen.
 - Erst mit Kaufmodulen (\`herkunft: "kauf"\`) beginnen. Eigene Platinen (\`herkunft: "platine"\`, einzelne Chips) erst, wenn der Nutzer das will; der Weg dahin (KiCad, Leiterbahnen, Fertigungsdaten) folgt in einer späteren Stufe.
 
+### Eigene Software für den Probeflug (software)
+
+Programme für die Rechner an Bord liegen im Projektordner unter \`software/\` (Python) und stehen oben in der projekt.json im Feld \`software\`. Im Probeflug wählt der Nutzer je Rechner, was läuft; das Board startet das Programm dann auf seinem Rechner und spricht es unter \`http://localhost:<port><pfad>\` an.
+
+\`{"id": "erkennung1", "name": "Personenerkennung", "aufgabe": "erkennung", "datei": "software/erkennung.py", "port": 8765}\`
+
+- \`aufgabe\`: \`erkennung\` (bekommt jedes Bild des KI-Rechners per POST auf \`/erkennen\`, antwortet mit Treffern) \`weltdaten\` (bekommt Einsatzmeldung und Wettervorhersage per POST auf \`/welt\`) oder \`flugsteuerung\` (eigene Flugsoftware: bekommt 100-mal je Flugsekunde Sensorwerte, Fernsteuerung und Auftrag auf \`/flug\`, per WebSocket oder POST, und gibt die Stellung jedes Ausgangs zurück; Vorlage \`werkzeuge/flugsoftware/beispiel_flugsoftware.py\`). Aufbau der Daten: Beispiele unter \`<Reeder Hardware GmbH>\\werkzeuge\\erkennung\` und \`werkzeuge\\weltdaten\`.
+- Das Programm bekommt den Port als erstes Argument, lauscht nur auf 127.0.0.1 und läuft, bis es beendet wird. Jeder Eintrag braucht einen eigenen Port (1024 bis 65535).
+
 ### Eigene Platine (elektronik.platinen)
 
 Eine eigene Platine ist im Übersichtsplan ein Bauteil mit \`"herkunft": "platine"\`; ihre Bestückung steht in \`elektronik.platinen\`. Du entwirfst sie (Bauteile, Werte, Lage), das Werkzeug macht daraus mit KiCad und Freerouting die echte Platine, prüft sie und schreibt die Fertigungsdateien.
@@ -474,7 +483,24 @@ function platineGemeldet(id, pid, { ok, fehler, sekunden }) {
   Object.assign(lauf, { laeuft: false, ok: !!ok, ende: Date.now(), ausgabe: String(fehler || "").slice(-4000) });
   platinenLaeufe.set(`${id}:${pid}`, lauf);
 }
-export const hwIntern = { ordnerName, ordner, konzeptDatei, konzeptLesen, konzeptSchreiben, stand, dateiListe, dateiOrdner, anleitung, platineGemeldet };
+// Eigene Software des Projekts (projekt.json: software[]): Programme aus <Projektordner>/software/, die der Probeflug anspricht
+// (Erkennung, Weltdaten). Lokal startet sie dieser Server, online die Brücke auf dem Rechner des Inhabers.
+const softwareLaeufe = new Map();   // "<Projekt>:<Software-ID>" → { laeuft, start, ausgabe, port, kind?, bruecke? }
+const softwareEintrag = (id, sid) => { try { return (konzeptLesen(id).software || []).find(e => e && e.id === sid) || null; } catch { return null; } };
+/** Nur Python-Dateien unterhalb von <Projektordner>/software/, auch über Verknüpfungen nicht hinaus */
+function softwareDatei(id, eintrag) {
+  const basis = path.resolve(ordner(id), "software"), z = path.resolve(ordner(id), String(eintrag?.datei || ""));
+  if (!z.startsWith(basis + path.sep) || path.extname(z).toLowerCase() !== ".py" || !fs.existsSync(z)) return null;
+  try { const echt = fs.realpathSync(z), b = fs.realpathSync(basis); return echt.startsWith(b + path.sep) ? echt : null; } catch { return null; }
+}
+const softwarePort = e => { const p = Number(e?.port); return Number.isInteger(p) && p >= 1024 && p <= 65535 ? p : null; };
+function softwareGemeldet(id, sid, { laeuft, fehler, port }) {
+  const lauf = softwareLaeufe.get(`${id}:${sid}`) || { start: Date.now(), bruecke: true };
+  Object.assign(lauf, { laeuft: !!laeuft, angefragt: false, port: Number(port) || lauf.port, ausgabe: String(fehler || "").slice(-2000), ende: laeuft ? null : Date.now() });
+  softwareLaeufe.set(`${id}:${sid}`, lauf);
+}
+process.on("exit", () => { for (const l of softwareLaeufe.values()) { try { l.kind?.kill(); } catch { /* schon beendet */ } } });
+export const hwIntern = { ordnerName, ordner, konzeptDatei, konzeptLesen, konzeptSchreiben, stand, dateiListe, dateiOrdner, anleitung, platineGemeldet, softwareGemeldet };
 
 /** Kunde für eigene Produktideen ohne Auftraggeber */
 function internerKunde() {
@@ -553,7 +579,7 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       }
     }
 
-    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept|netz|platine)(?:\/([^/]+))?(?:\/(senden|bauen))?)?$/);
+    const mm = p.match(/^\/hardware\/projekte\/(\d+)(?:\/(stand|dateien|arbeitsordner|konzept|netz|platine|software)(?:\/([^/]+))?(?:\/(senden|bauen|starten|stoppen))?)?$/);
     if (!mm) return null;
     const id = +mm[1], x = zeile(id);
     if (!x || !canProject(user, id)) return json(res, 404, { error: "Projekt nicht gefunden" });
@@ -730,6 +756,51 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
         return send(res, 200, z.daten, { ...kopf, "Content-Encoding": "gzip" });
       }
       return send(res, 200, fs.readFileSync(echt), kopf);
+    }
+
+    // Eigene Software: Liste der Programme im Projektordner, Starten und Stoppen
+    if (mm[2] === "software") {
+      const stande = () => Object.fromEntries([...softwareLaeufe].filter(([k]) => k.startsWith(`${id}:`)).map(([k, l]) => {
+        // meldet sich die Brücke 40 s lang nicht, gilt der Start als gescheitert
+        if (l.angefragt && Date.now() - l.start > 40000) Object.assign(l, { angefragt: false, laeuft: false, ausgabe: "Die Brücke hat sich nicht zurückgemeldet. Läuft sie auf dem Rechner?" });
+        return [k.slice(String(id).length + 1), { laeuft: !!l.laeuft, angefragt: !!l.angefragt, port: l.port || null, fehler: l.laeuft || l.angefragt ? "" : String(l.ausgabe || "").slice(-600) }];
+      }));
+      if (!mm[3] && m === "GET") {
+        let dateien = [];
+        if (lokal(req)) { try { dateien = fs.readdirSync(path.join(ordner(id), "software")).filter(n => n.toLowerCase().endsWith(".py")).map(n => `software/${n}`); } catch { /* Ordner fehlt */ } }
+        return json(res, 200, { moeglich: lokal(req) || brueckeVerbunden(), ueberBruecke: !lokal(req), dateien, laeufe: stande() });
+      }
+      const sid = decodeURIComponent(mm[3] || "");
+      if (!/^[\w-]{1,40}$/.test(sid) || m !== "POST" || !["starten", "stoppen"].includes(mm[4])) return json(res, 400, { error: "Ungültige Anfrage" });
+      const eintrag = softwareEintrag(id, sid), port = softwarePort(eintrag), schluessel = `${id}:${sid}`;
+      if (!eintrag) return json(res, 404, { error: "Diese Software steht nicht im Projekt." });
+      const lauf = softwareLaeufe.get(schluessel);
+      if (!lokal(req)) {
+        if (!brueckeVerbunden()) return json(res, 409, { error: "Programme startet der Rechner. Dafür muss die Brücke auf dem Rechner laufen." });
+        if (mm[4] === "starten" && !port) return json(res, 400, { error: "Port fehlt (1024 bis 65535)." });
+        softwareLaeufe.set(schluessel, { ...(lauf || {}), laeuft: mm[4] === "stoppen" ? false : !!lauf?.laeuft, angefragt: mm[4] === "starten", start: Date.now(), port, ausgabe: "", bruecke: true });
+        brueckeAuftrag(id, "software", "", { sid, aktion: mm[4], datei: String(eintrag.datei || ""), port });
+        return json(res, 202, { laeufe: stande() });
+      }
+      if (mm[4] === "stoppen") {
+        try { lauf?.kind?.kill(); } catch { /* schon beendet */ }
+        if (lauf) Object.assign(lauf, { laeuft: false, ausgabe: "" });
+        return json(res, 200, { laeufe: stande() });
+      }
+      if (lauf?.laeuft) return json(res, 200, { laeufe: stande() });
+      const datei = softwareDatei(id, eintrag);
+      if (!datei) return json(res, 400, { error: "Die Datei muss eine Python-Datei im Ordner „software“ des Projekts sein." });
+      if (!port) return json(res, 400, { error: "Port fehlt (1024 bis 65535)." });
+      const neu = { laeuft: true, start: Date.now(), ausgabe: "", port };
+      softwareLaeufe.set(schluessel, neu);
+      const kind = spawn(process.env.PYTHON || "python", ["-u", datei, String(port)], { cwd: ordner(id), windowsHide: true });
+      neu.kind = kind;
+      const mit = d => { neu.ausgabe = (neu.ausgabe + d.toString()).slice(-2000); };
+      kind.stdout.on("data", mit);
+      kind.stderr.on("data", mit);
+      kind.on("error", e => { neu.laeuft = false; neu.ausgabe += `Python ließ sich nicht starten: ${e.message}`; });
+      kind.on("close", () => { neu.laeuft = false; neu.ende = Date.now(); });
+      return json(res, 202, { laeufe: stande() });
     }
 
     // Eigene Platine (elektronik.platinen): mit KiCad und Freerouting auf diesem Rechner erzeugen, Fertigungsdateien laden
