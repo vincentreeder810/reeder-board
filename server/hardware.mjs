@@ -219,6 +219,15 @@ Ab Schritt 4 wird so gebaut, dass man es nachbauen könnte. Das Board prüft vie
   \`{"id": "S1", "signal": "Kraftstoff Tank → Vergaser", "medium": "kraftstoff", "von": "tank", "an": "motor", "durchmesser": 4, "stecker": {"von": "Tanknippel + Schelle", "an": "Vergasernippel + Schelle"}, "pfad": [[0, 70, 250], [0, 60, 420], [0, 80, 600]], "befestigungen": [{"position": [0, 60, 420], "art": "clip", "an": "spant_2"}]}\`
 - **Montage**: Die Halter kommen in der Anleitung vor den Teilen, die sie tragen; jeder Schritt nennt Werkzeug, Schrauben/Kleber und wie Kabel befestigt werden.
 
+### Teilsysteme: Produkt und zugehörige Systeme
+
+Gehört zum Produkt etwas, das mit konstruiert werden muss (Bodenstation, Ladestation, Einbauwerkzeug, Ladegerät, Koffer), bleibt es **im selben Projekt** als eigenes Teilsystem. Konzept: \`Reeder Hardware GmbH/Konzept Zugehoerige Systeme.md\`.
+- Oben \`teilsysteme\`: \`[{"id": "produkt", "name": "Fluggerät", "art": "produkt"}, {"id": "station", "name": "Bodenstation", "art": "station", "zweck": "Landen, Laden, Tanken am Flugplatz"}]\`. Arten: \`produkt\` (das Produkt; genau eines), \`station\` (steht fest an einem Ort), \`werkzeug\` (zum Einbauen, Einstellen, Warten, z. B. Einschläger einer Prothese), \`zubehoer\` (wird mitgegeben).
+- Am Modul \`teilsystem\` mit der id; Module ohne Angabe gehören zum Produkt (bestehende Module nicht ändern). Jedes Teilsystem bekommt eigene Module mit eigenem Bauraum (\`huelle\`).
+- **Lage:** alles in einem Koordinatensystem. Ein zugehöriges System neben das Produkt bauen (z. B. 1500 mm daneben in x), nicht in dieselbe Stelle; die gekoppelte Stellung (Drohne steht auf der Station) kommt später über ein eigenes Feld.
+- Das Board rechnet Gewicht, Schwerpunkt, Zielbereich, Aerodynamik, Windkanal, Startcheck und Simulation **nur mit dem Produkt**; Stückliste, Bauanleitung, Verbindungen, Schaltplan und Modellprüfung umfassen alles. Schaltplan-Bauteile des zugehörigen Systems mit \`teil\` an ein Bauteil des Systems hängen, damit der Startcheck sie nicht dem Produkt zurechnet.
+- Erst anlegen, wenn der Nutzer das zugehörige System wirklich ausarbeiten will; vorher mit ihm klären, welche Art es ist und was es können muss (wie bei Anforderungen).
+
 ### Arbeit in Modulen (Modul-Werkstatt)
 
 Jedes Modul wird im Board in fünf Schritten ausgearbeitet; der Nutzer öffnet Claude dafür aus dem Modul heraus, der Auftrag nennt den Schritt. Bleib im jeweiligen Modul und im jeweiligen Schritt.
