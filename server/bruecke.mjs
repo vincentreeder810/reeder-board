@@ -11,6 +11,7 @@ import { anfrageBeschreiben } from "./projektname.mjs";
 import { anmerkungenStempel } from "./anmerkungen.mjs";
 import { workspaceStempel } from "./workspace.mjs";
 import { anleitungsStempel } from "./pruefstufe.mjs";
+import { alleGruppen, gruppeVon, gruppeLesen, gruppeSchreiben, gruppeStand, gruppenPfad } from "./projektgruppen.mjs";
 
 const sha = t => createHash("sha256").update(String(t)).digest("hex");
 const FRIST = 15000;          // so lange gilt die Brücke nach der letzten Meldung als verbunden
@@ -65,9 +66,30 @@ export function createBruecke({ json, send, readJson }) {
       const ids = String(url.searchParams.get("ids") || "").split(",").map(Number).filter(Boolean).slice(0, 60);
       // Software- und Website-Projekte: Stempel der offenen Anmerkungen – ändert er sich, holt die Brücke anmerkungen.md neu
       const sw = String(url.searchParams.get("sw") || "").split(",").map(Number).filter(Boolean).slice(0, 60);
-      return json(res, 200, { auftraege: auftraege.splice(0), projekte: ids.filter(id => projekt(id)).map(id => ({ id, stand: hwIntern.stand(id) })), software: sw.map(id => ({ id, anm: `${anmerkungenStempel(id)}|${anleitungsStempel(id)}`, ws: workspaceStempel(id) })) });
+      return json(res, 200, { auftraege: auftraege.splice(0), projekte: ids.filter(id => projekt(id)).map(id => ({ id, stand: hwIntern.stand(id) })), software: sw.map(id => ({ id, anm: `${anmerkungenStempel(id)}|${anleitungsStempel(id)}`, ws: workspaceStempel(id) })),
+        // Projektgruppen mit Datei (Szenarien): die Brücke hält projektgruppe.json in ../Projektgruppen/<Ordner> gleich
+        gruppen: alleGruppen().filter(g => gruppeStand(g)).map(g => ({ id: g.id, stand: gruppeStand(g) })) });
     }
-    let mm = p.match(/^\/projekt\/(\d+)$/);
+    // Projektgruppe: Datei (Kopf + Szenarien) und Anleitung holen; Änderungen vom Rechner feldweise zurück (Kopf schreibt nur das Board)
+    let mm = p.match(/^\/gruppe\/(\d+)(\/datei)?$/);
+    if (mm) {
+      const g = gruppeVon(+mm[1]); if (!g) return json(res, 404, { error: "Projektgruppe nicht gefunden" });
+      if (!mm[2] && m === "GET") {
+        const { inhalt, fehler } = gruppeLesen(g);
+        if (fehler) return json(res, 409, { error: fehler });
+        let anleitung = ""; try { anleitung = fs.readFileSync(path.join(gruppenPfad(g), "CLAUDE.md"), "utf8"); } catch { /* keine */ }
+        return json(res, 200, { id: g.id, name: g.name, ordner: path.basename(gruppenPfad(g)), inhalt, anleitung, stand: gruppeStand(g) });
+      }
+      if (mm[2] && m === "POST") {
+        const d = await readJson(req, 4 * 1024 * 1024), { inhalt, fehler } = gruppeLesen(g);
+        if (fehler) return json(res, 409, { error: fehler });
+        for (const [feld, wert] of Object.entries(d.setzen || {})) if (feld !== "gruppe") inhalt[feld] = wert;
+        for (const feld of Array.isArray(d.entfernen) ? d.entfernen : []) if (feld !== "gruppe") delete inhalt[String(feld)];
+        gruppeSchreiben(g, inhalt);
+        return json(res, 200, { stand: gruppeStand(g), inhalt: gruppeLesen(g).inhalt });
+      }
+    }
+    mm = p.match(/^\/projekt\/(\d+)$/);
     if (mm && m === "GET") {
       let x = projekt(+mm[1]); if (!x) return json(res, 404, { error: "Hardware-Projekt nicht gefunden" });
       // Der Ordner auf dem Rechner bekommt seinen Namen beim ersten Anlegen und behält ihn (sonst reißen Claude-Gespräche ab).

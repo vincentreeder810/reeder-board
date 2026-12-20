@@ -619,12 +619,49 @@
       try { localStorage.setItem(`hw-gruppe-${b.dataset.gflug}`, String(g.id)); } catch { /* voll */ }
       location.hash = `#hardware/projekt/${b.dataset.gflug}/pruefen`;
     }));
+    if (hw.length > 1) szenarienKarte(g, hw, host);
     $$("[data-gact]", host).forEach(b => b.addEventListener("click", async () => {
       if (b.dataset.gact === "bearbeiten") return gruppeBearbeiten(g, [], () => gruppeSeite(id));
       if (!(await UI.confirm(`„${g.name}“ wird aufgelöst. Die Projekte bleiben, wie sie sind.`, { title: "Projektgruppe auflösen?", ok: "Auflösen", danger: true }))) return;
       try { await api(`/projektgruppen/${g.id}`, { method: "DELETE", body: {} }); } catch (err) { return toast(err.message); }
       toast("Projektgruppe aufgelöst"); location.hash = "#projekte";
     }));
+  }
+
+  /** Szenarien der Gruppe (projektgruppe.json im Ordner der Gruppe, Claude darf sie schreiben); lädt alle 5 s nach, solange die Seite offen ist */
+  async function szenarienKarte(g, hw, host) {
+    const karte = document.createElement("div"); karte.className = "card pgr__hinweis pgr__szen";
+    host.appendChild(karte);
+    let stand = -1;
+    const zeigen = async () => {
+      if (!karte.isConnected) return false;
+      let r; try { r = await api(`/projektgruppen/${g.id}/szenarien`); } catch (err) { karte.innerHTML = `<b>Szenarien</b><small>${esc(err.message)}</small>`; return true; }
+      if (r.stand === stand && karte.innerHTML) return true;
+      stand = r.stand;
+      const liste = r.szenarien || [];
+      karte.innerHTML = `<b>Szenarien</b>
+        <small>Ein Szenario legt fest, welche Fahrzeuge wo starten, was sie fliegen, Wetter und Aufgabe. Es steht in <code>projektgruppe.json</code> im Ordner der Gruppe (${esc(r.ordner || "")}); Claude schreibt es dir.</small>
+        ${r.fehler ? `<small class="pgr__fehler">${esc(r.fehler)}</small>` : ""}
+        ${liste.length ? `<div class="pgr__szliste">${liste.map(s => `<div class="pgr__sz"><b>${esc(s.name || s.id)}</b>${s.beschreibung ? `<small>${esc(String(s.beschreibung))}</small>` : ""}
+          <small class="muted">${(Array.isArray(s.fahrzeuge) ? s.fahrzeuge : []).map(f => { const p = g.projekte.find(x => x.id === Number(f.projekt)); return esc((f.name || p?.title || `Projekt ${f.projekt}`) + ((f.anzahl || 1) > 1 ? ` × ${f.anzahl}` : "")); }).join(" · ") || "keine Fahrzeuge"}</small>
+          <div class="pgr__pa">${hw.map(x => `<button class="btn btn--ghost btn--sm" type="button" data-szflug="${x.id}" data-sz="${esc(s.id)}">Von ${esc(x.title)} aus</button>`).join("")}</div></div>`).join("")}</div>`
+          : `<small class="muted">Noch keine Szenarien.</small>`}
+        ${ME.owner ? `<div class="pgr__pa"><button class="btn btn--grad btn--sm" type="button" data-szclaude>Szenario mit Claude besprechen</button><button class="btn btn--ghost btn--sm" type="button" data-szordner>Ordner öffnen</button></div>` : ""}`;
+      $$("[data-szflug]", karte).forEach(b => b.addEventListener("click", () => {
+        try { localStorage.setItem(`hw-gruppe-${b.dataset.szflug}`, String(g.id)); localStorage.setItem(`hw-szenario-${b.dataset.szflug}`, JSON.stringify({ gruppe: g.id, id: b.dataset.sz })); } catch { /* voll */ }
+        location.hash = `#hardware/projekt/${b.dataset.szflug}/pruefen`;
+      }));
+      $("[data-szclaude]", karte)?.addEventListener("click", async () => {
+        const auftrag = `Wir planen ein Szenario für die gemeinsame Flugsimulation der Projektgruppe „${g.name}“. Lies CLAUDE.md und projektgruppe.json in diesem Ordner. Frag mich zuerst, was passieren soll (welche Fahrzeuge, wo sie starten, was sie fliegen, Wetter, Aufgabe), und trag das Szenario dann in projektgruppe.json ein.`;
+        try { await api(`/projektgruppen/${g.id}/claude`, { method: "POST", body: { auftrag } }); toast("Claude wird im Ordner der Projektgruppe geöffnet"); } catch (err) { toast(err.message); }
+      });
+      $("[data-szordner]", karte)?.addEventListener("click", async () => {
+        try { await api(`/projektgruppen/${g.id}/ordner`, { method: "POST", body: {} }); } catch (err) { toast(err.message); }
+      });
+      return true;
+    };
+    await zeigen();
+    const uhr = setInterval(async () => { if (!(await zeigen())) clearInterval(uhr); }, 5000);
   }
 
   function modal(html, onSave, { wide = false, ok = "Speichern" } = {}) {

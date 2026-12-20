@@ -2143,3 +2143,9 @@ label.auf__item{cursor:pointer}
 .pgr__hinweis{display:grid;gap:4px}
 .pgr__hinweis small{color:var(--muted,#6b7280);max-width:80ch}
 
+.pgr__szen{gap:8px}
+.pgr__szliste{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pgr__sz{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:12px;min-width:0}
+.pgr__sz small{overflow-wrap:anywhere}
+.pgr__fehler{color:#b42318 !important}
+.pgr__szen code{font-size:.92em}
