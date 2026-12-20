@@ -601,6 +601,7 @@
     try { g = await api(`/projektgruppen/${id}`); }
     catch (err) { host.innerHTML = `<a class="back" href="#projekte">← Alle Projekte</a><div class="empty">${esc(err.message)}</div>`; return; }
     const kunden = [...new Set(g.projekte.map(p => p.client.company))];
+    const hw = g.projekte.filter(p => p.bereich === "hardware");
     host.innerHTML = `<a class="back" href="#projekte">← Alle Projekte</a>
       <div class="card phead"><div class="khead__top">
         <div class="khead__id"><p class="kicker">Projektgruppe</p><h1>${esc(g.name)}</h1>
@@ -611,7 +612,13 @@
           <small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}</small>${p.status !== "aktiv" ? `<small class="muted">${esc(p.status)}</small>` : p.bereich !== "hardware" && p.phase ? `<small class="muted">${esc(p.phase)}</small>` : ""}
           <div class="pgr__pa"><a class="btn btn--ghost btn--sm" href="#projekte/${p.id}">Projekt öffnen</a>${p.bereich === "hardware" ? `<a class="btn btn--ghost btn--sm" href="#hardware/projekt/${p.id}/modell">3D-Modell</a>` : ""}</div></div>`).join("")
         || `<div class="empty">Noch keine Projekte in dieser Gruppe.</div>`}</div>
-      <div class="card pgr__hinweis"><b>Gemeinsame Simulation</b><small>Szenarien, in denen die Fahrzeuge dieser Gruppe zusammen fliegen, kommen hier dazu. Das ist die nächste Ausbaustufe. Bis dahin bleibt jedes Projekt ein eigenes Projekt mit eigenem Ordner und eigener Claude-Sitzung; die Claude-Anleitung jedes Projekts nennt die anderen Projekte der Gruppe.</small></div>`;
+      <div class="card pgr__hinweis"><b>Gemeinsam fliegen</b>${hw.length > 1
+        ? `<small>Wähle das Fahrzeug, das du beobachtest. Die anderen Hardware-Projekte der Gruppe fliegen in derselben Welt mit (Flugsimulation → Start → „Mit Projektgruppe fliegen“).</small><div class="pgr__pa">${hw.map(x => `<button class="btn btn--ghost btn--sm" type="button" data-gflug="${x.id}">Von ${esc(x.title)} aus</button>`).join("")}</div>`
+        : `<small>Dafür braucht die Gruppe mindestens zwei Hardware-Projekte.</small>`}<small>Jedes Projekt bleibt ein eigenes Projekt mit eigenem Ordner und eigener Claude-Sitzung; die Claude-Anleitung jedes Projekts nennt die anderen Projekte der Gruppe.</small></div>`;
+    $$("[data-gflug]", host).forEach(b => b.addEventListener("click", () => {
+      try { localStorage.setItem(`hw-gruppe-${b.dataset.gflug}`, String(g.id)); } catch { /* voll */ }
+      location.hash = `#hardware/projekt/${b.dataset.gflug}/pruefen`;
+    }));
     $$("[data-gact]", host).forEach(b => b.addEventListener("click", async () => {
       if (b.dataset.gact === "bearbeiten") return gruppeBearbeiten(g, [], () => gruppeSeite(id));
       if (!(await UI.confirm(`„${g.name}“ wird aufgelöst. Die Projekte bleiben, wie sie sind.`, { title: "Projektgruppe auflösen?", ok: "Auflösen", danger: true }))) return;
