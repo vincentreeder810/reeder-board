@@ -2113,3 +2113,33 @@ label.auf__item{cursor:pointer}
 /* Hinweis: Art und Bereich passen nicht zusammen */
 .pbereich{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;background:#fff8eb;box-shadow:inset 0 0 0 1px #f5d9a8}
 .pbereich b{font-size:14.5px;color:#7a4b06}.pbereich span{flex:1;min-width:220px;font-size:13px;color:#8a5a14}
+
+/* ---------- Projektgruppen (board.js, server/projektgruppen.mjs) ---------- */
+.pgr{margin:14px 0 6px;display:grid;gap:10px}
+.pgr__kopf{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.pgr__kopf span{display:grid;gap:2px}
+.pgr__kopf small,.pgr__leer{color:var(--muted,#6b7280);font-size:12.5px;margin:0}
+.pgr__liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pgr__k{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--card,#fff);color:inherit;text-decoration:none;min-width:0}
+.pgr__k:hover{border-color:#c7c9f5}
+.pgr__k small{color:var(--muted,#6b7280);font-size:12px}
+.pgr__chips{display:flex;flex-wrap:wrap;gap:4px}
+.pgr__chips i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3f4f6;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgr__in{color:#5b4bd6}
+.pgr__zeile{margin:4px 0 0;font-size:13px}
+.pgr__zweck{margin:6px 0 0;max-width:70ch}
+.pgr__feld{display:grid;gap:8px}
+.pgr__wahl{display:grid;gap:4px;max-height:320px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px}
+.pgr__opt{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.pgr__opt:hover{background:#f7f7fb}
+.pgr__opt[hidden]{display:none}
+.pgr__opt span{display:grid;gap:2px;min-width:0}
+.pgr__opt small{color:var(--muted,#6b7280);font-size:12px}
+.pgr__opt input{margin-top:3px}
+.pgr__karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:14px 0}
+.pgr__pk{display:grid;gap:4px;align-content:start;min-width:0}
+.pgr__pt{color:inherit;text-decoration:none}
+.pgr__pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pgr__hinweis{display:grid;gap:4px}
+.pgr__hinweis small{color:var(--muted,#6b7280);max-width:80ch}
+

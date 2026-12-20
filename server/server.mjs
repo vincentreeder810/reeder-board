@@ -38,6 +38,7 @@ import { createVersand, erinnerungenStarten } from "./versand.mjs";
 import { createAbschluss } from "./abschluss.mjs";
 import { createUebergabe } from "./uebergabe.mjs";
 import { createMitglieder } from "./mitglieder.mjs";
+import { createProjektgruppen } from "./projektgruppen.mjs";
 import { createKundenmails } from "./kundenmails.mjs";
 import { createNeuigkeiten, wer, anzahlProjekte } from "./neuigkeiten.mjs";
 import { createMailVorschau } from "./mail-vorschau.mjs";
@@ -130,6 +131,7 @@ const abschluss = createAbschluss({ json, readJson, logEvent: portal.logEvent })
 const neuigkeiten = createNeuigkeiten({ json, readJson });   // Neues je Projekt seit dem letzten Besuch
 const kundenmails = createKundenmails({ json });   // Mails an den Kunden je Kunde, erneut senden
 const mitglieder = createMitglieder({ json, readJson, clean, isEmail, logEvent: (...a) => portal.logEvent(...a), portalUrl: `${SITE_URL}/portal/` });   // weitere Personen beim Kunden
+const projektgruppen = createProjektgruppen({ json, readJson, clean });   // mehrere Projekte gehören zusammen
 const uebergabe = createUebergabe({ json, readJson, clean, logEvent: portal.logEvent, SITE_URL });                         // Übergabe-Dateien (über Claude und die Brücke)
 erinnerungenStarten(SITE_URL);                                  // E-Mail nur, wenn eine Chat-Karte ungelesen bleibt
 const mailVorschau = createMailVorschau({ json, send });
@@ -482,6 +484,7 @@ async function adminApi(req, res, url) {
     return json(res, 200, kalender(user, from, to)); }
   if (p === "/inbox") return json(res, 200, inbox(user));
   if (p === "/neuigkeiten" || /^\/projects\/\d+\/(neuigkeiten|gesehen)$/.test(p)) { const r = await neuigkeiten.admin(req, res, p, m, user); if (r !== null) return; }
+  if (p === "/projektgruppen" || p.startsWith("/projektgruppen/")) { const r = await projektgruppen.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/clients\/\d+\/mitglieder(\/|$)/.test(p)) { const r = await mitglieder.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/projects\/\d+\/uebergabe(\/|$)/.test(p)) { const r = await uebergabe.admin(req, res, p, m, user); if (r !== null) return; }
   if (/^\/projects\/\d+\/abschluss$/.test(p)) { const r = await abschluss.admin(req, res, p, m, user); if (r !== null) return; }

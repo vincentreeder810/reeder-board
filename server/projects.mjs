@@ -13,6 +13,7 @@ import { isOwner, memberProjectIds, FINANCE_DOC_KINDS, FINANCE_EVENT_KINDS } fro
 import { sendMail } from "./mail.mjs";
 import { vorlage } from "./mail-vorlagen.mjs";
 import { firmaVonProjekt } from "./firmen.mjs";
+import { gruppenVonProjekt } from "./projektgruppen.mjs";
 
 const DOC_DIR = path.resolve(process.env.DATA_DIR || "data", "documents");
 export const PHASES = ["Erstgespräch", "Konzept", "Prototyp", "Umsetzung", "Launch", "Betreuung"];
@@ -375,7 +376,7 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
         }
         const st = x.bereich === "hardware" ? null : letzterStand(x.id);
         return strip({ id: x.id, vorgang, fragebogen: fragebogenVonProjekt(x).stand, anfrage_art: x.anfrage_art || null, offerOpen: dev ? null : offerOpen, updated_at: x.updated_at, taeglich: !!x.daily_updates, notiz: x.next_note || "", vereinbarungen: dev ? [] : vereinbarungenVonProjekt(x.id),
-          stand: st ? { version: st.version, at: st.created_at, text: x.stand_summary_ref === st.id ? (x.stand_summary || "") : (st.changes || "") } : null, title: x.title, bereich: x.bereich || "software", kind: x.kind, phase: x.phase, phaseIndex: PHASES.indexOf(x.phase), status: x.status, model: x.model,
+          gruppen: gruppenVonProjekt(x.id), stand: st ? { version: st.version, at: st.created_at, text: x.stand_summary_ref === st.id ? (x.stand_summary || "") : (st.changes || "") } : null, title: x.title, bereich: x.bereich || "software", kind: x.kind, phase: x.phase, phaseIndex: PHASES.indexOf(x.phase), status: x.status, model: x.model,
           client: { id: x.client_id, company: x.company, name: x.client_name }, members: members(x.id), next, last_activity: last || x.updated_at, prototype: latest?.version || null,
           openNotes: db.prepare("SELECT COUNT(*) n FROM annotations a JOIN prototypes pr ON pr.id = a.prototype_id WHERE pr.project_id = ? AND a.status = 'offen'").get(x.id).n,
           unread: db.prepare("SELECT COUNT(*) n FROM messages WHERE client_id = ? AND sender = 'client' AND read_at IS NULL AND (project_id = ? OR project_id IS NULL)").get(x.client_id, x.id).n,   // Chat dieses Projekts + „Allgemein“
@@ -409,7 +410,7 @@ export function createProjects({ json, send, readJson, clean, protoOut, SITE_URL
     if (mm) {
       const pr = db.prepare("SELECT * FROM projects WHERE id = ?").get(+mm[1]);
       if (!pr) return json(res, 404, { error: "Projekt nicht gefunden" });
-      if (m === "GET") return json(res, 200, strip({ ...projectDetail(pr, base, true), members: members(pr.id) }));
+      if (m === "GET") return json(res, 200, strip({ ...projectDetail(pr, base, true), members: members(pr.id), gruppen: gruppenVonProjekt(pr.id) }));
       if (m === "PATCH") {
         const d = await readJson(req);
         if (dev) for (const k of ["offer_net", "vat_rate", "conditions", "payments", "status", "bereich"]) delete d[k];   // Entwickler ändern keine Finanzen/Status

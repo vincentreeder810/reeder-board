@@ -330,16 +330,18 @@
   const loadOf = u => { const pts = Object.entries(u.load?.phases || {}).reduce((s, [ph, n]) => s + (EFFORT[ph] || .5) * n, 0); return Math.round(pts / CAPACITY * 100); };
   const level = pct => pct >= 100 ? ["voll ausgelastet", "full"] : pct >= 70 ? ["gut ausgelastet", "mid"] : ["hat Kapazität", "free"];
   let pPhase = "aktiv", pTeam = "alle", pKind = "alle", pModel = "alle", pBereich = "alle", pSort = "aktivitaet", pSearch = "";
-  const pState = { all: [], team: [], neu: {} };
+  const pState = { all: [], team: [], neu: {}, gruppen: [] };
 
   async function projects() {
-    const [, pid] = location.hash.slice(1).split("/");
+    const [, pid, gid] = location.hash.slice(1).split("/");
+    // Seite einer Projektgruppe (#projekte/gruppe/<id>), server/projektgruppen.mjs
+    if (pid === "gruppe" && gid) { $("#pList").hidden = true; $("#projectPage").hidden = false; return gruppeSeite(+gid); }
     if (pid) {
       // Alle Bereiche (Website, Software, Hardware) haben dieselbe Projektseite; Hardware bekommt dort die Karte „Ausarbeitung“
       $("#pList").hidden = true; $("#projectPage").hidden = false; return window.KUNDEN.openProjectPage(+pid); }
     $("#pList").hidden = false; $("#projectPage").hidden = true;
-    const [all, team, neu] = await Promise.all([api("/projects"), ME.owner ? api("/team") : Promise.resolve([]), api("/neuigkeiten").catch(() => ({ projekte: {} }))]);
-    pState.all = all; pState.team = team.filter(u => u.active && !u.invited); pState.neu = neu.projekte || {};
+    const [all, team, neu, gruppen] = await Promise.all([api("/projects"), ME.owner ? api("/team") : Promise.resolve([]), api("/neuigkeiten").catch(() => ({ projekte: {} })), api("/projektgruppen").catch(() => [])]);
+    pState.all = all; pState.team = team.filter(u => u.active && !u.invited); pState.neu = neu.projekte || {}; pState.gruppen = gruppen;
     renderProjects();
   }
   function filtered() {
@@ -380,6 +382,7 @@
           ${DD.html("pModel", [{ v: "alle", l: "Alle Modelle" }, ...count("model", p => p.model)], pModel, { label: "Modell" })}
           ${DD.html("pSort", [{ v: "aktivitaet", l: "Zuletzt aktiv" }, { v: "neu", l: "Neuigkeiten zuerst" }, { v: "aufmerksamkeit", l: "Braucht Aufmerksamkeit" }, { v: "termin", l: "Nächster Termin" }, { v: "phase", l: "Phase" }, { v: "kunde", l: "Kunde A–Z" }, ...(ME.owner ? [{ v: "wert", l: "Auftragswert" }] : [])], pSort, { label: "Sortierung" })}
           ${any ? `<button class="link" data-reset>Filter zurücksetzen</button>` : ""}</div></div>
+      ${gruppenLeiste()}
       <div id="plist"></div>`;
     renderList();
   }
@@ -387,7 +390,7 @@
     const list = filtered(), all = pState.all;
     $("#plist").innerHTML = list.length ? `<div class="ptab"><div class="ptab__h"><span>Projekt</span><span>Phase</span><span>Team</span><span>Nächster Termin</span><span>Offen</span>${ME.owner ? `<span class="num">Auftrag</span>` : ""}<span>Aktivität</span></div>
       ${list.map(p => `<div class="ptab__r ${p.status !== "aktiv" ? "ptab__r--off" : ""} ${pState.neu[p.id] ? "ptab__r--neu" : ""}" data-href="${projektHref(p)}" role="link" tabindex="0">
-        <span class="pt__main"><b>${esc(p.title)} ${bereichTag(p)}${p.status === "anfrage" ? (p.vorgang?.wer === "kunde" ? ` <span class="bereich bereich--angebot">Angebot offen</span>` : p.vorgang?.wer === "geplant" ? ` <span class="bereich bereich--anfrage">Gespräch geplant</span>` : p.vorgang?.schritt === 2 ? ` <span class="bereich bereich--anfrage">Gespräch geführt · Angebot fehlt</span>` : ` <span class="bereich bereich--anfrage">Neu · noch kein Termin</span>`) : ""}</b><small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}</small>${pState.neu[p.id] ? `<small class="pneu"><em>${pState.neu[p.id].n} neu</em>${esc(pState.neu[p.id].letzte)}</small>` : ""}</span>
+        <span class="pt__main"><b>${esc(p.title)} ${bereichTag(p)}${p.status === "anfrage" ? (p.vorgang?.wer === "kunde" ? ` <span class="bereich bereich--angebot">Angebot offen</span>` : p.vorgang?.wer === "geplant" ? ` <span class="bereich bereich--anfrage">Gespräch geplant</span>` : p.vorgang?.schritt === 2 ? ` <span class="bereich bereich--anfrage">Gespräch geführt · Angebot fehlt</span>` : ` <span class="bereich bereich--anfrage">Neu · noch kein Termin</span>`) : ""}</b><small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}${(p.gruppen || []).length ? ` · <span class="pgr__in">in ${p.gruppen.map(g => esc(g.name)).join(", ")}</span>` : ""}</small>${pState.neu[p.id] ? `<small class="pneu"><em>${pState.neu[p.id].n} neu</em>${esc(pState.neu[p.id].letzte)}</small>` : ""}</span>
         <span><span class="mstep ${p.status === "abgeschlossen" ? "mstep--zu" : ""}">${PH.map((_, k) => `<i class="${p.status === "abgeschlossen" || k < p.phaseIndex ? "done" : k === p.phaseIndex ? "now" : ""}"></i>`).join("")}</span><small>${p.status === "abgeschlossen" ? "✓ Abgeschlossen" : esc(p.phase)}${p.prototype && p.status !== "abgeschlossen" ? ` · V${p.prototype}` : ""}</small></span>
         <span class="pteam">${(p.members || []).map(m => `<span class="avatar avatar--xs" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join("") || (ME.owner ? `<button class="assignbtn" data-assign="${p.id}">+ Zuweisen</button>` : "")}</span>
         <span>${p.next ? `<b class="ptab__date">${C.fmt(p.next.start, { day: "numeric", month: "short" })}</b><small>${esc(p.next.title)}</small>` : `<small class="muted">–</small>`}</span>
@@ -406,6 +409,7 @@
       { t: "", items: [{ l: "Öffnen", fn: () => { location.hash = projektHref(p); } }] },
       { t: "Verkaufen", items: ME.owner && offen ? [{ l: "Angebot erstellen", hint: p.bereich === "hardware" ? "zuerst das Entwicklungskonzept" : "", fn: () => window.angebotErstellen({ client_id: p.client.id, project_id: p.id, title: p.title, bereich: p.bereich }) }] : [] },
       { t: "Kunde", items: [{ l: "Nachricht an Kunden", hint: p.client.company, fn: () => { location.hash = `#chats/${p.client.id}/${p.id}`; } }] },
+      { t: "Projektgruppe", items: ME.owner ? [{ l: "Zu Projektgruppe hinzufügen", hint: "Projekte, die zusammengehören", fn: () => zurGruppe(p, projects) }] : [] },
       { t: "Projekt", items: ME.owner && offen ? [{ l: "Abschließen", hint: "steht danach unter „Abgeschlossen“", fn: async () => {
         if (!(await UI.confirm(`„${p.title}“ gilt dann als abgeschlossen. Der Kunde sieht es im Portal.`, { title: "Projekt abschließen?", ok: "Abschließen" }))) return;
         await api(`/projects/${p.id}`, { method: "PATCH", body: { status: "abgeschlossen", notify: true } }); toast("Projekt abgeschlossen");
@@ -420,6 +424,7 @@
   $("#pLoad").addEventListener("click", e => { const b = e.target.closest("[data-team]"); if (!b) return; pTeam = String(pTeam) === b.dataset.team ? "alle" : b.dataset.team; renderProjects(); });
   $("#pboard").addEventListener("click", e => {
     const c = e.target.closest("[data-pf]"); if (c) { pPhase = c.dataset.pf; return renderProjects(); }
+    if (e.target.closest("[data-gneu]")) return gruppeBearbeiten(null, []);
     if (e.target.closest("[data-reset]")) { pTeam = pKind = pModel = pBereich = "alle"; pSearch = ""; return renderProjects(); }
     const as = e.target.closest("[data-assign]"); if (as) { e.stopPropagation(); const p = pState.all.find(x => x.id === +as.dataset.assign); return assign(p, projects); }
     const r = e.target.closest("[data-href]"); if (r) location.hash = r.dataset.href;
@@ -541,6 +546,80 @@
       team(); UI.link("Einladung", r.mailed === true ? "Einladung verschickt. Zur Sicherheit hier noch der Link:" : "Zugang angelegt. Diesen Link der Person schicken (14 Tage gültig):", r.inviteLink);
     }));
 
+  /* ---------- Projektgruppen: Projekte, die zusammengehören (server/projektgruppen.mjs) ---------- */
+  // Der Inhaber wählt frei, auch über Kunden und Bereiche hinweg; ein Projekt darf in mehreren Gruppen stecken.
+  // Auflösen löscht nur die Gruppe, an den Projekten ändert sich nichts.
+  function gruppenLeiste() {
+    const gs = pState.gruppen || [];
+    if (!gs.length && !ME.owner) return "";
+    const n = k => `${k} Projekt${k === 1 ? "" : "e"}`;
+    return `<div class="pgr"><div class="pgr__kopf"><span><b>Projektgruppen</b><small>Projekte, die zusammengehören, z. B. Fahrzeuge, die gemeinsam fliegen sollen</small></span>${ME.owner ? `<button class="btn btn--ghost btn--sm" type="button" data-gneu>+ Projektgruppe</button>` : ""}</div>
+      ${gs.length ? `<div class="pgr__liste">${gs.map(g => `<a class="pgr__k" href="#projekte/gruppe/${g.id}"><b>${esc(g.name)}</b><small>${n(g.projekte.length)}</small>
+        <span class="pgr__chips">${g.projekte.slice(0, 4).map(p => `<i>${esc(p.title)}</i>`).join("")}${g.projekte.length > 4 ? `<i>+${g.projekte.length - 4}</i>` : ""}</span></a>`).join("")}</div>`
+        : `<p class="pgr__leer">Noch keine Projektgruppe. Mit „+ Projektgruppe“ mehrere Projekte zusammenfassen.</p>`}</div>`;
+  }
+  async function gruppeBearbeiten(g, vorwahl = [], fertig) {
+    const alle = pState.all.length ? pState.all : await api("/projects");
+    const an = new Set(g ? g.projekte.map(p => p.id) : vorwahl);
+    const liste = [...alle].sort((a, b) => (an.has(b.id) ? 1 : 0) - (an.has(a.id) ? 1 : 0));
+    modal(`<h2>${g ? "Projektgruppe bearbeiten" : "Neue Projektgruppe"}</h2>
+      <label>Name<input name="name" required maxlength="120" value="${esc(g?.name || "")}" placeholder="z. B. Sarus 1 und 2"></label>
+      <label>Wofür <small class="muted">(freiwillig)</small><textarea name="zweck" rows="2" maxlength="600" placeholder="z. B. Drohne und Jet Drohne sollen gemeinsam Einsätze fliegen">${esc(g?.zweck || "")}</textarea></label>
+      <div class="pgr__feld"><b class="flabel">Projekte <small class="muted" style="font-weight:400">– frei wählbar, auch von verschiedenen Kunden. Jedes Projekt bleibt ein eigenes Projekt.</small></b>
+        <input type="search" class="lsearch" data-gsuche placeholder="Projekt oder Kunde suchen …" autocomplete="off">
+        <div class="pgr__wahl">${liste.map(p => `<label class="pgr__opt" data-text="${esc(`${p.title} ${p.client.company}`.toLowerCase())}"><input type="checkbox" value="${p.id}" ${an.has(p.id) ? "checked" : ""}>
+          <span><b>${esc(p.title)}</b> ${bereichTag(p)}<small>${esc(p.client.company)}${p.status !== "aktiv" ? " · " + esc(p.status) : ""}</small></span></label>`).join("")}</div></div>`,
+      async f => {
+        const ids = $$(".pgr__wahl input:checked", f).map(i => +i.value);
+        if (!ids.length) throw new Error("Bitte mindestens ein Projekt wählen.");
+        const body = { name: f.name.value, zweck: f.zweck.value };
+        let neu;
+        if (g) { await api(`/projektgruppen/${g.id}`, { method: "PATCH", body }); neu = await api(`/projektgruppen/${g.id}/projekte`, { method: "PUT", body: { projekte: ids } }); }
+        else neu = await api("/projektgruppen", { method: "POST", body: { ...body, projekte: ids } });
+        toast(g ? "Projektgruppe gespeichert" : `Projektgruppe „${neu.name}“ angelegt`);
+        if (fertig) fertig(); else location.hash = `#projekte/gruppe/${neu.id}`;
+      }, { wide: true, ok: g ? "Speichern" : "Anlegen" });
+    const box = $$(".modal").pop(), such = box && $("[data-gsuche]", box);
+    such?.addEventListener("input", () => { const q = such.value.trim().toLowerCase(); $$(".pgr__opt", box).forEach(o => { o.hidden = !!q && !o.dataset.text.includes(q); }); });
+  }
+  async function zurGruppe(p, fertig) {
+    const frei = (await api("/projektgruppen")).filter(g => !g.projekte.some(x => x.id === p.id));
+    if (!frei.length) return gruppeBearbeiten(null, [p.id], fertig);
+    modal(`<h2>„${esc(p.title)}“ zu einer Projektgruppe</h2>
+      <div class="pgr__wahl">${frei.map((g, i) => `<label class="pgr__opt"><input type="radio" name="g" value="${g.id}" ${i ? "" : "checked"}><span><b>${esc(g.name)}</b><small>${g.projekte.map(x => esc(x.title)).join(", ") || "noch leer"}</small></span></label>`).join("")}
+        <label class="pgr__opt"><input type="radio" name="g" value="neu"><span><b>Neue Projektgruppe …</b></span></label></div>`,
+      async f => {
+        const v = f.g.value;
+        if (v === "neu") { setTimeout(() => gruppeBearbeiten(null, [p.id], fertig), 0); return; }
+        const g = await api(`/projektgruppen/${v}/projekte`, { method: "POST", body: { project_id: p.id } });
+        toast(`„${p.title}“ gehört jetzt zu „${g.name}“`); fertig?.();
+      }, { ok: "Hinzufügen" });
+  }
+  async function gruppeSeite(id) {
+    const host = $("#projectPage");
+    let g;
+    try { g = await api(`/projektgruppen/${id}`); }
+    catch (err) { host.innerHTML = `<a class="back" href="#projekte">← Alle Projekte</a><div class="empty">${esc(err.message)}</div>`; return; }
+    const kunden = [...new Set(g.projekte.map(p => p.client.company))];
+    host.innerHTML = `<a class="back" href="#projekte">← Alle Projekte</a>
+      <div class="card phead"><div class="khead__top">
+        <div class="khead__id"><p class="kicker">Projektgruppe</p><h1>${esc(g.name)}</h1>
+          <p>${g.projekte.length} Projekt${g.projekte.length === 1 ? "" : "e"}${kunden.length ? " · " + kunden.map(esc).join(", ") : ""}${g.angelegt_von ? ` · angelegt von ${esc(g.angelegt_von)}` : ""}</p>
+          ${g.zweck ? `<p class="pgr__zweck">${esc(g.zweck)}</p>` : ""}</div>
+        <div class="khead__acts">${ME.owner ? `<button class="btn btn--ghost btn--sm" type="button" data-gact="bearbeiten">Bearbeiten</button><button class="btn btn--ghost btn--sm" type="button" data-gact="loesen">Gruppe auflösen</button>` : ""}</div></div></div>
+      <div class="pgr__karten">${g.projekte.map(p => `<div class="card pgr__pk"><a class="pgr__pt" href="#projekte/${p.id}"><b>${esc(p.title)}</b> ${bereichTag(p)}</a>
+          <small>${esc(p.client.company)}${p.kind ? " · " + esc(p.kind) : ""}</small>${p.status !== "aktiv" ? `<small class="muted">${esc(p.status)}</small>` : p.bereich !== "hardware" && p.phase ? `<small class="muted">${esc(p.phase)}</small>` : ""}
+          <div class="pgr__pa"><a class="btn btn--ghost btn--sm" href="#projekte/${p.id}">Projekt öffnen</a>${p.bereich === "hardware" ? `<a class="btn btn--ghost btn--sm" href="#hardware/projekt/${p.id}/modell">3D-Modell</a>` : ""}</div></div>`).join("")
+        || `<div class="empty">Noch keine Projekte in dieser Gruppe.</div>`}</div>
+      <div class="card pgr__hinweis"><b>Gemeinsame Simulation</b><small>Szenarien, in denen die Fahrzeuge dieser Gruppe zusammen fliegen, kommen hier dazu. Das ist die nächste Ausbaustufe. Bis dahin bleibt jedes Projekt ein eigenes Projekt mit eigenem Ordner und eigener Claude-Sitzung; die Claude-Anleitung jedes Projekts nennt die anderen Projekte der Gruppe.</small></div>`;
+    $$("[data-gact]", host).forEach(b => b.addEventListener("click", async () => {
+      if (b.dataset.gact === "bearbeiten") return gruppeBearbeiten(g, [], () => gruppeSeite(id));
+      if (!(await UI.confirm(`„${g.name}“ wird aufgelöst. Die Projekte bleiben, wie sie sind.`, { title: "Projektgruppe auflösen?", ok: "Auflösen", danger: true }))) return;
+      try { await api(`/projektgruppen/${g.id}`, { method: "DELETE", body: {} }); } catch (err) { return toast(err.message); }
+      toast("Projektgruppe aufgelöst"); location.hash = "#projekte";
+    }));
+  }
+
   function modal(html, onSave, { wide = false, ok = "Speichern" } = {}) {
     const m = document.createElement("div"); m.className = "modal";
     m.innerHTML = `<form class="card bmodal" style="width:min(${wide ? 760 : 560}px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px">${html}<p class="err" hidden></p>
@@ -552,6 +631,6 @@
     $("input:not([type=hidden]):not([type=checkbox]),select", f)?.focus();
   }
 
-  window.BOARD = { cockpit, projects, team, assign, newProject, startOrder, arbeitsstand, vorgaenge, vereinbarungen, refresh: async () => {
+  window.BOARD = { cockpit, projects, team, assign, newProject, startOrder, arbeitsstand, vorgaenge, vereinbarungen, zurGruppe, refresh: async () => {
     if (ME.owner) await api("/automation/run", { method: "POST", body: {} }).catch(() => {}); if (location.hash.startsWith("#cockpit") || location.hash === "") cockpit(); window.updateBadges?.(); } };
 })();

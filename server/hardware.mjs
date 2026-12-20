@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 /** Gepackte 3D-Dateien im Speicher (je Pfad, mit Prüfwert) */
 const netzGepackt = new Map();
 import { brueckeAuftrag, brueckeVerbunden, brueckeEingerichtet } from "./bruecke.mjs";
+import { gruppenAnleitung } from "./projektgruppen.mjs";
 
 // Wo die Projektordner liegen:
 //   1. HARDWARE_PROJEKTE_DIR, wenn gesetzt.
@@ -461,7 +462,7 @@ Wenn eine Form mit den Formen oben nicht sauber geht (Freiformflächen, Gussteil
 Das Board kann das gezeigte Modell selbst als glb speichern (Knopf „Als 3D-Datei (glb) speichern“ in der 3D-Ansicht), etwa für Blender oder zum Weitergeben.
 
 Das Board prüft das Modell automatisch (Kachel „Prüfung“ gleich nach „3D-Modell“): offene Rohrenden, Rohre durch Bauteile, zu enge Bögen, Bauteile außerhalb des Modul-Bauraums, tote Verweise. Nach Änderungen am Modell den Nutzer bitten, dort nachzusehen.
-`;
+${gruppenAnleitung(x.id)}`;
 function arbeitsordnerAnlegen(x) {
   for (const d of ["dateien", "notizen", "ergebnisse"]) fs.mkdirSync(path.join(ordner(x.id), d), { recursive: true });
   if (!fs.existsSync(konzeptDatei(x.id))) konzeptSchreiben(x.id, { ...leeresKonzept(), name: x.title, kurzbeschreibung: x.description || "" });

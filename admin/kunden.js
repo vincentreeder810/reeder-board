@@ -451,7 +451,8 @@
       ${zu ? `<div class="pzu"><span class="pzu__i" aria-hidden="true">✓</span><div><b>Projekt abgeschlossen${p.abgeschlossen_at ? ` am ${day(p.abgeschlossen_at)}` : ""}</b><small>Der Kunde sieht es im Portal als abgeschlossen. Neue Stände sind gesperrt.</small></div>${ME.owner ? `<button class="btn btn--ghost btn--sm" data-act="wiederOeffnen">Wieder öffnen</button>` : ""}</div>` : ""}
         <div class="khead__top">
           <div class="khead__id"><p class="kicker">${esc(p.kind || "Projekt")}${p.model ? " · " + esc(p.model) : ""}</p><h1>${esc(p.title)} ${statusPill}</h1>
-            <p>für <a href="#kunden/${current.id}">${esc(current.company)}</a>${current.name ? " · " + esc(current.name) : ""} · seit ${day(p.created_at)}</p></div>
+            <p>für <a href="#kunden/${current.id}">${esc(current.company)}</a>${current.name ? " · " + esc(current.name) : ""} · seit ${day(p.created_at)}</p>
+            ${(p.gruppen || []).length ? `<p class="pgr__zeile">Projektgruppe: ${p.gruppen.map(g => `<a href="#projekte/gruppe/${g.id}">${esc(g.name)}</a>`).join(", ")}</p>` : ""}</div>
           <div class="khead__acts">
             ${haupt ? `<button class="btn btn--grad btn--sm" data-act="pHaupt" title="${esc(haupt.hint || "")}">${esc(haupt.l)}</button>` : ""}
             ${AKT.knopf("pKopf")}</div></div>
@@ -570,6 +571,7 @@
     const kunde = { t: "Kunde", items: [nachrichtProjekt(), { l: "Termin vereinbaren", fn: () => scheduleDialog(current.id, { project_id: p.id }) }, fragen ? { l: "Fragen senden", hint: "im Arbeitsbereich unten", fn: fragen } : null] };
     const projektG = { t: "Projekt", items: [{ l: "Bearbeiten", fn: a("editProject") }] };
     if (!ME.owner) return [kunde, projektG];
+    projektG.items.push({ l: "Zu Projektgruppe hinzufügen", hint: "Projekte, die zusammengehören", fn: () => window.BOARD.zurGruppe(p, () => openProjectPage(p.id, true)) });
     projektG.items.push(p.status === "anfrage" ? { l: "Als Auftrag übernehmen", fn: a("resume") } : p.status === "aktiv" ? { l: "Projekt pausieren", fn: a("pause") } : p.status === "abgeschlossen" ? { l: "Wieder öffnen", hint: "steht danach wieder unter „Aktiv“", fn: a("wiederOeffnen") } : { l: "Projekt fortsetzen", fn: a("resume") },
       p.status === "aktiv" && !p.offer_net ? { l: "Zurück zur Anfrage", fn: a("zurAnfrage") } : null,
       p.status !== "abgeschlossen" ? { l: "Abschließen", hint: "steht danach unter „Abgeschlossen“", fn: a("finish") } : null);
