@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { db, getSetting, setSetting } from "./db.mjs";
 import { hwIntern } from "./hardware.mjs";
+import { netzVorpacken } from "./netzpack.mjs";
 import { anfrageBeschreiben } from "./projektname.mjs";
 import { anmerkungenStempel } from "./anmerkungen.mjs";
 import { workspaceStempel } from "./workspace.mjs";
@@ -141,13 +142,27 @@ export function createBruecke({ json, send, readJson }) {
         }
         return json(res, 200, { sha });
       }
-      const d = await readJson(req, Math.ceil(80 * 1024 * 1024 * 1.4)), z = ziel(d.datei);
-      if (!z) return json(res, 400, { error: "Nur .glb, .gltf, .stl oder .obj unterhalb des Projektordners." });
-      const buf = Buffer.from(String(d.data || ""), "base64");
+      // Neu: Die Brücke schickt die Datei roh (Dateiname in der Adresse) – ein Viertel weniger Daten als in Text verpackt.
+      // Die ältere Brücke schickt weiter JSON mit base64; beides wird angenommen.
+      let z, buf;
+      if (String(req.headers["content-type"] || "").startsWith("application/octet-stream")) {
+        z = ziel(url.searchParams.get("datei"));
+        if (!z) return json(res, 400, { error: "Nur .glb, .gltf, .stl oder .obj unterhalb des Projektordners." });
+        let size = 0; const teile = [];
+        for await (const c of req) { size += c.length; if (size > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." }); teile.push(c); }
+        buf = Buffer.concat(teile);
+        const soll = String(req.headers["x-sha256"] || "");
+        if (soll && createHash("sha256").update(buf).digest("hex") !== soll) return json(res, 400, { error: "Die Datei ist unvollständig angekommen." });
+      } else {
+        const d = await readJson(req, Math.ceil(80 * 1024 * 1024 * 1.4)); z = ziel(d.datei);
+        if (!z) return json(res, 400, { error: "Nur .glb, .gltf, .stl oder .obj unterhalb des Projektordners." });
+        buf = Buffer.from(String(d.data || ""), "base64");
+      }
       if (!buf.length) return json(res, 400, { error: "Die Datei ist leer." });
       if (buf.length > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." });
       fs.mkdirSync(path.dirname(z), { recursive: true });
       const tmp = z + ".tmp"; fs.writeFileSync(tmp, buf); fs.renameSync(tmp, z);
+      netzVorpacken(z);
       // Stand weiterzählen, damit offene Seiten neu laden und die Datei jetzt finden
       try { const k = hwIntern.konzeptDatei(x.id), jetzt = new Date(); if (fs.existsSync(k)) fs.utimesSync(k, jetzt, jetzt); } catch { /* egal */ }
       return json(res, 201, { sha: createHash("sha256").update(buf).digest("hex"), stand: hwIntern.stand(x.id) });

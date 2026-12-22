@@ -19,8 +19,7 @@ import { spawn } from "node:child_process";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
-/** Gepackte 3D-Dateien im Speicher (je Pfad, mit Prüfwert) */
-const netzGepackt = new Map();
+import { netzGepackt, netzMarke } from "./netzpack.mjs";
 import { brueckeAuftrag, brueckeVerbunden, brueckeEingerichtet } from "./bruecke.mjs";
 import { gruppenAnleitung } from "./projektgruppen.mjs";
 
@@ -764,19 +763,15 @@ export function createHardware({ json, send, readJson, clean, logEvent = () => {
       if (fs.statSync(echt).size > 80 * 1024 * 1024) return json(res, 413, { error: "Die Datei ist größer als 80 MB." });
       // Große Dateien (Hauben als STL, 8 MB und mehr) nicht bei jedem Aufruf neu schicken: Prüfwert aus Größe und Zeit,
       // der Browser fragt nach (304), und gepackt übertragen (STL schrumpft etwa auf die Hälfte).
-      const st = fs.statSync(echt), etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
+      const st = fs.statSync(echt), etag = `"${netzMarke(st)}"`;
       const kopf = { "Content-Type": typ, "Cache-Control": "private, no-cache", ETag: etag, Vary: "Accept-Encoding" };
       if (req.headers["if-none-match"] === etag) return send(res, 304, "", kopf);
       if (/\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
-        let z = netzGepackt.get(echt);
-        if (!z || z.etag !== etag) {
-          z = { etag, daten: zlib.gzipSync(fs.readFileSync(echt), { level: 6 }) };
-          netzGepackt.set(echt, z);
-          if (netzGepackt.size > 12) netzGepackt.delete(netzGepackt.keys().next().value);
-        }
-        return send(res, 200, z.daten, { ...kopf, "Content-Encoding": "gzip" });
+        // gepackte Fassung von der Platte; beim ersten Mal im Hintergrund packen, ohne den Server anzuhalten (netzpack.mjs)
+        const gz = await netzGepackt(echt, st);
+        if (gz) return send(res, 200, gz, { ...kopf, "Content-Encoding": "gzip" });
       }
-      return send(res, 200, fs.readFileSync(echt), kopf);
+      return send(res, 200, await fs.promises.readFile(echt), kopf);
     }
 
     // Eigene Software: Liste der Programme im Projektordner, Starten und Stoppen
