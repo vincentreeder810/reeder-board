@@ -278,7 +278,7 @@
   }
 
   /* ---------- Vorschläge der Automatik ---------- */
-  const NUDGE_ICON = { lead: "lead", buchung: "buchung", angebot: "angebot", mahnung: "overdue", summary: "summary", inactive: "projekt", freigabe: "zahlung", team: "kontakt", absage: "angebot", frist: "termin", aufgabe: "status", support: "chat", ausfall: "overdue", stand: "projekt" };
+  const NUDGE_ICON = { lead: "lead", buchung: "buchung", angebot: "angebot", mahnung: "overdue", summary: "summary", inactive: "projekt", freigabe: "zahlung", team: "kontakt", absage: "angebot", frist: "termin", aufgabe: "status", support: "chat", ausfall: "overdue", speicher: "overdue", stand: "projekt" };
   const NUDGE_BTN = { schedule: "Termin vorschlagen", confirm: "Bestätigen & einladen", quoteReminder: "Kunden erinnern", openAppt: "Jetzt eintragen", open: "Projekt öffnen", release: "Freigeben & senden", assign: "Team zuweisen", openClient: "Kunde öffnen", openContract: "Vertrag öffnen", openTask: "Aufgabe öffnen", openTicket: "Anfrage öffnen", openOps: "Status ansehen" };
   const nudgeRow = n => `<div class="nudge nudge--${n.kind}" data-nid="${n.id}"><span class="todo__ico">${ICO(NUDGE_ICON[n.kind] || "status")}</span>
     <div class="nudge__m"><b>${esc(n.title)}</b><p>${esc(n.text)}</p>

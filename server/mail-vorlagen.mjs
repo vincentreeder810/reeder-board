@@ -819,6 +819,17 @@ ${d.portalLink}`,
       "DIESE WOCHE: 2 Termine", "· Do., 3. Dez., 10:00 Uhr – Projekt-Abstimmung (Physiotherapie Am Park)", "· Fr., 4. Dez., 14:30 Uhr – Feedback zum Prototyp (Bäckerei Sonnenkorn)", "",
       "DIE 2 WICHTIGSTEN PUNKTE DIESER WOCHE", "1. Angebot nachfassen · Bäckerei Sonnenkorn\n   A-2026-00012 über 4.200,00 € – seit 8 Tagen ohne Antwort."] },
   },
+  speicher_knapp: {
+    gruppe: "Intern", titel: "Speicherplatz wird knapp (an dich)", an: "team",
+    wann: "Wenn auf dem Server weniger als 200 MB frei sind (höchstens einmal am Tag).",
+    baue: d => ({
+      subject: `⚠️ Speicherplatz wird knapp · noch ${d.frei} MB frei`,
+      text: absaetze("Der Speicher des Boards ist fast voll.", zeilen([["Noch frei", `${d.frei} von ${d.gesamt} MB`]]),
+        "Ist er ganz voll, kann das Board nichts mehr speichern. Ersetzte 3D-Dateien räumt es schon selbst weg. Bleibt der Platz knapp, hilft nur ein größerer Speicher beim Server-Anbieter.", `Im Board:\n${d.link}`),
+      knopf: { label: "Betrieb öffnen", url: d.link },
+    }),
+    beispiel: { frei: 140, gesamt: 974, link: `${BSP}/admin/#einstellungen/betrieb` },
+  },
   status_ausfall: {
     gruppe: "Intern", titel: "Seite nicht erreichbar (an dich)", an: "team",
     wann: "Wenn eine überwachte Website oder App nicht mehr antwortet (einmal pro Ausfall).",

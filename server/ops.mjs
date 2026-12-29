@@ -1,5 +1,5 @@
 // Betrieb: tägliche Datensicherung der Datenbank, Systemstatus und Erreichbarkeitsprüfung für Kundensysteme.
-import { mkdir, readdir, stat, rm, readFile } from "node:fs/promises";
+import { mkdir, readdir, stat, rm, readFile, rename } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { db } from "./db.mjs";
@@ -7,6 +7,7 @@ import { isOwner } from "./access.mjs";
 import { mailStatus, sendMail } from "./mail.mjs";
 import { vorlage, SEITE } from "./mail-vorlagen.mjs";
 import { createZip } from "./zip.mjs";
+import { speicherAutomatik, speicherPlatz } from "./speicher.mjs";
 
 const DATA = path.resolve(process.env.DATA_DIR || "data"), BACKUPS = path.join(DATA, "backups");
 const KEEP = 14;
@@ -27,15 +28,18 @@ const dirSize = async dir => { let s = 0, n = 0; try { for (const f of await rea
 /* ---------- Datensicherung ---------- */
 export async function listBackups() {
   try { const files = (await readdir(BACKUPS)).filter(f => /^reeder-\d{4}-\d{2}-\d{2}(-\d{6})?\.db$/.test(f)).sort().reverse();
-    return Promise.all(files.map(async f => ({ name: f, bytes: (await stat(path.join(BACKUPS, f))).size, at: (await stat(path.join(BACKUPS, f))).mtime.toISOString() }))); }
+    const alle = await Promise.all(files.map(async f => ({ name: f, bytes: (await stat(path.join(BACKUPS, f))).size, at: (await stat(path.join(BACKUPS, f))).mtime.toISOString() })));
+    return alle.filter(b => b.bytes > 0); }   // leere Datei = abgebrochene Sicherung (Platte voll): zählt nicht
   catch { return []; }
 }
 /** Konsistente Kopie der Datenbank per VACUUM INTO (auch während des Betriebs sicher); alte Sicherungen über 14 werden entfernt */
 export async function backup(manual = false) {
   await mkdir(BACKUPS, { recursive: true });
   const name = `reeder-${day()}${manual ? "-" + new Date().toTimeString().slice(0, 8).replace(/:/g, "") : ""}.db`, file = path.join(BACKUPS, name);
-  await rm(file, { force: true });
-  db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  // Erst in eine Nebendatei: Bricht die Sicherung ab (z. B. Platte voll), bleibt keine halbe Datei als „Sicherung von heute“ liegen
+  const tmp = file + ".tmp"; await rm(tmp, { force: true });
+  try { db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`); await rename(tmp, file); }
+  catch (e) { await rm(tmp, { force: true }).catch(() => {}); throw e; }
   const all = await listBackups();
   for (const b of all.slice(KEEP)) await rm(path.join(BACKUPS, b.name), { force: true });
   return { name, bytes: (await stat(file)).size };
@@ -78,6 +82,22 @@ export function createOps({ json, send, readJson, clean, automationStatus = () =
     }
     settle("ausfall", keys);
   }
+  /** Automatik: ersetzte 3D-Dateien wegräumen; wird der Platz knapp → Hinweis im Cockpit + eine Mail an den Inhaber */
+  let speicherGemeldet = false;
+  async function runSpeicher({ nudge, settle, log, logged }) {
+    await speicherAutomatik({ melden: async s => {
+      if (!s) return;
+      if (!s.knapp) { speicherGemeldet = false; return settle("speicher", []); }
+      const key = `speicher:${day()}`, mb = Math.round(s.frei / 1e6), gesamt = Math.round(s.gesamt / 1e6);
+      nudge({ key, kind: "speicher", href: "#einstellungen/betrieb", action: "openOps", title: "Speicherplatz wird knapp",
+        text: `Auf dem Server sind nur noch ${mb} von ${gesamt} MB frei. Ist er voll, kann das Board nichts mehr speichern.` });
+      settle("speicher", [key]);
+      if (speicherGemeldet || logged(key)) return;
+      speicherGemeldet = true; log(key, "speicher", null, `${mb} MB frei`);
+      for (const u of db.prepare("SELECT email FROM users WHERE role = 'inhaber' AND active = 1").all())
+        await sendMail({ to: u.email, ...vorlage("speicher_knapp", { frei: mb, gesamt, link: `${SEITE}/admin/#einstellungen/betrieb` }) }).catch(() => {});
+    } });
+  }
   const monOut = m => { const days = db.prepare("SELECT SUM(checks) c, SUM(ok) o FROM monitor_days WHERE monitor_id = ? AND day >= ?").get(m.id, new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
     return { ...m, active: !!m.active, uptime30: days.c ? Math.round(days.o / days.c * 10000) / 100 : null,
       outages: db.prepare("SELECT started_at, ended_at, error FROM outages WHERE monitor_id = ? ORDER BY id DESC LIMIT 5").all(m.id) }; };
@@ -96,9 +116,11 @@ export function createOps({ json, send, readJson, clean, automationStatus = () =
   async function status() {
     const dbFile = path.join(DATA, "reeder.db"); let dbBytes = 0; try { dbBytes = (await stat(dbFile)).size + ((await stat(dbFile + "-wal").catch(() => ({ size: 0 }))).size); } catch {}
     const docs = await dirSize(path.join(DATA, "documents")), fin = await dirSize(path.join(DATA, "finance")), protos = await dirSize(path.join(DATA, "prototypes"));
+    const platz = await speicherPlatz(), hw = await dirSize(path.join(DATA, "hardware"));
     const backups = await listBackups(), mail = mailStatus(), auto = automationStatus();
     const outbox = db.prepare("SELECT COUNT(*) n, SUM(status = 'fehlgeschlagen') err FROM outbox WHERE created_at >= datetime('now', '-7 days')").get();
     const checks = [
+      ...(platz ? [{ k: "Speicherplatz", ok: !platz.knapp, text: `${Math.round(platz.frei / 1e6).toLocaleString("de-DE")} von ${Math.round(platz.gesamt / 1e6).toLocaleString("de-DE")} MB frei · Hardware-Projekte ${Math.round(hw.bytes / 1e6)} MB` }] : []),
       { k: "Datensicherung", ok: !!backups.length && Date.now() - Date.parse(backups[0].at) < 30 * 3600e3, text: backups.length ? `letzte ${new Date(backups[0].at).toLocaleString("de-DE", { timeZone: "Europe/Berlin" })} · ${backups.length} von ${KEEP} vorgehalten` : "noch keine Sicherung" + (lastBackupErr ? " – " + lastBackupErr : "") },
       { k: "E-Mail-Versand", ok: !!mail.ready, text: mail.ready ? `aktiv über ${mail.host}` : "nicht eingerichtet – Mails landen nur im Postausgang" },
       { k: "Automatik", ok: !!auto?.at && Date.now() - Date.parse(auto.at) < 5 * 60e3 && !auto.error, text: auto?.at ? `zuletzt ${new Date(auto.at).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin" })} Uhr${auto.error ? " – Fehler: " + auto.error : ""}` : "noch nicht gelaufen" },
@@ -168,5 +190,5 @@ export function createOps({ json, send, readJson, clean, automationStatus = () =
       if (m === "DELETE") { db.prepare("DELETE FROM monitors WHERE id = ?").run(mon.id); return json(res, 200, { ok: true }); } }
     return json(res, 404, { error: "Nicht gefunden" });
   }
-  return { api, runMonitors, dailyBackup, status };
+  return { api, runMonitors, runSpeicher, dailyBackup, status };
 }

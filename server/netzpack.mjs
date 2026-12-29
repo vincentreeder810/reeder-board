@@ -51,6 +51,13 @@ export async function netzGepackt(echt, st) {
   try { return await v; } catch { return null; }
 }
 
+/** Gepackte Fassungen einer gelöschten Datei entfernen (kennung wie beim Packen: echter Pfad) */
+export async function netzGepacktWeg(datei) {
+  let echt = datei; try { echt = path.join(fs.realpathSync(path.dirname(datei)), path.basename(datei)); } catch { /* Ordner weg */ }
+  const kenn = new Set([kennung(datei), kennung(echt)]);
+  for (const n of await fs.promises.readdir(ORDNER).catch(() => [])) if (kenn.has(n.split("-")[0])) await fs.promises.unlink(path.join(ORDNER, n)).catch(() => {});
+}
+
 /** Nach dem Hochladen schon einmal packen, damit der erste Aufruf im Board nicht warten muss */
 export function netzVorpacken(echt) {
   fs.promises.stat(echt).then(st => netzGepackt(echt, st)).catch(() => {});

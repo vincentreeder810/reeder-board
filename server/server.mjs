@@ -141,6 +141,7 @@ portal.extend(support.portal);
 const ops = createOps({ json, send, readJson, clean, automationStatus: () => automation.status() });
 automation.extend(h => support.housekeeping(h));
 automation.extend(h => ops.runMonitors(h));
+automation.extend(h => ops.runSpeicher(h));   // vor der Sicherung: erst Platz schaffen
 automation.extend(() => ops.dailyBackup());
 const kpi = createKpi({ json, subs, support });
 const security = createSecurity({ json, readJson, clean, limited, ipOf, hashPw, checkPw, SITE_URL, issueAdmin: (res, id, extra = {}) => adminSession(res, id, { to: "/admin/", ...extra }) });
