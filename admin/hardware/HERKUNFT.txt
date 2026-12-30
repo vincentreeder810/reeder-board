@@ -7,6 +7,10 @@ welt/ (Probeflug, geladen am 12.12.2026, alle frei nutzbar):
 - fassade1–4 (Facade001, 005, 006, 003), schnee (Snow004): ambientCG, CC0
 - wasser-normal.jpg: three.js-Beispiele (waternormals.jpg), MIT
 
+welt/stadt-fein.jpg, welt/stadt-laub.webp (Stadt aus der Nähe, geladen am 30.12.2026, CC0, zusammengefasst mit werkzeuge/stadt/texturen.py):
+- beige_wall_002, clay_roof_tiles_03, asphalt_04, concrete_pavers_02, bark_brown_02: Poly Haven, CC0
+- PaintedPlaster017, RoofingTiles014A, RoofingTiles013A, LeafSet014, LeafSet024: ambientCG, CC0
+
 welt/mensch/ (Menschenmodell für Probeflug und Testwald, geladen am 21.12.2026):
 - MakeHuman (makehumancommunity.org), Lizenz CC0: Grundkörper base.obj, Skelett default.mhskel mit Gewichten, Formen
   macrodetails (caucasian-male/female-child/young/old, universal …-min/maxweight) aus github.com/makehumancommunity/makehuman;
