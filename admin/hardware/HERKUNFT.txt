@@ -18,8 +18,8 @@ welt/mensch/ (Menschenmodell für Probeflug und Testwald, geladen am 21.12.2026)
   Augen (low-poly, brown), Haut (young/old_caucasian_male/female) aus makehuman_system_assets_cc0.zip
   (files.makehumancommunity.org/asset_packs). Umgewandelt in mensch.bin/mensch.json, Texturen auf 1024 verkleinert.
 
-karten/rosenheim/ (echtes Kartenstück im Simulator, geladen am 30.12.2026):
+karten/rosenheim/, karten/prutting/, karten/riedering/, karten/rohrdorf/ (echte Kartenstücke im Simulator, geladen am 30.12.2026):
 - Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0/deed.de)
-- 3D-Gebäudemodelle LoD2, Luftbild DOP20, Geländemodell DGM1, Oberflächenmodell DOM20, Tatsächliche Nutzung (Stand 16.11.2026); Ausschnitt Rosenheim 2 × 2 km
+- 3D-Gebäudemodelle LoD2, Luftbild DOP20, Geländemodell DGM1, Oberflächenmodell DOM20, Tatsächliche Nutzung (Stand 16.11.2026); Ausschnitte Rosenheim 2 × 2 km, Prutting, Riedering und Rohrdorf je 1 × 1 km (Abstände im Simulator verkürzt)
 - Bearbeitet: zugeschnitten, zusammengefasst, Luftbild in Kacheln verkleinert, Bodenart aus der Farbe geschätzt, Bäume aus dem Oberflächenmodell abgeleitet,
   stehende Autos und Bordsteine aus Luftbild und Oberflächenmodell erkannt und die Autos aus dem Bild entfernt, Flüsse nachgezeichnet, Fassaden frei gestaltet (werkzeuge/karte/packen.py)
