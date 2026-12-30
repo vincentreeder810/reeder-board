@@ -13,3 +13,9 @@ welt/mensch/ (Menschenmodell für Probeflug und Testwald, geladen am 21.12.2026)
   Kleidung (male_casualsuit01/02/04/05, female_casualsuit01), Schuhe (shoes02, shoes06), Haare (short02, short04, ponytail01),
   Augen (low-poly, brown), Haut (young/old_caucasian_male/female) aus makehuman_system_assets_cc0.zip
   (files.makehumancommunity.org/asset_packs). Umgewandelt in mensch.bin/mensch.json, Texturen auf 1024 verkleinert.
+
+karten/rosenheim/ (echtes Kartenstück im Simulator, geladen am 30.12.2026):
+- Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0/deed.de)
+- 3D-Gebäudemodelle LoD2, Luftbild DOP20, Geländemodell DGM1, Oberflächenmodell DOM20; Ausschnitt Rosenheim 2 × 2 km
+- Bearbeitet: zugeschnitten, zusammengefasst, Luftbild in Kacheln verkleinert, Bodenart aus der Farbe geschätzt, Bäume aus dem Oberflächenmodell abgeleitet,
+  Flüsse nachgezeichnet, Fassaden frei gestaltet (werkzeuge/karte/packen.py)
